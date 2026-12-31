@@ -18,14 +18,18 @@ describe("Tab", () => {
 	it("moves through the app in order, past what is hidden, disabled or not a tab stop", async () => {
 		const setup = await drawn(KernelTabbable, {});
 		const visited = [];
-		for (let i = 0; i < 5; i++) visited.push(await tab(setup));
+		for (let i = 0; i < 5; i++) {
+			visited.push(await tab(setup));
+		}
 		expect(visited).toEqual(["first", "b", "field", "last", "first"]);
 	});
 
 	it("moves backwards with Shift, from the end when nothing has focus", async () => {
 		const setup = await drawn(KernelTabbable, {});
 		const visited = [];
-		for (let i = 0; i < 5; i++) visited.push(await tab(setup, true));
+		for (let i = 0; i < 5; i++) {
+			visited.push(await tab(setup, true));
+		}
 		expect(visited).toEqual(["last", "field", "b", "first", "last"]);
 	});
 

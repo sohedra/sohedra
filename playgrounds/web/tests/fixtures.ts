@@ -41,8 +41,11 @@ export async function setLikeAutofill(
 	to: { value: string } | { checked: boolean },
 ): Promise<void> {
 	await input.evaluate((element: HTMLInputElement, next) => {
-		if ("value" in next) element.value = next.value;
-		else element.checked = next.checked;
+		if ("value" in next) {
+			element.value = next.value;
+		} else {
+			element.checked = next.checked;
+		}
 		element.dispatchEvent(new Event("input", { bubbles: true }));
 		element.dispatchEvent(new Event("change", { bubbles: true }));
 	}, to);

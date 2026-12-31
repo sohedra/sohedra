@@ -33,8 +33,12 @@
 
 	// 4. Own wiring
 	function ontap(event: PressEvent) {
-		if (type === "submit") form.requestSubmit(event);
-		if (type === "reset") form.reset();
+		if (type === "submit") {
+			form.requestSubmit(event);
+		}
+		if (type === "reset") {
+			form.reset();
+		}
 	}
 </script>
 

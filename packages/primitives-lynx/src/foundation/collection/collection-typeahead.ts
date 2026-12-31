@@ -9,6 +9,8 @@ import type { TypeaheadView } from "./collection-types.js";
  */
 export function typeaheadKeyDown(store: TypeaheadView, event: LynxKeyEvent): boolean {
 	const isTyped = store.typeaheadKeyDown(keyFactsOf(event), event);
-	if (isTyped) takeKey(event);
+	if (isTyped) {
+		takeKey(event);
+	}
 	return isTyped;
 }

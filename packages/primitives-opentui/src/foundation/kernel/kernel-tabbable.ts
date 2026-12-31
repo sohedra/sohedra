@@ -117,9 +117,13 @@ function moveFocus(renderer: CliRenderer, from: Renderable | null, backwards: bo
 	const stops = tabStops(popup?.container ?? renderer.root, elsewhere);
 	const index = placeAmong(stops, from, backwards);
 	const next = nextTabStop({ count: stops.length, index, backwards, wraps });
-	if (next !== null) focusStop(stops[next]);
-	else if (backwards) focusStop(trigger);
-	else if (trigger) moveFocus(renderer, trigger, false);
+	if (next !== null) {
+		focusStop(stops[next]);
+	} else if (backwards) {
+		focusStop(trigger);
+	} else if (trigger) {
+		moveFocus(renderer, trigger, false);
+	}
 }
 
 /** Tab on the trigger of an open popup goes into it. Returns whether there was a stop in one. */
@@ -147,7 +151,9 @@ export function moveFocusOnTab(renderer: CliRenderer): void {
 		if (!key || key.defaultPrevented || key.propagationStopped) return;
 		const focused = renderer.currentFocusedRenderable as Renderable | null;
 		if (takesTab(focused)) return;
-		if (key.shift || !enterPopup(renderer, focused)) moveFocus(renderer, focused, key.shift);
+		if (key.shift || !enterPopup(renderer, focused)) {
+			moveFocus(renderer, focused, key.shift);
+		}
 	}
 
 	// What is pasted right after Tab is for the element it moves to.

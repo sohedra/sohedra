@@ -65,7 +65,9 @@ function integerParts(digits: string, isGrouped: boolean): NumberPart[] {
 	const parts: NumberPart[] = [];
 	const first = digits.length % GROUP || GROUP;
 	for (let start = 0; start < digits.length; start = start === 0 ? first : start + GROUP) {
-		if (start > 0) parts.push({ type: "group", value: "," });
+		if (start > 0) {
+			parts.push({ type: "group", value: "," });
+		}
 		const end = start === 0 ? first : start + GROUP;
 		parts.push({ type: "integer", value: digits.slice(start, end) });
 	}
@@ -84,7 +86,9 @@ export function englishNumberFormat(
 
 	function formatToParts(value: number): NumberPart[] {
 		const parts: NumberPart[] = [];
-		if (value < 0 || Object.is(value, -0)) parts.push({ type: "minusSign", value: "-" });
+		if (value < 0 || Object.is(value, -0)) {
+			parts.push({ type: "minusSign", value: "-" });
+		}
 		if (Number.isNaN(value)) {
 			parts.push({ type: "nan", value: "NaN" });
 		} else if (!Number.isFinite(value)) {
@@ -92,13 +96,17 @@ export function englishNumberFormat(
 		} else {
 			const [integer, digits] = roundedDigits(Math.abs(value), isPercent ? 2 : 0, most);
 			let fraction = digits;
-			while (fraction.length > least && fraction.endsWith("0")) fraction = fraction.slice(0, -1);
+			while (fraction.length > least && fraction.endsWith("0")) {
+				fraction = fraction.slice(0, -1);
+			}
 			parts.push(...integerParts(integer, options.useGrouping !== false));
 			if (fraction !== "") {
 				parts.push({ type: "decimal", value: "." }, { type: "fraction", value: fraction });
 			}
 		}
-		if (isPercent) parts.push({ type: "percentSign", value: "%" });
+		if (isPercent) {
+			parts.push({ type: "percentSign", value: "%" });
+		}
 		return parts;
 	}
 

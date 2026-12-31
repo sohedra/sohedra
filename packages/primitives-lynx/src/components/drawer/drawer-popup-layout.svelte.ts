@@ -31,7 +31,9 @@ export function useDrawerPopupLayout(drawer: DrawerStore<LynxTypes>): DrawerPopu
 	});
 	// A popup that is gone has no height until Lynx tells it again.
 	$effect.pre(() => {
-		if (!popup.mounted) drawer.stack.clearPopupHeight();
+		if (!popup.mounted) {
+			drawer.stack.clearPopupHeight();
+		}
 	});
 
 	const style = $derived.by(() => {
@@ -58,7 +60,9 @@ export function useDrawerPopupLayout(drawer: DrawerStore<LynxTypes>): DrawerPopu
 		},
 		onlayoutchange(event: LynxLayoutChangeEvent) {
 			keepLayout(event);
-			if (popup.mounted) drawer.stack.measurePopup(event.detail.height);
+			if (popup.mounted) {
+				drawer.stack.measurePopup(event.detail.height);
+			}
 		},
 	};
 }

@@ -15,7 +15,9 @@ export function useItemPress(options: () => ItemPressOptions): ItemPress {
 	return {
 		attach(element) {
 			presses.set(element, (event) => {
-				if (!options().disabled) onPress?.(event);
+				if (!options().disabled) {
+					onPress?.(event);
+				}
 			});
 		},
 		after(merged: Props): Props {

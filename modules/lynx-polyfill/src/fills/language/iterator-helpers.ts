@@ -35,5 +35,7 @@ export function fillIteratorHelpers(): void {
 		typeof iterator === "function" &&
 		typeof iterator.from === "function" &&
 		METHODS.every((name) => typeof iterator.prototype[name] === "function");
-	if (!has) loadIteratorHelpers();
+	if (!has) {
+		loadIteratorHelpers();
+	}
 }

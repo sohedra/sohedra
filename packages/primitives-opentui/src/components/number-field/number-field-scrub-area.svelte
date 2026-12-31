@@ -44,20 +44,26 @@
 		event.preventDefault();
 		captureMouse(renderer, event);
 		last = { x: event.x, y: event.y };
-		if (numberField.input) platform.focus.focus(numberField.input);
+		if (numberField.input) {
+			platform.focus.focus(numberField.input);
+		}
 	}
 	function onMouseDrag(event: MouseEvent) {
 		scrub.move(event.x - last.x, event.y - last.y, modifiersOf(event), event);
 		last = { x: event.x, y: event.y };
 	}
 	function onMouseUp(event: MouseEvent) {
-		if (scrub.pressed) scrub.end(event);
+		if (scrub.pressed) {
+			scrub.end(event);
+		}
 	}
 	// A scrub ends without a commit when the field is disabled or read-only.
 	watch(
 		() => numberField.interactive,
 		(interactive) => {
-			if (!interactive) scrub.abort();
+			if (!interactive) {
+				scrub.abort();
+			}
 		},
 	);
 	// An area that goes mid-scrub stops without a commit: no release will come.

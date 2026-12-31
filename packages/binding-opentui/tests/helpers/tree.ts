@@ -23,7 +23,9 @@ export interface RendererFixture {
 const open: TestRendererSetup[] = [];
 
 afterEach(async () => {
-	for (const setup of open.splice(0)) await setup.dispose();
+	for (const setup of open.splice(0)) {
+		await setup.dispose();
+	}
 });
 
 /** A renderer on a fresh test renderer of `width` by `height` cells, destroyed after the test. */
@@ -37,8 +39,9 @@ export async function rendererFixture(width = 20, height = 6): Promise<RendererF
 		setup,
 		element(tag, attributes = {}, parent = root) {
 			const node = renderer.createElement(tag);
-			for (const [key, value] of Object.entries(attributes))
+			for (const [key, value] of Object.entries(attributes)) {
 				renderer.setAttribute(node, key, value);
+			}
 			renderer.insert(parent, node, null);
 			return node;
 		},

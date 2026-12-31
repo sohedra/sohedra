@@ -36,15 +36,20 @@ export function usePressAndHold<E>(
 		const wasInside = isInside;
 		isInside = isMouseOver(event);
 		if (isInside === wasInside || options().disabled) return;
-		if (isInside) pressAndHold.mouseEnter(fixed.wrap(event));
-		else pressAndHold.mouseLeave();
+		if (isInside) {
+			pressAndHold.mouseEnter(fixed.wrap(event));
+		} else {
+			pressAndHold.mouseLeave();
+		}
 	}
 
 	// A hold stops when its button becomes disabled.
 	watch(
 		() => options().disabled,
 		(disabled) => {
-			if (disabled) pressAndHold.cancel();
+			if (disabled) {
+				pressAndHold.cancel();
+			}
 		},
 	);
 	// A hold never outlives its button.

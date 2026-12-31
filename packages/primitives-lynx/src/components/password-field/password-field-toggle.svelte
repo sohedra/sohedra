@@ -34,7 +34,9 @@
 		return () => (element = null);
 	});
 	function ontap(event: PressEvent) {
-		if (element) toggle.press(event, element);
+		if (element) {
+			toggle.press(event, element);
+		}
 	}
 </script>
 

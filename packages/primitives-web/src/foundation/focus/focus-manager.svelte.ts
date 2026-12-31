@@ -17,7 +17,6 @@ import {
 	type OpenChangeDetails,
 } from "@sohedra/primitives-core/foundation/kernel";
 import { HeldKey } from "@sohedra/primitives-core/foundation/press";
-/* oxlint-disable max-lines -- One idea: a popup's focus on open, while open and on close share state that six separate files had to pass around. */
 import { tick, untrack } from "svelte";
 import { on } from "svelte/events";
 

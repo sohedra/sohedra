@@ -24,7 +24,9 @@ export function useListPopupKeys(popup: () => OpenTUIElement | null): void {
 		if (!element || !focused || focused === element || !element.contains(focused)) return;
 		function handOver(event: KeyEvent) {
 			// Boundary: an open popup's element is a box, or what a `render` snippet put in its place.
-			if (!event.propagationStopped) (element!.renderable as Renderable).onKeyDown?.(event);
+			if (!event.propagationStopped) {
+				(element!.renderable as Renderable).onKeyDown?.(event);
+			}
 		}
 		// Boundary: Svelte's `on` names the DOM's types; the binding's elements take OpenTUI's events.
 		return on(focused as never, "KeyDown", handOver as never);

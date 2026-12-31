@@ -42,9 +42,10 @@ function toIndex(value: unknown): number {
 	// Unary plus, as `ToNumber`: it throws for a BigInt or a Symbol.
 	const number = +(value as number);
 	const integer = Number.isNaN(number) ? 0 : Math.trunc(number);
-	if (integer < 0 || integer > Number.MAX_SAFE_INTEGER)
+	if (integer < 0 || integer > Number.MAX_SAFE_INTEGER) {
 		throw new RangeError(
 			`BigInt.asUintN takes a number of bits from 0 to 2 ** 53 - 1, and was given ${String(value)}.`,
 		);
+	}
 	return integer;
 }

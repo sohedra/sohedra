@@ -42,8 +42,9 @@ export function fillFetch(scope: Scope, readLynx: () => ThreadLynx): void {
 	// Boundary: lynx-core's own classes, which its `fetch` makes while a request waits.
 	const core = { Request: scope["Request"], Response: scope["Response"] } as CoreClasses;
 	const made = createFetch(scope, readLynx, core);
-	for (const name of ["Headers", "Request", "Response"] as const)
+	for (const name of ["Headers", "Request", "Response"] as const) {
 		installEager(scope, name, made[name], never);
+	}
 	installEager(scope, "fetch", made.fetch, never);
 }
 
@@ -51,8 +52,9 @@ export function fillFetch(scope: Scope, readLynx: () => ThreadLynx): void {
 export function fillMainThreadFetch(scope: Scope): void {
 	let made: ReturnType<typeof createFetch> | undefined;
 	const make = () => (made ??= createFetch(scope, () => ({ reportError() {} })));
-	for (const name of ["Headers", "Request", "Response"] as const)
+	for (const name of ["Headers", "Request", "Response"] as const) {
 		installLazy(scope, name, () => make()[name], isFunction);
+	}
 	installLazy(scope, "fetch", () => fetchOnMainThread, isFunction);
 }
 
@@ -126,8 +128,9 @@ function corePuller(stream: CoreStream): Puller & { abort(reason: unknown): void
 			if (aborted) return Promise.reject(aborted.reason);
 			reader ??= stream.getReader();
 			const held = reader;
-			if (!held)
+			if (!held) {
 				return Promise.reject(new TypeError("The response's body was already being read."));
+			}
 			return new Promise((resolve, reject) => {
 				waiting = reject;
 				held.read().then(
@@ -255,10 +258,11 @@ export function createFetch(
 				`${what} takes an absolute URL, and "${text}" is not one: Lynx has no page address to resolve it against.`,
 			);
 		}
-		if (url.username !== "" || url.password !== "")
+		if (url.username !== "" || url.password !== "") {
 			throw new TypeError(
 				`${what} can't take a URL with a user name or password: send them in a header.`,
 			);
+		}
 		return url.href;
 	};
 
@@ -274,8 +278,10 @@ export function createFetch(
 	class RequestFill {
 		constructor(input: RequestInfo | URL, init: RequestInit = {}) {
 			if (coreCalling && typeof core.Request === "function")
-				// lynx-core's `fetch` makes its own request from the one this fill hands it.
+			// lynx-core's `fetch` makes its own request from the one this fill hands it.
+			{
 				return new core.Request(input, init) as RequestFill;
+			}
 			if (building) {
 				requests.set(this, building as RequestState);
 				building = undefined;
@@ -292,39 +298,55 @@ export function createFetch(
 				method = `${given.method}`;
 				if (!TOKEN.test(method)) throw new TypeError(`"${method}" is not an HTTP method.`);
 				const upper = method.toUpperCase();
-				if (FORBIDDEN_METHODS.includes(upper))
+				if (FORBIDDEN_METHODS.includes(upper)) {
 					throw new TypeError(`Lynx can't send a ${upper} request.`);
-				if (METHODS.includes(upper)) method = upper;
+				}
+				if (METHODS.includes(upper)) {
+					method = upper;
+				}
 			}
 			const options = { ...(base?.options ?? defaultOptions()) };
 			for (const key of Object.keys(REQUEST_OPTIONS) as RequestOption[]) {
 				const value = given[key];
 				if (value === undefined) continue;
 				const allowed: readonly string[] = REQUEST_OPTIONS[key][1];
-				if (!allowed.includes(`${value}`))
+				if (!allowed.includes(`${value}`)) {
 					throw new TypeError(`"${value}" is not a request's ${key}.`);
+				}
 				options[key] = `${value}`;
 			}
 			if (options.mode === "navigate") throw new TypeError("A request's mode can't be navigate.");
-			if (given.referrer !== undefined) options.referrer = `${given.referrer}`;
-			if (given.integrity !== undefined) options.integrity = `${given.integrity}`;
-			if (given.keepalive !== undefined) options.keepalive = Boolean(given.keepalive);
+			if (given.referrer !== undefined) {
+				options.referrer = `${given.referrer}`;
+			}
+			if (given.integrity !== undefined) {
+				options.integrity = `${given.integrity}`;
+			}
+			if (given.keepalive !== undefined) {
+				options.keepalive = Boolean(given.keepalive);
+			}
 			const headers = new HeadersClass(given.headers ?? base?.headers);
 			const signal = newSignal(given.signal === undefined ? base?.signal : given.signal);
 			const hasBody = given.body !== undefined && given.body !== null;
 			if (
 				(hasBody || (base?.body && given.body === undefined)) &&
 				(method === "GET" || method === "HEAD")
-			)
+			) {
 				throw new TypeError(`A ${method} request can't have a body.`);
+			}
 			let body: Body | null = null;
 			if (hasBody) {
-				if (isReadableStream(given.body) && (given as { duplex?: string }).duplex !== "half")
+				if (isReadableStream(given.body) && (given as { duplex?: string }).duplex !== "half") {
 					throw new TypeError('A request whose body is a stream needs `duplex: "half"`.');
+				}
 				const { source, type } = extractBody(scope, given.body);
 				body = new Body(scope, source);
-				if (type !== null && !headers.has("content-type")) headers.append("content-type", type);
-			} else if (base?.body && given.body === undefined) body = base.body.transfer();
+				if (type !== null && !headers.has("content-type")) {
+					headers.append("content-type", type);
+				}
+			} else if (base?.body && given.body === undefined) {
+				body = base.body.transfer();
+			}
 			requests.set(this, { url, method, headers, signal, body, options });
 		}
 
@@ -387,7 +409,9 @@ export function createFetch(
 		clone(): RequestFill {
 			const state = requestOf(this);
 			let body: Body | null = null;
-			if (state.body) [state.body, body] = state.body.clone();
+			if (state.body) {
+				[state.body, body] = state.body.clone();
+			}
 			building = {
 				...state,
 				headers: new HeadersClass(state.headers),
@@ -409,25 +433,28 @@ export function createFetch(
 				// lynx-core's `fetch` makes the response: its head, and its body or the stream for it.
 				const head = (init ?? {}) as NativeHead;
 				const status = head.status ?? 200;
-				if (status < 200 || status > 599)
+				if (status < 200 || status > 599) {
 					throw new RangeError(`Lynx answered with status ${status}.`);
+				}
 				const headers = new HeadersClass();
-				for (const [name, value] of Object.entries(head.headers ?? {}))
+				for (const [name, value] of Object.entries(head.headers ?? {})) {
 					try {
 						headers.append(name, `${value as string}`);
 					} catch {
 						// A header HTTP refuses is left out, as a browser leaves it.
 					}
+				}
 				let source;
 				if (isCoreStream(body)) {
 					const puller = corePuller(body);
 					pullers.set(this, puller);
 					source = { open: () => puller };
-				} else
+				} else {
 					source =
 						body === undefined || body === null
 							? { bytes: new Uint8Array(0) }
 							: extractBody(scope, body).source;
+				}
 				responses.set(this, {
 					type: "basic",
 					url: head.url ?? "",
@@ -445,21 +472,26 @@ export function createFetch(
 			}
 			const given = init ?? {};
 			const status = given.status === undefined ? 200 : Math.trunc(Number(given.status));
-			if (!(status >= 200 && status <= 599))
+			if (!(status >= 200 && status <= 599)) {
 				throw new RangeError(
 					`A Response's status runs from 200 to 599, and ${given.status} was given.`,
 				);
+			}
 			const statusText = given.statusText === undefined ? "" : `${given.statusText}`;
-			if (!REASON_PHRASE.test(statusText))
+			if (!REASON_PHRASE.test(statusText)) {
 				throw new TypeError(`"${statusText}" is not a status text HTTP allows.`);
+			}
 			const headers = new HeadersClass(given.headers);
 			let made: Body | null = null;
 			if (body !== undefined && body !== null) {
-				if (NULL_BODY_STATUSES.includes(status))
+				if (NULL_BODY_STATUSES.includes(status)) {
 					throw new TypeError(`A response with status ${status} can't have a body.`);
+				}
 				const { source, type } = extractBody(scope, body);
 				made = new Body(scope, source);
-				if (type !== null && !headers.has("content-type")) headers.append("content-type", type);
+				if (type !== null && !headers.has("content-type")) {
+					headers.append("content-type", type);
+				}
 			}
 			responses.set(this, { type: "default", url: "", status, statusText, headers, body: made });
 		}
@@ -496,7 +528,9 @@ export function createFetch(
 		clone(): ResponseFill {
 			const state = responseOf(this);
 			let body: Body | null = null;
-			if (state.body) [state.body, body] = state.body.clone();
+			if (state.body) {
+				[state.body, body] = state.body.clone();
+			}
 			const headers = new HeadersClass(state.headers);
 			building = { ...state, headers: state.type === "default" ? headers : freeze(headers), body };
 			return new ResponseFill();
@@ -516,10 +550,11 @@ export function createFetch(
 
 		static redirect(url: string | URL, status: number = 302): ResponseFill {
 			const location = parseUrl(url, "Response.redirect");
-			if (!REDIRECT_STATUSES.includes(status))
+			if (!REDIRECT_STATUSES.includes(status)) {
 				throw new RangeError(
 					`Response.redirect takes a redirect status (301, 302, 303, 307 or 308), and ${status} was given.`,
 				);
+			}
 			building = {
 				type: "default",
 				url: "",
@@ -533,14 +568,16 @@ export function createFetch(
 
 		static json(data: unknown, init: ResponseInit = {}): ResponseFill {
 			const text = JSON.stringify(data) as string | undefined;
-			if (text === undefined)
+			if (text === undefined) {
 				throw new TypeError("Response.json was given a value JSON can't hold.");
+			}
 			const response = new ResponseFill(text, init);
 			const { headers } = responseOf(response);
 			// The body's type is JSON's unless the init's headers name one (the text body set
 			// `text/plain` as the response was made).
-			if (!new HeadersClass(init.headers).has("content-type"))
+			if (!new HeadersClass(init.headers).has("content-type")) {
 				headers.set("content-type", "application/json");
+			}
 			return response;
 		}
 	}
@@ -556,12 +593,13 @@ export function createFetch(
 			arrayBuffer(): Promise<ArrayBuffer | undefined>;
 		};
 		const headers = new HeadersClass();
-		for (const [name, value] of made.headers?.entries?.() ?? [])
+		for (const [name, value] of made.headers?.entries?.() ?? []) {
 			try {
 				headers.append(name, value);
 			} catch {
 				// A header HTTP refuses is left out.
 			}
+		}
 		building = {
 			type: "basic",
 			url: `${made.url ?? ""}`,
@@ -587,13 +625,15 @@ export function createFetch(
 				if (signal?.aborted) return reject(signal.reason);
 				// No prototype: a header may be named `constructor` or `__proto__`.
 				const headers = Object.create(null) as Record<string, string>;
-				for (const [name, value] of state.headers)
+				for (const [name, value] of state.headers) {
 					headers[name] = Object.prototype.hasOwnProperty.call(headers, name)
 						? `${headers[name]}, ${value}`
 						: value;
+				}
 				const lynxFetch = readLynx().fetch;
-				if (typeof lynxFetch !== "function")
+				if (typeof lynxFetch !== "function") {
 					return reject(new TypeError("fetch needs Lynx's fetch, which this thread lacks."));
+				}
 				let answer: PromiseLike<unknown>;
 				waiting++;
 				coreCalling = true;
@@ -618,8 +658,9 @@ export function createFetch(
 						const response = responses.has(made as object) ? (made as ResponseFill) : adopt(made);
 						const puller = pullers.get(response);
 						if (puller && signal) {
-							if (signal.aborted) puller.abort(signal.reason);
-							else {
+							if (signal.aborted) {
+								puller.abort(signal.reason);
+							} else {
 								followed.set(puller, signal);
 								signal.addEventListener("abort", () => puller.abort(signal.reason), { once: true });
 							}

@@ -15,7 +15,9 @@ const LOG = ["bold true", "side left", "side right", "spelling true", "share tru
 describe("A toolbar's button that is another component", () => {
 	it("does what that does, once, for a tap", async () => {
 		const { log } = await drawRenderedPhone();
-		for (const id of BUTTONS.slice(0, 5)) await tap(id);
+		for (const id of BUTTONS.slice(0, 5)) {
+			await tap(id);
+		}
 		expect(log).toEqual(LOG.slice(0, 5));
 		expect(classesOf("right")).toEqual(expect.arrayContaining(["tool", "ui-pressed"]));
 	});

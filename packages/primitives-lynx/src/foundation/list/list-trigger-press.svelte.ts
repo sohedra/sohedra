@@ -124,7 +124,9 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			const next = view.pressOpen({ press: "mousedown", isAnchor });
 			if (next === null) return;
 			press.isOpening = next && !popup.open;
-			if (!popup.open) popup.setOpenMethod("mouse");
+			if (!popup.open) {
+				popup.setOpenMethod("mouse");
+			}
 			const trigger = view.changeTrigger?.() ?? triggerElement;
 			popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, trigger), {
 				eventType: "mousedown",

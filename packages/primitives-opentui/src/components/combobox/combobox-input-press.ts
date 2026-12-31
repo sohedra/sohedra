@@ -31,6 +31,8 @@ export function pressAroundInput(
 	if (isOfChips || isOnInner(event, isControl)) return;
 	event.preventDefault();
 	combobox.inputEditing.pressAround(event, () => {
-		if (input) input.focus();
+		if (input) {
+			input.focus();
+		}
 	});
 }

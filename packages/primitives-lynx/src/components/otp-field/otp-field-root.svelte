@@ -116,7 +116,9 @@
 	watch(
 		() => otpField.value,
 		() => {
-			if (otpField.focused) otpField.slotFocused(caretSlot());
+			if (otpField.focused) {
+				otpField.slotFocused(caretSlot());
+			}
 		},
 		{ lazy: true },
 	);
@@ -128,7 +130,9 @@
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
 		const { value, inputType } = event.detail;
 		const reason = inputType === "paste" ? REASONS.inputPaste : REASONS.inputChange;
-		if (!otpField.textEntry.fieldInput(value, event, reason)) showValue(event.currentTarget);
+		if (!otpField.textEntry.fieldInput(value, event, reason)) {
+			showValue(event.currentTarget);
+		}
 	};
 	// A tap would put the caret between two characters that nobody sees.
 	const onselection: LynxElements["input"]["onselection"] = ({ currentTarget, detail }) => {

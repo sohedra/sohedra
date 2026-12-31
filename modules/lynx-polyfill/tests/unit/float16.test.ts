@@ -47,8 +47,19 @@ describe("the methods it gives", () => {
 			}),
 			{ numRuns: 5000 },
 		);
-		for (const value of [65504, 65520, 65519.99, 5.960464477539063e-8, 2.98e-8, -0, NaN, "1.5", 1n])
+		for (const value of [
+			65504,
+			65520,
+			65519.99,
+			5.960464477539063e-8,
+			2.98e-8,
+			-0,
+			NaN,
+			"1.5",
+			1n,
+		]) {
 			expect(outcome(() => f16round(value))).toEqual(outcome(() => own.f16round(value)));
+		}
 	});
 
 	it("write and read half-precision bytes as V8's do, either way round", async () => {

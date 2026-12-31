@@ -34,8 +34,11 @@ export function wptFolders(): string[] {
 	const walk = (folder: string): void => {
 		for (const entry of fs.readdirSync(path.join(STATUS_FOLDER, folder), { withFileTypes: true })) {
 			const name = folder === "" ? entry.name : `${folder}/${entry.name}`;
-			if (entry.isDirectory()) walk(name);
-			else if (entry.name.endsWith(".json")) folders.push(name.slice(0, -".json".length));
+			if (entry.isDirectory()) {
+				walk(name);
+			} else if (entry.name.endsWith(".json")) {
+				folders.push(name.slice(0, -".json".length));
+			}
 		}
 	};
 	walk("");
@@ -99,8 +102,9 @@ function outcomesOf(run: Awaited<ReturnType<typeof runShell>>): Outcome[] {
 			});
 		} else if (message["type"] === "completion") {
 			completed = true;
-			if (message["status"] !== "OK")
+			if (message["status"] !== "OK") {
 				harnessProblems.push(`${String(message["status"])}: ${String(message["message"] ?? "")}`);
+			}
 		} else if (message["type"] === "script-error") {
 			harnessProblems.push(`${String(message["file"])} threw ${String(message["message"])}`);
 		}
@@ -157,7 +161,9 @@ export async function runTestFile(options: {
 		for (const outcome of outcomesOf(await runShell(engine, [main]))) {
 			const previous = byName.get(outcome.name);
 			// A name in several variants (the harness's own) fails when it fails in any.
-			if (!previous || (previous.passed && !outcome.passed)) byName.set(outcome.name, outcome);
+			if (!previous || (previous.passed && !outcome.passed)) {
+				byName.set(outcome.name, outcome);
+			}
 		}
 	}
 	return { file, outcomes: [...byName.values()] };

@@ -1,75 +1,112 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["import", "oxc", "typescript", "unicorn", "vitest"],
-	"categories": {
-		"correctness": "error",
-	},
-	"options": {
-		"denyWarnings": true,
-		"reportUnusedDisableDirectives": "error",
-		"typeAware": true,
-	},
+	"jsPlugins": [{ "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }],
+	"categories": { "correctness": "error" },
+	"options": { "denyWarnings": true, "reportUnusedDisableDirectives": "error", "typeAware": true },
+	// Kept as their authors or generators wrote them
+	"ignorePatterns": ["modules/lynx-polyfill/{src/fills/vendor,types/generated}/**"],
 	"rules": {
-		// Bugs
 		"array-callback-return": "error",
 		"eqeqeq": ["error", "smart"],
-		"no-self-compare": "error",
-		"no-template-curly-in-string": "error",
-		"typescript/no-misused-promises": "error",
-
-		// Unused and outdated code
+		"import/no-cycle": "error",
 		"no-unused-vars": [
 			"error",
-			{
-				"argsIgnorePattern": "^_",
-				"ignoreRestSiblings": true,
-				"varsIgnorePattern": "^_",
-			},
+			{ "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true },
 		],
 		"no-var": "error",
 		"prefer-const": "error",
-
-		// TypeScript
 		"typescript/ban-ts-comment": "error",
-		"typescript/no-explicit-any": "error",
-
-		// Imports
-		"import/no-cycle": "error",
-		// A query makes another module: `./Card.svelte?first-frame` is the card's first-frame copy.
-		"import/no-duplicates": ["error", { "considerQueryString": true }],
-		"import/no-mutable-exports": "error",
-		"import/no-self-import": "error",
 		"typescript/consistent-type-imports": "error",
+		"typescript/no-explicit-any": "error",
 		"typescript/no-import-type-side-effects": "error",
+		"typescript/no-misused-promises": "error",
+		"typescript/switch-exhaustiveness-check": [
+			"error",
+			{ "considerDefaultExhaustiveForUnions": true },
+		],
+		"vitest/expect-expect": ["error", { "assertFunctionNames": ["assert*", "expect*"] }],
 
-		// Strict CSP: no code built from strings
-		"no-new-func": "error",
-		"no-script-url": "error",
-
-		// Tests
-		"vitest/expect-expect": [
+		// `curly` can fix most of these. The second rule finds the ones that `curly` allows
+		"curly": ["error", "multi-line"],
+		"eslint-js/no-restricted-syntax": [
 			"error",
 			{
-				"assertFunctionNames": ["assert*", "expect", "expect*"],
+				"selector": "IfStatement > :not(BlockStatement, ReturnStatement, ThrowStatement, ContinueStatement, BreakStatement).consequent, IfStatement > :not(BlockStatement, IfStatement).alternate, :matches(ForStatement, ForInStatement, ForOfStatement, WhileStatement, DoWhileStatement) > :not(BlockStatement).body",
+				"message": "Put braces around this body. Only a guard, `if (x) return;`, may do without.",
 			},
 		],
-		"vitest/no-commented-out-tests": "error",
-		"vitest/no-identical-title": "error",
-		"vitest/no-import-node-test": "error",
-		"vitest/no-interpolation-in-snapshots": "error",
-		"vitest/no-mocks-import": "error",
-		"vitest/no-unneeded-async-expect-function": "error",
-		"vitest/prefer-called-exactly-once-with": "error",
 
-		// TypeScript already checks namespace members; this only adds false alarms on `entry[name]`
+		// TypeScript's `noUnusedLocals` does this one's job
+		"no-unused-private-class-members": "off",
+		// False alarms in this code
 		"import/namespace": "off",
-		// False alarms on methods that use closures, not `this`
-		"typescript/unbound-method": "off",
-		// `void store.value` reads a value only so the effect around it tracks it
 		"typescript/no-meaningless-void-operator": "off",
-		// Shared suites branch on their options
+		"typescript/unbound-method": "off",
+		"vitest/no-conditional-expect": "off",
 		"vitest/no-conditional-tests": "off",
-		// Would require type parameters on every `vi.fn()`
 		"vitest/require-mock-type-parameters": "off",
 	},
+	// When two entries match a file and set the same rule, the later one's options win
+	"overrides": [
+		{
+			// These platforms have no DOM, but Svelte's own types bring its names in
+			"files": ["packages/primitives-{lynx,opentui}/src/**"],
+			"rules": {
+				"no-restricted-globals": ["error", "document", "window", "navigator", "HTMLElement"],
+			},
+		},
+		{
+			// These two differ by platform, so core asks its platform
+			"files": ["packages/primitives-core/src/**"],
+			"rules": { "no-restricted-globals": ["error", "globalThis", "Intl"] },
+		},
+		{
+			// OpenTUI is native code, which a component and a build must not load
+			"files": [
+				"packages/primitives-opentui/src/**",
+				"packages/binding-opentui/src/{build,shared}/**",
+			],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{ "patterns": [{ "group": ["@opentui/*"], "allowTypeImports": true }] },
+				],
+			},
+		},
+		{
+			// The foundation knows no component. It repeats the OpenTUI ban, which it would replace
+			"files": ["packages/primitives-*/src/foundation/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{ "group": ["**/components/**"] },
+							{ "group": ["@opentui/*"], "allowTypeImports": true },
+						],
+					},
+				],
+			},
+		},
+		{
+			// Lynx's main thread loads these files, and cannot run runes
+			"files": ["packages/primitives-core/src/**/*-rules.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{ "patterns": ["svelte", "svelte/**", "**/*.svelte.js", "**/components/**"] },
+				],
+			},
+		},
+		{
+			// This runs on Lynx's threads. Android's engine objects refuse `Reflect`
+			"files": ["modules/lynx-polyfill/src/**"],
+			"rules": {
+				"import/no-nodejs-modules": "error",
+				"no-restricted-globals": ["error", "globalThis", "Reflect"],
+				"no-undef": "error",
+			},
+		},
+	],
 }

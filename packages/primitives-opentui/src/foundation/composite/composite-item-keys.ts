@@ -13,7 +13,9 @@ export function attachRovingItem(item: RovingFocusItem) {
 	return (element: OpenTUIElement): (() => void) => {
 		const detach = item.attach(element);
 		const onKeyDown = (key: SohedraEvent<KeyEvent>) => {
-			if (!key.sohedraHandlerPrevented) item.props.onKeyDown(key);
+			if (!key.sohedraHandlerPrevented) {
+				item.props.onKeyDown(key);
+			}
 		};
 		// Boundary: Svelte's `on` names the DOM's types.
 		const stop = on(element as never, "KeyDown", onKeyDown as never);

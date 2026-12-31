@@ -37,7 +37,9 @@ export function report(
 	let text = "";
 	for (const key of keysOf(message)) {
 		const value = message[key];
-		if (value !== undefined) text += `${text === "" ? "" : ","}${quote(key)}:${quote(value)}`;
+		if (value !== undefined) {
+			text += `${text === "" ? "" : ","}${quote(key)}:${quote(value)}`;
+		}
 	}
 	write(`${REPORT_PREFIX}{${text}}`);
 }
@@ -85,7 +87,9 @@ function addTimer(handler: unknown, delay: unknown, args: unknown[], repeat: boo
 
 function clearTimer(id: unknown): void {
 	const index = timers.findIndex((timer) => timer.id === id);
-	if (index !== -1) timers.splice(index, 1);
+	if (index !== -1) {
+		timers.splice(index, 1);
+	}
 }
 
 /**
@@ -96,15 +100,24 @@ function clearTimer(id: unknown): void {
 function hostTurn(): number {
 	if (timers.length === 0) {
 		let more = false;
-		for (const hook of idleHooks) more = hook() || more;
+		for (const hook of idleHooks) {
+			more = hook() || more;
+		}
 		return more ? 0 : -1;
 	}
 	let next = timers[0]!;
-	for (const timer of timers) if (timer.due < next.due) next = timer;
+	for (const timer of timers) {
+		if (timer.due < next.due) {
+			next = timer;
+		}
+	}
 	const wait = next.due - Date.now();
 	if (wait > 0) return wait;
-	if (next.every === undefined) clearTimer(next.id);
-	else next.due = Date.now() + next.every;
+	if (next.every === undefined) {
+		clearTimer(next.id);
+	} else {
+		next.due = Date.now() + next.every;
+	}
 	try {
 		next.run();
 	} catch (error) {
@@ -147,7 +160,9 @@ export function setUpRealm(thread: Thread): void {
 	scope["clearInterval"] = clearTimer;
 	// Boundary: PrimJS's shell gives `console.log` only.
 	const console = scope["console"] as Record<string, unknown>;
-	for (const name of ["info", "warn", "error", "debug"]) console[name] ??= console["log"];
+	for (const name of ["info", "warn", "error", "debug"]) {
+		console[name] ??= console["log"];
+	}
 	// Not enumerable: the shell's, which no thread of Lynx has.
 	Object.defineProperty(scope, "hostTurn", { value: hostTurn, configurable: true, writable: true });
 }

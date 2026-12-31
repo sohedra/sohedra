@@ -36,7 +36,9 @@
 	watch(
 		() => filter?.query.shown,
 		() => {
-			if (filter?.query.edited) scrollToStart(list);
+			if (filter?.query.edited) {
+				scrollToStart(list);
+			}
 		},
 		{ lazy: true },
 	);

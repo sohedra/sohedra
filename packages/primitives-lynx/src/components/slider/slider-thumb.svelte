@@ -78,7 +78,9 @@
 		// A thumb that is disabled while it has the focus may still hear keys.
 		if (input === null || thumb.disabled) return;
 		// A toolbar or tabs around the slider would take the arrow too.
-		if (isRovingMove(input.move)) makeEventPreventable(event).preventSohedraHandler();
+		if (isRovingMove(input.move)) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 		takeKey(event);
 		slider.inputChange(slider.moveValue(index, input), index, REASONS.keyboard, event);
 	}

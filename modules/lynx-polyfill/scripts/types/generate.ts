@@ -102,8 +102,11 @@ interface Library {
 /** Each `push` to a list of a map, made when first needed. */
 function add<T>(map: Map<string, T[]>, name: string, value: T): void {
 	const list = map.get(name);
-	if (list) list.push(value);
-	else map.set(name, [value]);
+	if (list) {
+		list.push(value);
+	} else {
+		map.set(name, [value]);
+	}
 }
 
 /** TypeScript's web types without the DOM, by name, for as long as `api` is open. */
@@ -128,16 +131,19 @@ function readLibrary(api: API): Library {
 		const source = name === undefined ? undefined : program.getSourceFile(name);
 		if (source === undefined) throw new Error(`TypeScript has no ${file}.`);
 		for (const statement of source.statements) {
-			if (isInterfaceDeclaration(statement))
+			if (isInterfaceDeclaration(statement)) {
 				add(library.interfaces, statement.name.text, statement);
-			else if (isTypeAliasDeclaration(statement))
+			} else if (isTypeAliasDeclaration(statement)) {
 				library.aliases.set(statement.name.text, statement);
-			else if (isFunctionDeclaration(statement) && statement.name)
+			} else if (isFunctionDeclaration(statement) && statement.name) {
 				add(library.functions, statement.name.text, statement);
-			else if (isVariableStatement(statement))
-				for (const declaration of statement.declarationList.declarations)
-					if (isIdentifier(declaration.name))
+			} else if (isVariableStatement(statement)) {
+				for (const declaration of statement.declarationList.declarations) {
+					if (isIdentifier(declaration.name)) {
 						library.variables.set(declaration.name.text, declaration);
+					}
+				}
+			}
 		}
 	}
 	return library;
@@ -151,7 +157,9 @@ export function installedGlobals(): Map<string, string[]> {
 		/exports\[`import "@sohedra\/lynx-polyfill([^"]*)" > on the [\w-]+: its globals, and its size within budget 1`\] = `\n?\[([^\]]*)\]/g,
 	)) {
 		const names = installed.get(match[1]!) ?? new Set<string>();
-		for (const name of match[2]!.matchAll(/"([^"]*)"/g)) names.add(name[1]!);
+		for (const name of match[2]!.matchAll(/"([^"]*)"/g)) {
+			names.add(name[1]!);
+		}
 		installed.set(match[1]!, names);
 	}
 	// A renamed test would leave nothing to read, and the types would then be checked against nothing.
@@ -160,10 +168,11 @@ export function installedGlobals(): Map<string, string[]> {
 	};
 	for (const key of Object.keys(manifest.exports)) {
 		if (key === "./package.json") continue;
-		if (!installed.has(key.slice(1)))
+		if (!installed.has(key.slice(1))) {
 			throw new Error(
 				`The entries' snapshot (${path.relative(ROOT, SNAPSHOT)}) has no globals of "@sohedra/lynx-polyfill${key.slice(1)}": run its test, or read its new titles here.`,
 			);
+		}
 	}
 	return new Map([...installed].map(([subpath, names]) => [subpath, [...names].sort()]));
 }
@@ -172,9 +181,11 @@ export function installedGlobals(): Map<string, string[]> {
 function referencedTypes(node: Node, library: Library): string[] {
 	const names: string[] = [];
 	const visit = (child: Node): void => {
-		if (isTypeReferenceNode(child) && isIdentifier(child.typeName)) names.push(child.typeName.text);
-		else if (isExpressionWithTypeArguments(child) && isIdentifier(child.expression))
+		if (isTypeReferenceNode(child) && isIdentifier(child.typeName)) {
+			names.push(child.typeName.text);
+		} else if (isExpressionWithTypeArguments(child) && isIdentifier(child.expression)) {
 			names.push(child.expression.text);
+		}
 		child.forEachChild(visit);
 	};
 	visit(node);
@@ -194,8 +205,9 @@ function globalDeclaration(name: string, library: Library): string {
 		return `${keyword} ${library.print(variable)};`;
 	}
 	const functions = library.functions.get(name);
-	if (functions)
+	if (functions) {
 		return functions.map((fn) => library.print(fn).replace(/^declare /, "")).join("\n");
+	}
 	throw new Error(
 		`TypeScript's lib.webworker.d.ts declares no global ${name}: write its declaration in OWN_GLOBALS.`,
 	);
@@ -219,19 +231,30 @@ function typesNamed(roots: readonly string[], library: Library): string[] {
 		seen.add(name);
 		if (name in OWN_TYPES) {
 			const text = OWN_TYPES[name]!;
-			for (const other of Object.keys(OWN_TYPES).concat([...library.interfaces.keys()]))
-				if (other !== name && new RegExp(`\\b${other}\\b`).test(text)) queue.push(other);
+			for (const other of Object.keys(OWN_TYPES).concat([...library.interfaces.keys()])) {
+				if (other !== name && new RegExp(`\\b${other}\\b`).test(text)) {
+					queue.push(other);
+				}
+			}
 			continue;
 		}
 		const nodes: Node[] = library.interfaces.get(name) ?? [];
 		const alias = library.aliases.get(name);
-		for (const node of alias ? [alias] : nodes) queue.push(...referencedTypes(node, library));
+		for (const node of alias ? [alias] : nodes) {
+			queue.push(...referencedTypes(node, library));
+		}
 	}
 	const texts: string[] = [];
 	for (const name of [...seen].sort()) {
-		if (name in OWN_TYPES) texts.push(OWN_TYPES[name]!);
-		else if (library.aliases.has(name)) texts.push(library.print(library.aliases.get(name)!));
-		else for (const node of library.interfaces.get(name)!) texts.push(library.print(node));
+		if (name in OWN_TYPES) {
+			texts.push(OWN_TYPES[name]!);
+		} else if (library.aliases.has(name)) {
+			texts.push(library.print(library.aliases.get(name)!));
+		} else {
+			for (const node of library.interfaces.get(name)!) {
+				texts.push(library.print(node));
+			}
+		}
 	}
 	return texts.map((text) => text.replace(/^declare /, ""));
 }
@@ -245,8 +268,9 @@ export interface TypesFile {
 /** Formats a declaration file as the repository's formatter would. */
 async function formatted(file: string, text: string): Promise<string> {
 	const result = await format(file, text, { useTabs: true });
-	if (result.errors.length > 0)
+	if (result.errors.length > 0) {
 		throw new Error(`oxfmt could not format ${file}: ${JSON.stringify(result.errors)}`);
+	}
 	return result.code;
 }
 
@@ -280,17 +304,30 @@ function typesFiles(library: Library): TypesFile[] {
 	const files: TypesFile[] = [];
 	for (const [subpath, globals] of installed) {
 		if (globals.length === 0) continue;
-		for (const name of globals)
-			for (const node of globalNodes(name, library))
-				for (const type of referencedTypes(node, library)) roots.add(type);
-		if (globals.includes("navigator")) roots.add("Navigator");
-		for (const name of ["addEventListener", "removeEventListener", "dispatchEvent", "onerror"])
-			if (globals.includes(name))
-				for (const type of ["EventListenerOrEventListenerObject", "AddEventListenerOptions"])
+		for (const name of globals) {
+			for (const node of globalNodes(name, library)) {
+				for (const type of referencedTypes(node, library)) {
 					roots.add(type);
-		if (globals.includes("onerror")) roots.add("ErrorEvent");
+				}
+			}
+		}
+		if (globals.includes("navigator")) {
+			roots.add("Navigator");
+		}
+		for (const name of ["addEventListener", "removeEventListener", "dispatchEvent", "onerror"]) {
+			if (globals.includes(name)) {
+				for (const type of ["EventListenerOrEventListenerObject", "AddEventListenerOptions"]) {
+					roots.add(type);
+				}
+			}
+		}
+		if (globals.includes("onerror")) {
+			roots.add("ErrorEvent");
+		}
 		const declarations = globals.map((name) => globalDeclaration(name, library));
-		if (subpath === "") declarations.push(CONSOLE);
+		if (subpath === "") {
+			declarations.push(CONSOLE);
+		}
 		const text = [
 			header(
 				`What \`import "@sohedra/lynx-polyfill${subpath}"\` installs on either thread: its globals' types.`,

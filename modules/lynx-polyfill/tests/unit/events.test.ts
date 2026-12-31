@@ -27,8 +27,9 @@ describe("the fill", () => {
 	it("puts the three on a thread that lacks them, each made on first read, not enumerable", () => {
 		const scope: Record<string, unknown> = {};
 		fillEvents(scope);
-		for (const name of ["Event", "EventTarget", "CustomEvent"])
+		for (const name of ["Event", "EventTarget", "CustomEvent"]) {
 			expect(Object.getOwnPropertyDescriptor(scope, name)?.get, name).toBeTypeOf("function");
+		}
 		expect(Object.keys(scope)).toEqual([]);
 		expect((scope["CustomEvent"] as typeof CustomEvent).name).toBe("CustomEvent");
 	});

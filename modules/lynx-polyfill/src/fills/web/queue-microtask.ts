@@ -20,8 +20,9 @@ const isFunction = (existing: unknown): boolean => typeof existing === "function
 /** `queueMicrotask` over the thread's own queue. */
 function createQueueMicrotask(enqueue: Enqueue): (callback: () => void) => void {
 	return function queueMicrotask(callback: () => void): void {
-		if (typeof callback !== "function")
+		if (typeof callback !== "function") {
 			throw new TypeError("queueMicrotask takes a function, and was given something else.");
+		}
 		enqueue(() => {
 			try {
 				callback();

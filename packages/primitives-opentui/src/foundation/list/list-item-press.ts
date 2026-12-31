@@ -15,7 +15,9 @@ export function useItemPress(options: () => ItemPressOptions): ItemPress {
 	let onPress: ((event: PressEvent) => void) | undefined;
 	let box: Renderable | null = null;
 	function press(event: PressEvent) {
-		if (!options().disabled) onPress?.(event);
+		if (!options().disabled) {
+			onPress?.(event);
+		}
 	}
 	InItemContext.set({
 		get box() {

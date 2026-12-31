@@ -80,7 +80,9 @@
 		if (readPressKey(event) !== "enter") return;
 		makeEventPreventable(event).preventSohedraHandler();
 		// A held key submits once.
-		if (!checkbox.disabled && !event.repeat) form.submitOnKey(event);
+		if (!checkbox.disabled && !event.repeat) {
+			form.submitOnKey(event);
+		}
 	}
 </script>
 

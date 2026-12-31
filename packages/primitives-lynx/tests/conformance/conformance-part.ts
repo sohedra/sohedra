@@ -190,7 +190,9 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 				const heard: string[] = [];
 				const ontap = (event: SohedraEvent<object>) => {
 					heard.push("user");
-					if (prevent) event.preventSohedraHandler();
+					if (prevent) {
+						event.preventSohedraHandler();
+					}
 				};
 				await renderPart({ partProps: { ontap } });
 				const before = readPress(part());

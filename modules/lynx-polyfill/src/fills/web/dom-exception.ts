@@ -53,8 +53,9 @@ export class DOMException {
 		});
 		// The engine's stack of where it was made, as an `Error`'s, for LogBox.
 		const { stack } = new Error();
-		if (stack !== undefined)
+		if (stack !== undefined) {
 			Object.defineProperty(this, "stack", { value: stack, writable: true, configurable: true });
+		}
 	}
 
 	get name(): string {
@@ -82,11 +83,12 @@ for (let index = 0; index < LEGACY.length; index++) {
 	Object.defineProperty(DOMException.prototype, `${LEGACY[index]!}_ERR`, constant);
 }
 // Web IDL's attributes are enumerable accessors, and its interfaces name themselves.
-for (const key of ["name", "message", "code"])
+for (const key of ["name", "message", "code"]) {
 	Object.defineProperty(DOMException.prototype, key, {
 		...Object.getOwnPropertyDescriptor(DOMException.prototype, key),
 		enumerable: true,
 	});
+}
 Object.defineProperty(DOMException.prototype, Symbol.toStringTag, {
 	value: "DOMException",
 	configurable: true,

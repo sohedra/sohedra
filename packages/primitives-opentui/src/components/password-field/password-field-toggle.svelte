@@ -36,13 +36,17 @@
 		return () => (element = null);
 	});
 	function onPress(event: PressEvent) {
-		if (element) toggle.press(event, element);
+		if (element) {
+			toggle.press(event, element);
+		}
 	}
 
 	const renderer = useRenderer();
 	// A press keeps focus, and the caret, in the focused input, so the user keeps typing.
 	function onMouseDown(event: MouseEvent) {
-		if (renderer.currentFocusedRenderable?.id === passwordField.inputId) event.preventDefault();
+		if (renderer.currentFocusedRenderable?.id === passwordField.inputId) {
+			event.preventDefault();
+		}
 	}
 </script>
 

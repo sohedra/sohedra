@@ -21,7 +21,9 @@ export function getStateClasses<State extends object>(
 		} else if (value) {
 			name = `ui-${key.toLowerCase()}-${String(value)}`;
 		}
-		if (name) classes = classes === "" ? name : `${classes} ${name}`;
+		if (name) {
+			classes = classes === "" ? name : `${classes} ${name}`;
+		}
 	}
 	return classes;
 }

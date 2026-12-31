@@ -51,7 +51,9 @@ export function useRightClick(
 		trigger.rightClicked({ x: event.pageX, y: event.pageY }, details, { eventType: "click" });
 		isHeld = isDown;
 		// A quick click on an open menu's trigger is over before Lynx has said that it was on that.
-		if (!isDown) release(event);
+		if (!isDown) {
+			release(event);
+		}
 	}
 	/** Whether `target` is in the menu or in one of its submenus. */
 	function isInMenus(target: LynxElement | null): boolean {
@@ -93,7 +95,9 @@ export function useRightClick(
 		const offRelease = on(page, "mouseup", (event: LynxMouseEvent) => {
 			if (event.button !== RIGHT_BUTTON) return;
 			isDown = false;
-			if (isHeld) release(event);
+			if (isHeld) {
+				release(event);
+			}
 			isHeld = false;
 		});
 		return () => {

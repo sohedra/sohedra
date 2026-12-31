@@ -475,7 +475,9 @@ describe("Combobox part utilities", () => {
 		const input = page.getByRole("combobox").element();
 		let enter: Event | null = null;
 		input.addEventListener("keydown", (event) => {
-			if ((event as KeyboardEvent).key === "Enter") enter = event;
+			if ((event as KeyboardEvent).key === "Enter") {
+				enter = event;
+			}
 		});
 		await userEvent.click(input);
 		await userEvent.keyboard("{ArrowDown}");

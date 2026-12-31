@@ -230,7 +230,9 @@ describe("Combobox.Popup", () => {
 				rootProps,
 				popupProps: {
 					class: (state: ComboboxPopupState) => {
-						if (!state.open) closing.push(state.instant);
+						if (!state.open) {
+							closing.push(state.instant);
+						}
 						return undefined;
 					},
 				},
@@ -340,7 +342,9 @@ describe("Combobox.Popup", () => {
 				const owner = createOwner({
 					open: false,
 					onOpenChange: (next: boolean) => {
-						if (onRequest(next)) owner.open = next;
+						if (onRequest(next)) {
+							owner.open = next;
+						}
 					},
 				});
 				const closing: Array<string | undefined> = [];
@@ -354,7 +358,9 @@ describe("Combobox.Popup", () => {
 					],
 					popupProps: {
 						class: (state: ComboboxPopupState) => {
-							if (!state.open) closing.push(state.instant);
+							if (!state.open) {
+								closing.push(state.instant);
+							}
 							return undefined;
 						},
 					},

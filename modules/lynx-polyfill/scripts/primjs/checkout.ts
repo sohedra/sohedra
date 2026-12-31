@@ -52,9 +52,11 @@ export function checkOut(folder: string, checkout: Checkout): string {
 		git(folder, ["init", "--quiet"]);
 		git(folder, ["remote", "add", "origin", checkout.url]);
 	}
-	if (checkout.paths) git(folder, ["sparse-checkout", "set", "--no-cone", ...checkout.paths]);
-	else if (fs.existsSync(path.join(folder, ".git", "info", "sparse-checkout")))
+	if (checkout.paths) {
+		git(folder, ["sparse-checkout", "set", "--no-cone", ...checkout.paths]);
+	} else if (fs.existsSync(path.join(folder, ".git", "info", "sparse-checkout"))) {
 		git(folder, ["sparse-checkout", "disable"]);
+	}
 	git(folder, ["fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", checkout.commit]);
 	git(folder, ["checkout", "--quiet", "--force", checkout.commit]);
 	fs.writeFileSync(stamp, wanted);

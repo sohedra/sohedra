@@ -110,7 +110,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 		isInside = true;
 		last = { x: event.x, y: event.y };
 		hover.pointerType("mouse");
-		if (enabled) hover.enter(event, targetOf("mouseenter"));
+		if (enabled) {
+			hover.enter(event, targetOf("mouseenter"));
+		}
 	}
 	function move(event: MouseEvent) {
 		// The mouse may have come while it was on its way to another popup.
@@ -127,7 +129,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const onMouseMove = (event: MouseEvent) =>
 		onMouseArrival(options().triggerElement, event, () => move(event));
 	function onMouseOut(event: MouseEvent) {
-		if (isInside && !isOn(options().triggerElement, event)) leave(event);
+		if (isInside && !isOn(options().triggerElement, event)) {
+			leave(event);
+		}
 	}
 	/** The mouse is elsewhere in the app: also on what lies over the trigger, which OpenTUI names alone. */
 	function onMouseElsewhere(event: MouseEvent) {
@@ -138,7 +142,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 		if (!isInside || !box || isWithin(event.target, box)) return;
 		const isThroughPopup =
 			popupIgnoresMouse && floating !== null && isWithin(event.target, floating);
-		if (!isThroughPopup || !isOn(triggerElement, event)) leave(event);
+		if (!isThroughPopup || !isOn(triggerElement, event)) {
+			leave(event);
+		}
 	}
 	function leave(event: MouseEvent) {
 		const trigger = options().triggerElement;
@@ -151,7 +157,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 			intoPopup: isOn(popup.positionerElement, event),
 			...pointOf(event),
 		});
-		if (session) trackSafePolygon(popup, session, event, (handler) => (followed = handler));
+		if (session) {
+			trackSafePolygon(popup, session, event, (handler) => (followed = handler));
+		}
 	}
 
 	// The mouse in the app, while the trigger is on. Added here, as only an effect can add a listener.
@@ -167,7 +175,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 			on(root as never, "MouseOver", onMouseElsewhere as never),
 		];
 		return () => {
-			for (const off of offs) off();
+			for (const off of offs) {
+				off();
+			}
 		};
 	});
 	// While on, a close cancels this trigger's pending delays and the safe polygon.

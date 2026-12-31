@@ -12,8 +12,12 @@ type CoreJsFill = readonly [module: CoreJsModule, owner: object, name: PropertyK
 /** Loads the module of each fill whose object lacks its method. */
 export function fillFromCoreJs(fills: readonly CoreJsFill[]): void {
 	for (const [module, owner, name] of fills)
-		// Boundary: a built-in's method, read by name.
-		if ((owner as Record<PropertyKey, unknown>)[name] === undefined) loadCoreJs(module);
+	// Boundary: a built-in's method, read by name.
+	{
+		if ((owner as Record<PropertyKey, unknown>)[name] === undefined) {
+			loadCoreJs(module);
+		}
+	}
 }
 
 /**

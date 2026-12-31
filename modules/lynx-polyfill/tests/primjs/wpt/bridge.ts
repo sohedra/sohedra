@@ -72,13 +72,14 @@ export function connectWpt(thread: Thread): void {
 			// oxlint-disable-next-line no-eval -- WPT's own data files, read as the JavaScript JSON is
 			const parseJson = (text: string): unknown => (0, eval)(`(${text})`);
 			const fetchFill = scope["fetch"] as ((...args: unknown[]) => unknown) | undefined;
-			if (!folder.includes("/fetch/"))
+			if (!folder.includes("/fetch/")) {
 				scope["fetch"] = (input: unknown, ...rest: unknown[]): unknown => {
 					const url = typeof input === "string" ? input : undefined;
-					if (url === undefined || /^[a-z][\w+.-]*:/i.test(url) || !/\.json(?:$|[?#])/.test(url))
+					if (url === undefined || /^[a-z][\w+.-]*:/i.test(url) || !/\.json(?:$|[?#])/.test(url)) {
 						return fetchFill
 							? fetchFill(input, ...rest)
 							: Promise.reject(new TypeError("no fetch"));
+					}
 					return Promise.resolve().then(() => {
 						const text = readResource(url);
 						return {
@@ -89,6 +90,7 @@ export function connectWpt(thread: Thread): void {
 						};
 					});
 				};
+			}
 			scope.add_result_callback((test) => {
 				report({
 					type: "result",

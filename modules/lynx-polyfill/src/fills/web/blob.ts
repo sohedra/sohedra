@@ -93,21 +93,26 @@ export function createBlob(scope: Scope): { Blob: BlobClass; File: FileClass } {
 	 */
 	const partsOf = (parts: unknown): (Uint8Array | string)[] => {
 		if (parts === undefined) return [];
-		if (typeof parts !== "object" || parts === null)
+		if (typeof parts !== "object" || parts === null) {
 			throw new TypeError("Blob takes a list of parts: strings, ArrayBuffers, views and Blobs.");
+		}
 		// Boundary: an iterable, read as Web IDL reads a sequence.
 		const method = (parts as { [Symbol.iterator]?: unknown })[Symbol.iterator];
-		if (typeof method !== "function")
+		if (typeof method !== "function") {
 			throw new TypeError("Blob takes a list of parts: strings, ArrayBuffers, views and Blobs.");
+		}
 		const iterator = (method as () => Iterator<unknown>).call(parts);
 		const items: (Uint8Array | string)[] = [];
 		for (let step = iterator.next(); !step.done; step = iterator.next()) {
 			const part = step.value;
 			const held = typeof part === "object" && part !== null ? blobs.get(part) : undefined;
-			if (held) items.push(held.bytes);
-			else if (part instanceof ArrayBuffer || ArrayBuffer.isView(part))
+			if (held) {
+				items.push(held.bytes);
+			} else if (part instanceof ArrayBuffer || ArrayBuffer.isView(part)) {
 				items.push(bytesOf(part, "Blob"));
-			else items.push(`${part as string}`);
+			} else {
+				items.push(`${part as string}`);
+			}
 		}
 		return items;
 	};
@@ -129,13 +134,15 @@ export function createBlob(scope: Scope): { Blob: BlobClass; File: FileClass } {
 	/** A blob's options: its `type`, and how its strings' line breaks are written. */
 	const optionsOf = (options: unknown): { type: string; endings: string } => {
 		if (options === undefined || options === null) return { type: "", endings: "transparent" };
-		if (typeof options !== "object" && typeof options !== "function")
+		if (typeof options !== "object" && typeof options !== "function") {
 			throw new TypeError("Blob takes its options as an object.");
+		}
 		// Boundary: an options dictionary, read by name in Web IDL's order: lexicographic.
 		const { endings, type } = options as { type?: unknown; endings?: unknown };
 		const ending = endings === undefined ? "transparent" : `${endings as string}`;
-		if (ending !== "transparent" && ending !== "native")
+		if (ending !== "transparent" && ending !== "native") {
 			throw new TypeError(`Blob's endings is "transparent" or "native", not "${ending}".`);
+		}
 		return { type: type === undefined ? "" : typeOf(type), endings: ending };
 	};
 
@@ -216,8 +223,9 @@ export function createBlob(scope: Scope): { Blob: BlobClass; File: FileClass } {
 
 	class FileFill extends BlobFill {
 		constructor(...args: [parts: unknown, name: unknown, options?: unknown]) {
-			if (args.length < 2)
+			if (args.length < 2) {
 				throw new TypeError("File takes its parts and a name, and was given fewer.");
+			}
 			const [parts, name, options] = args;
 			super(parts, options);
 			// Boundary: an options dictionary, read by name.

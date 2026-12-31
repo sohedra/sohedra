@@ -22,14 +22,17 @@ export const PERCENT_DECODE_CASES: readonly string[] = [
 export function codeUnits(text: string | null): string {
 	if (text === null) return "null";
 	const units: string[] = [];
-	for (let index = 0; index < text.length; index++) units.push(text.charCodeAt(index).toString(16));
+	for (let index = 0; index < text.length; index++) {
+		units.push(text.charCodeAt(index).toString(16));
+	}
 	return units.join(" ");
 }
 
 /** Reports each case's decoded value. */
 export function connectPercentDecode(): void {
 	const decoded: Record<string, string> = {};
-	for (const bytes of PERCENT_DECODE_CASES)
+	for (const bytes of PERCENT_DECODE_CASES) {
 		decoded[bytes] = codeUnits(new URLSearchParams(`a=${bytes}`).get("a"));
+	}
 	report(decoded);
 }

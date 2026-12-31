@@ -105,7 +105,9 @@ export function checkMarkup(ast: AST.Root, { source, filename, isPackage }: Chec
 	};
 	const edits: Edit[] = [];
 	const css = (what: string, { start, end }: { start: number; end: number }): void => {
-		if (!isPackage) fail("no_css", { what }, start);
+		if (!isPackage) {
+			fail("no_css", { what }, start);
+		}
 		edits.push({ start, end, text: "" });
 	};
 	/** How many `whiteSpace="pre"` elements the walk is inside of. */
@@ -115,7 +117,9 @@ export function checkMarkup(ast: AST.Root, { source, filename, isPackage }: Chec
 		const { name: tag, start } = node;
 		const info = elementInfo(tag);
 		// An element the app adds with `extend`, which only runs with the app, has a hyphen.
-		if (!info && !isCustomTag(tag)) fail("unknown_element", { tag }, start);
+		if (!info && !isCustomTag(tag)) {
+			fail("unknown_element", { tag }, start);
+		}
 		if (parent?.info.content === "none" || (parent?.info.content === "lines" && info?.inline)) {
 			fail("nothing_inside", { what: `<${tag}>`, parent: parent.tag }, start);
 		}
@@ -162,7 +166,9 @@ export function checkMarkup(ast: AST.Root, { source, filename, isPackage }: Chec
 				}
 			}
 			if (name === WHITE_SPACE) {
-				if (!isWhiteSpacePre(attribute)) fail("white_space", {}, start);
+				if (!isWhiteSpacePre(attribute)) {
+					fail("white_space", {}, start);
+				}
 				edits.push({ start, end, text: "" });
 			} else if (attribute.value === true && !EVENT_ATTRIBUTE.test(name)) {
 				edits.push({ start: end, end, text: "={true}" });
@@ -328,7 +334,9 @@ export function checkMarkup(ast: AST.Root, { source, filename, isPackage }: Chec
 	}
 
 	options();
-	if (ast.css) css("<style>", ast.css);
+	if (ast.css) {
+		css("<style>", ast.css);
+	}
 	fragment(ast.fragment, null);
 	return edits;
 }

@@ -60,14 +60,18 @@
 		if (text === shown) return;
 		// OpenTUI has no field that can't be typed in.
 		if (combobox.readOnly) {
-			if (input) input.value = shown;
+			if (input) {
+				input.value = shown;
+			}
 			return;
 		}
 		// A typed edit the owner accepted starts the list from the top.
 		if (combobox.inputEditing.edit(text, { typed: true, disabled }, events.none())) {
 			scrollToTop(combobox.elements.list);
 		}
-		if (input && input.value !== shown) input.value = shown;
+		if (input && input.value !== shown) {
+			input.value = shown;
+		}
 	}
 	function onKeyDown(event: KeyEvent) {
 		if (!input || !combobox.elements.input) return;
@@ -95,8 +99,9 @@
 
 	/** Whether Escape on the input empties the closed combobox, before it closes a popup around that. */
 	const clearsOnEscape = $derived.by(() => {
-		if (combobox.popup.mounted || combobox.inline || disabled || !combobox.interactive)
+		if (combobox.popup.mounted || combobox.inline || disabled || !combobox.interactive) {
 			return false;
+		}
 		return combobox.mode === "none" ? combobox.inputText !== "" : combobox.hasSelectedValue;
 	});
 	useEscapeClaim(() => clearsOnEscape && focus.record.element === combobox.elements.input);
@@ -117,7 +122,9 @@
 		watch(
 			() => disabled,
 			(isDisabled) => {
-				if (isDisabled) renderable.blur();
+				if (isDisabled) {
+					renderable.blur();
+				}
 			},
 		);
 		return () => {

@@ -50,17 +50,25 @@ export function scrollToStart(list: LynxElement | null): void {
 
 /** Applies what a key on the list returned: takes the key, then moves focus where it says. */
 function applyKeyResult(store: ListView, result: ListKeyResult<LynxTypes>, event: LynxKeyEvent) {
-	if (result.stop) takeKey(event);
+	if (result.stop) {
+		takeKey(event);
+	}
 	const { focus } = result;
 	const moveTo = (element: LynxElement | null) => {
-		if (element) lynxPlatform.focus.focus(element);
+		if (element) {
+			lynxPlatform.focus.focus(element);
+		}
 	};
-	if (focus === "item") store.listNavigation.focusItem();
-	else if (focus === "anchor") moveTo(store.popup.anchorElement);
-	else if (focus && "item" in focus) {
+	if (focus === "item") {
+		store.listNavigation.focusItem();
+	} else if (focus === "anchor") {
+		moveTo(store.popup.anchorElement);
+	} else if (focus && "item" in focus) {
 		moveTo(focus.item);
 		lynxListFocus.scrollItem(focus.item);
-	} else if (focus) moveTo(focus.element);
+	} else if (focus) {
+		moveTo(focus.element);
+	}
 }
 
 /** A key on a popup list's trigger: it opens the list or moves its highlight. */

@@ -33,7 +33,9 @@
 	watch(
 		() => select.collection.entries,
 		(entries) => {
-			if (!select.filter) select.selection.itemsRendered(entries.length, events.none());
+			if (!select.filter) {
+				select.selection.itemsRendered(entries.length, events.none());
+			}
 		},
 	);
 	// The items of a select whose trigger never had focus go with the closed popup, and the value stays.

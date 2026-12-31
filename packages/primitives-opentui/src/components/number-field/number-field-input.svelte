@@ -50,8 +50,12 @@
 
 	function onInput(text: string) {
 		// OpenTUI has no read-only field: this puts the text back. It hands it over without its key.
-		if (numberField.interactive) entry.change(text, platform.events.none(), NOT_PREVENTED);
-		if (input && input.value !== numberField.inputValue) input.value = numberField.inputValue;
+		if (numberField.interactive) {
+			entry.change(text, platform.events.none(), NOT_PREVENTED);
+		}
+		if (input && input.value !== numberField.inputValue) {
+			input.value = numberField.inputValue;
+		}
 	}
 	function onBlur() {
 		// OpenTUI also blurs a text field that is gone, which commits nothing.

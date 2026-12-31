@@ -23,7 +23,9 @@ function run(code: string, thread: Thread): string[] {
 	const added = (vm.runInContext("Object.getOwnPropertyNames(globalThis)", context) as string[])
 		.filter((name) => !before.has(name))
 		.sort();
-	for (const name of added) vm.runInContext(`void globalThis[${JSON.stringify(name)}]`, context);
+	for (const name of added) {
+		vm.runInContext(`void globalThis[${JSON.stringify(name)}]`, context);
+	}
 	expect(reports).toEqual([]);
 	return added;
 }

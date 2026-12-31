@@ -43,7 +43,9 @@
 		// A trigger around this one leaves the finger to it.
 		const touch = sameEvent(event);
 		if (taken.has(touch)) return;
-		if (event.touches.length === 1 && !menu.disabled) taken.add(touch);
+		if (event.touches.length === 1 && !menu.disabled) {
+			taken.add(touch);
+		}
 		trigger.touchStarted(pointOf(event), event.touches.length, (point) => {
 			menu.popup.setOpenMethod("touch");
 			const details = createChangeEventDetails<typeof REASONS.triggerPress, {}, LynxTypes>(

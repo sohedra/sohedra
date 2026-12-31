@@ -53,7 +53,9 @@ export function usePressAndHold<E>(
 		start(event);
 	}
 	function ontouchmove(event: LynxTouchEvent) {
-		if (!options().disabled) pressAndHold.pointerMove(pressOf(event));
+		if (!options().disabled) {
+			pressAndHold.pointerMove(pressOf(event));
+		}
 	}
 	function ontouchend(event: LynxTouchEvent) {
 		pressAndHold.touchEnd();
@@ -65,7 +67,9 @@ export function usePressAndHold<E>(
 		? {}
 		: {
 				onmouseenter(event: LynxMouseEvent) {
-					if (!options().disabled) pressAndHold.mouseEnter(fixed.wrap(event));
+					if (!options().disabled) {
+						pressAndHold.mouseEnter(fixed.wrap(event));
+					}
 				},
 				onmouseleave: pressAndHold.mouseLeave,
 			};
@@ -74,7 +78,9 @@ export function usePressAndHold<E>(
 	watch(
 		() => options().disabled,
 		(disabled) => {
-			if (disabled) pressAndHold.cancel();
+			if (disabled) {
+				pressAndHold.cancel();
+			}
 		},
 	);
 	// A hold never outlives its button.

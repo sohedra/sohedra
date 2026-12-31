@@ -64,7 +64,9 @@ export function useRovingFocusItem<Metadata>(
 		renderable.on("focused", onFocused);
 		// One that comes with the focus took it before this heard of it.
 		$effect(() => {
-			if (renderable.focused && !isHeard) untrack(onFocused);
+			if (renderable.focused && !isHeard) {
+				untrack(onFocused);
+			}
 		});
 		// The group is one stop for Tab: its highlighted item.
 		const keepInOrder = skipInTabOrder(renderable, () => roving.tabIndex(entry.index) !== 0);

@@ -31,13 +31,14 @@ import type {
 export function fillMessaging(scope: Scope): void {
 	let made: ReturnType<typeof createMessaging> | undefined;
 	const make = () => (made ??= createMessaging(scope));
-	for (const name of ["MessageChannel", "MessagePort", "MessageEvent"] as const)
+	for (const name of ["MessageChannel", "MessagePort", "MessageEvent"] as const) {
 		installLazy(
 			scope,
 			name,
 			experimental(MODULE, name, () => make()[name]),
 			isFunction,
 		);
+	}
 }
 
 /** The import that installs this fill. */
@@ -142,8 +143,9 @@ export function createMessaging(scope: Scope): {
 				ports?: MessagePort[],
 			]
 		): void {
-			if (args.length === 0)
+			if (args.length === 0) {
 				throw new TypeError("initMessageEvent takes a type, and none was given.");
+			}
 			const [
 				type,
 				bubbles = false,
@@ -204,7 +206,9 @@ export function createMessaging(scope: Scope): {
 		const to = stateOf(moved);
 		to.entangled = from.entangled;
 		to.queue = from.queue;
-		if (from.entangled) stateOf(from.entangled).entangled = moved;
+		if (from.entangled) {
+			stateOf(from.entangled).entangled = moved;
+		}
 		Object.assign(from, { entangled: null, detached: true, queue: [], enabled: false });
 		return moved;
 	};
@@ -229,8 +233,9 @@ export function createMessaging(scope: Scope): {
 
 	class MessagePortFill extends TargetBase {
 		constructor() {
-			if (!creating)
+			if (!creating) {
 				throw new TypeError("MessagePort can't be constructed: make one with a MessageChannel.");
+			}
 			super();
 			states.set(this, {
 				entangled: null,
@@ -269,7 +274,9 @@ export function createMessaging(scope: Scope): {
 			const state = stateOf(this);
 			state.closed = true;
 			state.queue = [];
-			if (state.entangled) stateOf(state.entangled).entangled = null;
+			if (state.entangled) {
+				stateOf(state.entangled).entangled = null;
+			}
 			state.entangled = null;
 		}
 	}
@@ -279,8 +286,9 @@ export function createMessaging(scope: Scope): {
 		// Setting `onmessage` starts the port, as HTML says.
 		set(this: MessagePortFill, value: unknown) {
 			onmessage.set!.call(this, value);
-			if (typeof value === "function" || (typeof value === "object" && value !== null))
+			if (typeof value === "function" || (typeof value === "object" && value !== null)) {
 				this.start();
+			}
 		},
 	});
 	Object.defineProperty(

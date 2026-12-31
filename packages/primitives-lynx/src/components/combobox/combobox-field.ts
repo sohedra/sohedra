@@ -38,7 +38,9 @@ export function useComboboxField(combobox: ComboboxStore<LynxTypes>): void {
 			if (!element) return undefined;
 			const release = [attachInput(element), attachFocus(element)];
 			return () => {
-				for (const each of release) each();
+				for (const each of release) {
+					each();
+				}
 			};
 		},
 	);

@@ -143,21 +143,32 @@ __webpack_require__.d(__webpack_exports__, {
                 decoded += String.fromCodePoint(codePoint);
                 codePoint = needed = seen = 0;
             }
-        } else if (byte <= 0x7f) decoded += String.fromCharCode(byte);
-        else if (byte >= 0xc2 && byte <= 0xdf) {
+        } else if (byte <= 0x7f) {
+            decoded += String.fromCharCode(byte);
+        } else if (byte >= 0xc2 && byte <= 0xdf) {
             needed = 1;
             codePoint = byte & 0x1f;
         } else if (byte >= 0xe0 && byte <= 0xef) {
-            if (byte === 0xe0) lower = 0xa0;
-            if (byte === 0xed) upper = 0x9f;
+            if (byte === 0xe0) {
+                lower = 0xa0;
+            }
+            if (byte === 0xed) {
+                upper = 0x9f;
+            }
             needed = 2;
             codePoint = byte & 0xf;
         } else if (byte >= 0xf0 && byte <= 0xf4) {
-            if (byte === 0xf0) lower = 0x90;
-            if (byte === 0xf4) upper = 0x8f;
+            if (byte === 0xf0) {
+                lower = 0x90;
+            }
+            if (byte === 0xf4) {
+                upper = 0x8f;
+            }
             needed = 3;
             codePoint = byte & 0x7;
-        } else decoded += "�";
+        } else {
+            decoded += "�";
+        }
     }
     return needed === 0 ? decoded : `${decoded}�`;
 }

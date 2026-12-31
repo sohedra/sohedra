@@ -29,6 +29,7 @@ function hiddenInput(container: HTMLElement): HTMLInputElement {
 
 /** Runs the hidden input's type cases for the control `name` ("Select.Root"). */
 export function describeHiddenInputType(name: string, setup: () => HiddenInputSetup): void {
+	// oxlint-disable-next-line vitest/valid-title -- it is a string, which the rule doesn't see
 	describe(name, () => {
 		describe("the hidden input's type", () => {
 			it("is hidden when the control takes no part in a form", async () => {

@@ -35,7 +35,9 @@ export function useRovingFocusItem<Metadata>(
 		if (index === null) return;
 		takeKey(event);
 		const next = roving.collection.elementAt(index);
-		if (next) lynxPlatform.focus.focus(next);
+		if (next) {
+			lynxPlatform.focus.focus(next);
+		}
 	}
 
 	function onfocus(event: LynxEvent) {

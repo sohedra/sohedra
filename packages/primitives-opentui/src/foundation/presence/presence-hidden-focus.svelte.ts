@@ -18,6 +18,8 @@ export function useHiddenFocus(
 		const box = element()?.renderable as Renderable | null | undefined;
 		if (!hidden() || !box) return;
 		const focused = renderer.currentFocusedRenderable;
-		if (isWithin(focused, box)) focused?.blur();
+		if (isWithin(focused, box)) {
+			focused?.blur();
+		}
 	});
 }

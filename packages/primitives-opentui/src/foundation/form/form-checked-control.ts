@@ -32,7 +32,9 @@ export function useCheckedControl(
 
 	function onBlur() {
 		// Disabling or unmounting it took the focus, which isn't the user leaving it.
-		if (store.link.element && !store.disabled) store.focusOut();
+		if (store.link.element && !store.disabled) {
+			store.focusOut();
+		}
 	}
 
 	/** Registers again when what it stands for in a group changes. */

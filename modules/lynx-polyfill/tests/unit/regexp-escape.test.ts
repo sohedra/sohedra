@@ -29,8 +29,9 @@ describe("the RegExp.escape it gives", () => {
 				expect(new RegExp(`^${escape!(value)}$`, "u").test(value) || !wellFormed).toBe(true);
 			}),
 		);
-		for (const value of ["a.b*c", "_x", "1st", " ,-=<>#&!%:;@~'`\"", "\u2028\uFEFF", "\uD800"])
+		for (const value of ["a.b*c", "_x", "1st", " ,-=<>#&!%:;@~'`\"", "\u2028\uFEFF", "\uD800"]) {
 			expect(escape!(value)).toBe(own(value));
+		}
 		expect(outcome(() => escape!(1))).toEqual(outcome(() => own(1)));
 	});
 });

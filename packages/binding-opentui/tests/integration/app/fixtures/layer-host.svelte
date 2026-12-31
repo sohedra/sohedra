@@ -12,7 +12,9 @@
 
 	let shown = $state(true);
 	onKey((key) => {
-		if (key.name === "h") shown = false;
+		if (key.name === "h") {
+			shown = false;
+		}
 	});
 
 	const target = useRenderer().root;

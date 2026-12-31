@@ -13,7 +13,9 @@ import type { ReadableStreamClass } from "./standard-classes.ts";
 /** @workaround web-streams kind=lynx-gap delete-when="Lynx's background thread has a ReadableStream that reads what it was given, and the rest of the streams family" */
 export function fillStreams(scope: Scope): void {
 	if (reads(scope["ReadableStream"]) && typeof scope["TransformStream"] === "function") return;
-	for (const [name, value] of Object.entries(streams)) installLazy(scope, name, () => value, never);
+	for (const [name, value] of Object.entries(streams)) {
+		installLazy(scope, name, () => value, never);
+	}
 }
 
 const never = (): boolean => false;

@@ -109,7 +109,9 @@ export function createAbort(scope: Scope): {
 			followers.push(dependent);
 		}
 		state.dependents.clear();
-		for (const each of [signal, ...followers]) each.dispatchEvent(new EventClass("abort"));
+		for (const each of [signal, ...followers]) {
+			each.dispatchEvent(new EventClass("abort"));
+		}
 	};
 
 	/** Adds `signal` to `root`'s dependents, pruning the collected ones as their count doubles. */
@@ -119,8 +121,11 @@ export function createAbort(scope: Scope): {
 			typeof WeakRef === "function" ? new WeakRef(signal) : { deref: () => signal },
 		);
 		if (root.dependents.size < root.pruneAt) return;
-		for (const reference of root.dependents)
-			if (!reference.deref()) root.dependents.delete(reference);
+		for (const reference of root.dependents) {
+			if (!reference.deref()) {
+				root.dependents.delete(reference);
+			}
+		}
 		root.pruneAt = Math.max(PRUNE_FROM, root.dependents.size * 2);
 	};
 
@@ -136,8 +141,9 @@ export function createAbort(scope: Scope): {
 
 	class AbortSignalFill extends Base {
 		constructor() {
-			if (!creating)
+			if (!creating) {
 				throw new TypeError("AbortSignal can't be constructed: make one with an AbortController.");
+			}
 			super();
 			states.set(this, {
 				aborted: false,
@@ -157,8 +163,9 @@ export function createAbort(scope: Scope): {
 
 		static timeout(milliseconds: number): AbortSignal {
 			const delay = Number(milliseconds);
-			if (!Number.isFinite(delay) || delay < 0 || delay > Number.MAX_SAFE_INTEGER)
+			if (!Number.isFinite(delay) || delay < 0 || delay > Number.MAX_SAFE_INTEGER) {
 				throw new TypeError("AbortSignal.timeout takes a number of milliseconds from 0.");
+			}
 			const signal = newSignal();
 			readTimers().setTimeout(() => {
 				signalAbort(signal, domException(scope, "The operation timed out.", "TimeoutError"));
@@ -168,7 +175,9 @@ export function createAbort(scope: Scope): {
 
 		static any(signals: Iterable<AbortSignal>): AbortSignal {
 			const list = [...signals];
-			for (const each of list) stateOf(each);
+			for (const each of list) {
+				stateOf(each);
+			}
 			const signal = newSignal();
 			const state = stateOf(signal);
 			state.dependent = true;

@@ -66,10 +66,14 @@ export function createTextEncoderStream(scope: Scope): TextEncoderStreamClass {
 							pending = text.slice(-1);
 							text = text.slice(0, -1);
 						}
-						if (text) controller.enqueue(encoder.encode(text));
+						if (text) {
+							controller.enqueue(encoder.encode(text));
+						}
 					},
 					flush(controller) {
-						if (pending) controller.enqueue(encoder.encode(pending));
+						if (pending) {
+							controller.enqueue(encoder.encode(pending));
+						}
 					},
 				}),
 			);
@@ -97,16 +101,21 @@ export function createTextDecoderStream(scope: Scope): TextDecoderStreamClass {
 				transformOf(scope, {
 					transform(chunk: AllowSharedBufferSource, controller) {
 						// Web IDL's `BufferSource`: unlike `decode()`'s optional input, a chunk must be one.
-						if (!ArrayBuffer.isView(chunk) && !(chunk instanceof ArrayBuffer))
+						if (!ArrayBuffer.isView(chunk) && !(chunk instanceof ArrayBuffer)) {
 							throw new TypeError(
 								"TextDecoderStream takes chunks of bytes, and was given something else.",
 							);
+						}
 						const text = decoder.decode(chunk, { stream: true });
-						if (text) controller.enqueue(text);
+						if (text) {
+							controller.enqueue(text);
+						}
 					},
 					flush(controller) {
 						const text = decoder.decode();
-						if (text) controller.enqueue(text);
+						if (text) {
+							controller.enqueue(text);
+						}
 					},
 				}),
 			);

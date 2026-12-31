@@ -64,7 +64,9 @@ export function usePopupTrigger<
 		press(event, open) {
 			const { popup } = store;
 			// Recorded before the open change: the popup's initial focus reads it.
-			if (!popup.open) popup.setOpenMethod(inputOf(event));
+			if (!popup.open) {
+				popup.setOpenMethod(inputOf(event));
+			}
 			// Boundary: a handler runs on the attached element.
 			open(element!);
 		},

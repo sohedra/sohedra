@@ -81,8 +81,12 @@
 	// Before the roving key handler moves focus: the radio it reaches selects itself. A radio is
 	// selected by Space alone.
 	function onKeyDown(event: KeyEvent) {
-		if (readMove(event)) group?.arrowKeyDown();
-		if (readPressKey(event) === "enter") makeEventPreventable(event).preventSohedraHandler();
+		if (readMove(event)) {
+			group?.arrowKeyDown();
+		}
+		if (readPressKey(event) === "enter") {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 	}
 
 	// After it: a key that moved nothing must not choose the radio that takes focus next.

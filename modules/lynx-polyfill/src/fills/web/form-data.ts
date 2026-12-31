@@ -31,11 +31,14 @@ function usv(value: unknown): string {
 	let out = "";
 	for (let index = 0; index < text.length; index++) {
 		const code = text.charCodeAt(index);
-		if (code < 0xd800 || code > 0xdfff) out += text[index]!;
-		else if (code <= 0xdbff && (text.charCodeAt(index + 1) & 0xfc00) === 0xdc00) {
+		if (code < 0xd800 || code > 0xdfff) {
+			out += text[index]!;
+		} else if (code <= 0xdbff && (text.charCodeAt(index + 1) & 0xfc00) === 0xdc00) {
 			out += text.slice(index, index + 2);
 			index++;
-		} else out += String.fromCharCode(0xfffd);
+		} else {
+			out += String.fromCharCode(0xfffd);
+		}
 	}
 	return out;
 }
@@ -54,13 +57,15 @@ export function createFormData(scope: Scope): FormDataClass {
 
 	/** XHR's "create an entry". */
 	const entryOf = (method: string, args: unknown[]): Entry => {
-		if (args.length < 2)
+		if (args.length < 2) {
 			throw new TypeError(`FormData.${method} takes a name and a value, and was given fewer.`);
+		}
 		const [name, value, filename] = args;
 		const isBlob = typeof BlobClass() === "function" && value instanceof BlobClass();
 		if (!isBlob) {
-			if (args.length > 2)
+			if (args.length > 2) {
 				throw new TypeError(`FormData.${method} takes a file name only with a Blob.`);
+			}
 			return [usv(name), usv(value)];
 		}
 		const blob = value as Blob;
@@ -75,8 +80,9 @@ export function createFormData(scope: Scope): FormDataClass {
 
 	class FormDataFill {
 		constructor(form?: unknown) {
-			if (form !== undefined)
+			if (form !== undefined) {
 				throw new TypeError("FormData can't read a form element: Lynx has none.");
+			}
 			lists.set(this, []);
 		}
 
@@ -93,15 +99,21 @@ export function createFormData(scope: Scope): FormDataClass {
 				return;
 			}
 			list[first] = entry;
-			for (let index = list.length - 1; index > first; index--)
-				if (list[index]![0] === entry[0]) list.splice(index, 1);
+			for (let index = list.length - 1; index > first; index--) {
+				if (list[index]![0] === entry[0]) {
+					list.splice(index, 1);
+				}
+			}
 		}
 
 		delete(name: string): void {
 			const list = listOf(this);
 			const key = usv(name);
-			for (let index = list.length - 1; index >= 0; index--)
-				if (list[index]![0] === key) list.splice(index, 1);
+			for (let index = list.length - 1; index >= 0; index--) {
+				if (list[index]![0] === key) {
+					list.splice(index, 1);
+				}
+			}
 		}
 
 		get(name: string): FormDataEntryValue | null {
@@ -135,15 +147,21 @@ export function createFormData(scope: Scope): FormDataClass {
 		*entries(): IterableIterator<[string, FormDataEntryValue]> {
 			// Live, as WebIDL's iterators are: an entry added while iterating is reached.
 			const list = listOf(this);
-			for (let index = 0; index < list.length; index++) yield [...list[index]!];
+			for (let index = 0; index < list.length; index++) {
+				yield [...list[index]!];
+			}
 		}
 
 		*keys(): IterableIterator<string> {
-			for (const [name] of this.entries()) yield name;
+			for (const [name] of this.entries()) {
+				yield name;
+			}
 		}
 
 		*values(): IterableIterator<FormDataEntryValue> {
-			for (const [, value] of this.entries()) yield value;
+			for (const [, value] of this.entries()) {
+				yield value;
+			}
 		}
 
 		[Symbol.iterator](): IterableIterator<[string, FormDataEntryValue]> {
@@ -159,19 +177,26 @@ function utf8(text: string): Uint8Array {
 	const out: number[] = [];
 	for (let index = 0; index < text.length; index++) {
 		let code = text.codePointAt(index)!;
-		if (code > 0xffff) index++;
-		if (code >= 0xd800 && code <= 0xdfff) code = 0xfffd;
-		if (code < 0x80) out.push(code);
-		else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-		else if (code < 0x10000)
+		if (code > 0xffff) {
+			index++;
+		}
+		if (code >= 0xd800 && code <= 0xdfff) {
+			code = 0xfffd;
+		}
+		if (code < 0x80) {
+			out.push(code);
+		} else if (code < 0x800) {
+			out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+		} else if (code < 0x10000) {
 			out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-		else
+		} else {
 			out.push(
 				0xf0 | (code >> 18),
 				0x80 | ((code >> 12) & 0x3f),
 				0x80 | ((code >> 6) & 0x3f),
 				0x80 | (code & 0x3f),
 			);
+		}
 	}
 	return new Uint8Array(out);
 }
@@ -189,7 +214,9 @@ function escapeName(text: string): string {
 /** A fresh boundary for a multipart/form-data body, random as browsers make theirs. */
 export function multipartBoundary(): string {
 	let random = "";
-	for (let index = 0; index < 16; index++) random += Math.floor(Math.random() * 10);
+	for (let index = 0; index < 16; index++) {
+		random += Math.floor(Math.random() * 10);
+	}
 	return `----formdata-sohedra-${random}`;
 }
 
@@ -213,7 +240,9 @@ export async function encodeMultipart(form: FormData, boundary: string): Promise
 		);
 	}
 	// A form without entries is an empty body (Fetch § 5.1 "extract a body").
-	if (chunks.length > 0) chunks.push(utf8(`--${boundary}--\r\n`));
+	if (chunks.length > 0) {
+		chunks.push(utf8(`--${boundary}--\r\n`));
+	}
 	const bytes = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0));
 	let at = 0;
 	for (const chunk of chunks) {
@@ -249,7 +278,9 @@ function find(haystack: Uint8Array, needle: Uint8Array, from: number): number {
 	const last = haystack.length - needle.length;
 	for (let at = haystack.indexOf(first, from); at !== -1 && at <= last;) {
 		let index = 1;
-		while (index < needle.length && haystack[at + index] === needle[index]) index++;
+		while (index < needle.length && haystack[at + index] === needle[index]) {
+			index++;
+		}
 		if (index === needle.length) return at;
 		at = haystack.indexOf(first, at + 1);
 	}
@@ -264,8 +295,9 @@ function boundaryOf(contentType: string): string | undefined {
 		const equals = parameter.indexOf("=");
 		if (equals === -1 || parameter.slice(0, equals).trim().toLowerCase() !== "boundary") continue;
 		let value = parameter.slice(equals + 1).trim();
-		if (value.startsWith('"') && value.endsWith('"') && value.length >= 2)
+		if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
 			value = value.slice(1, -1);
+		}
 		return value === "" ? undefined : value;
 	}
 	return undefined;
@@ -280,11 +312,12 @@ function unescapeName(text: string): string {
 function parametersOf(header: string): Map<string, string> {
 	const found = new Map<string, string>();
 	const pattern = /;\s*([^\s=;]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]*))/g;
-	for (let match = pattern.exec(header); match !== null; match = pattern.exec(header))
+	for (let match = pattern.exec(header); match !== null; match = pattern.exec(header)) {
 		found.set(
 			match[1]!.toLowerCase(),
 			match[2] === undefined ? match[3]!.trim() : match[2].replace(/\\(.)/g, "$1"),
 		);
+	}
 	return found;
 }
 
@@ -300,10 +333,11 @@ export function decodeMultipart(
 ): FormData {
 	const { parts: maxParts, headerBytes: maxHeaderBytes } = { ...MULTIPART_LIMITS, ...limits };
 	const boundary = boundaryOf(contentType);
-	if (boundary === undefined)
+	if (boundary === undefined) {
 		throw new TypeError(
 			`The body's Content-Type, "${contentType}", is not multipart/form-data with a boundary.`,
 		);
+	}
 	// Boundary: the thread's `FormData`, `File` and `TextDecoder`, this folder's or an engine's.
 	const form = new (scope["FormData"] as FormDataClass)();
 	const FileClass = scope["File"] as FileClass;
@@ -320,23 +354,27 @@ export function decodeMultipart(
 	for (;;) {
 		if (bytes[at] === DASH && bytes[at + 1] === DASH) return form;
 		// Transport padding (RFC 2046 § 5.1.1) may follow a boundary before its line break.
-		while (bytes[at] === 0x20 || bytes[at] === 0x09) at++;
+		while (bytes[at] === 0x20 || bytes[at] === 0x09) {
+			at++;
+		}
 		if (bytes[at] !== CR || bytes[at + 1] !== LF) throw malformed("a boundary line runs on");
 		at += 2;
-		if (++count > maxParts)
+		if (++count > maxParts) {
 			throw new TypeError(
 				`The multipart/form-data body has more than ${maxParts} parts, the most it may have.`,
 			);
+		}
 		const headersEnd = find(
 			bytes.subarray(0, Math.min(bytes.length, at + maxHeaderBytes + 4)),
 			utf8("\r\n\r\n"),
 			at - 2,
 		);
 		if (headersEnd === -1) {
-			if (bytes.length - at > maxHeaderBytes)
+			if (bytes.length - at > maxHeaderBytes) {
 				throw new TypeError(
 					`A part of the multipart/form-data body has more than ${maxHeaderBytes} bytes of headers, the most it may have.`,
 				);
+			}
 			throw malformed("a part's headers never end");
 		}
 		const headers = new Map<string, string>();
@@ -351,8 +389,9 @@ export function decodeMultipart(
 		const bodyEnd = find(bytes, next, bodyStart);
 		if (bodyEnd === -1) throw malformed("a part never ends");
 		const disposition = headers.get("content-disposition");
-		if (disposition === undefined || !/^form-data\s*(;|$)/i.test(disposition))
+		if (disposition === undefined || !/^form-data\s*(;|$)/i.test(disposition)) {
 			throw malformed("a part has no Content-Disposition of form-data");
+		}
 		const parameters = parametersOf(disposition);
 		const escapedName = parameters.get("name");
 		if (escapedName === undefined) throw malformed("a part has no name");
@@ -360,14 +399,16 @@ export function decodeMultipart(
 		// Boundary: a view of the body's own buffer, which `Blob` copies.
 		const body = bytes.subarray(bodyStart, bodyEnd) as Uint8Array<ArrayBuffer>;
 		const filename = parameters.get("filename");
-		if (filename === undefined) form.append(name, decoder.decode(body));
-		else
+		if (filename === undefined) {
+			form.append(name, decoder.decode(body));
+		} else {
 			form.append(
 				name,
 				new FileClass([body], unescapeName(filename), {
 					type: headers.get("content-type") ?? "text/plain",
 				}),
 			);
+		}
 		at = bodyEnd + next.length;
 	}
 }

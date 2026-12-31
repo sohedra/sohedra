@@ -24,7 +24,9 @@ export function useFilterInput(
 		// OpenTUI also tells of a text that was written, and hands a typed one over without its key.
 		if (shown === filter.query.shown) return;
 		filter.edit(shown, events.none());
-		if (input && input.value !== filter.query.shown) input.value = filter.query.shown;
+		if (input && input.value !== filter.query.shown) {
+			input.value = filter.query.shown;
+		}
 	}
 	function onKeyDown(event: KeyEvent) {
 		filter.modality.keyDown();

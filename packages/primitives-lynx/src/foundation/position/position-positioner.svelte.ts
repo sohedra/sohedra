@@ -67,7 +67,9 @@ export function usePositioner(
 
 	// The popup's position, kept in step with those facts, the anchor and the placement props.
 	$effect(() => {
-		if (!popup.mounted) kept = null;
+		if (!popup.mounted) {
+			kept = null;
+		}
 		if (!popup.mounted || !element || !target || facts === null) return;
 		latest = { ...placement, anchor: target, floating: element, strategy: "absolute" };
 		const arrow = positioner.arrowElement;
@@ -101,7 +103,9 @@ export function usePositioner(
 					if (keepsPlacement(request.lazyFlip ?? false, placed.requested, placed.rendered)) {
 						kept = placed.rendered;
 					}
-					if (box.x !== origin.x || box.y !== origin.y) origin = { x: box.x, y: box.y };
+					if (box.x !== origin.x || box.y !== origin.y) {
+						origin = { x: box.x, y: box.y };
+					}
 					if (!samePosition(positioner.position, placed.position)) {
 						positioner.setPosition(placed.position);
 					}

@@ -24,7 +24,9 @@ export function attachRef(
 			queueMicrotask(() => {
 				if (current !== null) return;
 				const bound = get();
-				if (bound === element || bound == null) set(null);
+				if (bound === element || bound == null) {
+					set(null);
+				}
 			});
 		};
 	};

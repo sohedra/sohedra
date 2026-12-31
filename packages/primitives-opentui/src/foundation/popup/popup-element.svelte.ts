@@ -17,7 +17,9 @@ export function usePopupElement(
 	const platform = usePlatform();
 	// Read once: a popup kind's behavior never changes.
 	const { behavior } = popup;
-	if (behavior.restoreFocus !== undefined) useFocusManager(popup, options);
+	if (behavior.restoreFocus !== undefined) {
+		useFocusManager(popup, options);
+	}
 	if (behavior.hover) {
 		useHoverPopup(popup, () => ({
 			enabled: popup.hoverPopupEnabled,

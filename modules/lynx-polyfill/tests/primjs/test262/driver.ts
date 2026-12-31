@@ -32,8 +32,11 @@ export function test262Folders(): string[] {
 	const walk = (folder: string): void => {
 		for (const entry of fs.readdirSync(path.join(STATUS_FOLDER, folder), { withFileTypes: true })) {
 			const name = folder === "" ? entry.name : `${folder}/${entry.name}`;
-			if (entry.isDirectory()) walk(name);
-			else if (entry.name.endsWith(".json")) folders.push(name.slice(0, -".json".length));
+			if (entry.isDirectory()) {
+				walk(name);
+			} else if (entry.name.endsWith(".json")) {
+				folders.push(name.slice(0, -".json".length));
+			}
 		}
 	};
 	walk("");
@@ -68,12 +71,13 @@ function readList(yaml: string, key: string): string[] {
 	const match = new RegExp(`^${key}:[ \\t]*(.*)$`, "m").exec(yaml);
 	if (!match) return [];
 	const inline = match[1]!.trim();
-	if (inline.startsWith("["))
+	if (inline.startsWith("[")) {
 		return inline
 			.slice(1, inline.lastIndexOf("]"))
 			.split(",")
 			.map((item) => item.trim())
 			.filter((item) => item !== "");
+	}
 	const items: string[] = [];
 	for (const line of yaml.slice(match.index + match[0].length + 1).split("\n")) {
 		const item = /^\s+-\s+(.+)$/.exec(line);
@@ -107,8 +111,9 @@ export function unsupportedFeatures(): Record<string, string> {
 
 /** The modes a test runs in, by its flags. */
 function modesOf(flags: readonly string[]): ("non-strict" | "strict")[] {
-	if (flags.includes("raw") || flags.includes("noStrict") || flags.includes("module"))
+	if (flags.includes("raw") || flags.includes("noStrict") || flags.includes("module")) {
 		return ["non-strict"];
+	}
 	if (flags.includes("onlyStrict")) return ["strict"];
 	return ["non-strict", "strict"];
 }
@@ -165,8 +170,9 @@ function verdictOf(
 	if (isAsync) {
 		// doneprintHandle.js prints one of these when the test calls $DONE.
 		if (run.output.includes("Test262:AsyncTestFailure")) return { passed: false, message: tail };
-		if (!run.output.includes("Test262:AsyncTestComplete"))
+		if (!run.output.includes("Test262:AsyncTestComplete")) {
 			return { passed: false, message: `the test never called $DONE\n${tail}` };
+		}
 	}
 	return { passed: true };
 }

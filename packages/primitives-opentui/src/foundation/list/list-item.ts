@@ -46,11 +46,15 @@ export function useListItem<Metadata>(
 	}
 	// Dragged from here onto another item, the mouse moves the highlight instead of selecting text.
 	function onMouseDown(event: MouseEvent) {
-		if (event.button === 0) startPress(renderer, event);
+		if (event.button === 0) {
+			startPress(renderer, event);
+		}
 	}
 	// All an item hears of a press that began elsewhere and is dragged onto it.
 	function onMouseOver(event: MouseEvent) {
-		if (isDragged(renderer, event)) onMouseMove(event);
+		if (isDragged(renderer, event)) {
+			onMouseMove(event);
+		}
 	}
 	const onMouseDrag = (event: MouseEvent) => followPress(renderer, event);
 	function onMouseOut(event: MouseEvent) {
@@ -62,7 +66,9 @@ export function useListItem<Metadata>(
 		const { popupElement } = list.popup;
 		// Focus goes back to the popup only from an item: an input in the popup keeps it.
 		const isOnItem = list.collection.elements.some((item) => focus.record.within(item));
-		if (left && isOnItem) popupElement?.focus();
+		if (left && isOnItem) {
+			popupElement?.focus();
+		}
 	}
 
 	return {

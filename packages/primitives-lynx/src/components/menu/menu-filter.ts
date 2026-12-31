@@ -62,8 +62,12 @@ export function menuFilterAction(
 	if (action === "activate") {
 		// The keyboard's confirm key presses as Enter does, with an event of its own.
 		// Boundary: only a key's event has a `key`.
-		if ("key" in event) triggerKeysOf(item)?.(event as LynxKeyEvent);
-		if (item) pressItem(item, event as PressEvent);
+		if ("key" in event) {
+			triggerKeysOf(item)?.(event as LynxKeyEvent);
+		}
+		if (item) {
+			pressItem(item, event as PressEvent);
+		}
 		return;
 	}
 	if (action === "close") {
@@ -100,12 +104,16 @@ function close(menu: MenuRootView<LynxTypes>): void {
 		undefined,
 	);
 	popup.setOpen(false, details);
-	if (target && !details.isCanceled) lynxPlatform.focus.focus(target);
+	if (target && !details.isCanceled) {
+		lynxPlatform.focus.focus(target);
+	}
 }
 
 /** The menu's first item that isn't disabled, or its last. */
 function firstEnabled({ collection }: MenuRootView<LynxTypes>, isFirst: boolean): number | null {
 	const indices = collection.elements.map((_, index) => index);
-	if (!isFirst) indices.reverse();
+	if (!isFirst) {
+		indices.reverse();
+	}
 	return indices.find((index) => !collection.facts(index)?.disabled) ?? null;
 }

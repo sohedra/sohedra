@@ -23,7 +23,9 @@
 	function pressControl(event: LynxTouchEvent) {
 		// A press on a button in the label is that button's own.
 		if (isOnPressable(event.currentTarget, event.target)) return;
-		if (!combobox.disabled) pressListLabel(combobox.focusElement, event);
+		if (!combobox.disabled) {
+			pressListLabel(combobox.focusElement, event);
+		}
 	}
 </script>
 

@@ -15,7 +15,9 @@ export const WPT_ROOT: string = path.join(CACHE, "wpt");
 export const TEST262_ROOT: string = path.join(CACHE, "test262");
 
 export function setup(): void {
-	for (const engine of ENGINES) buildEngine(engine);
+	for (const engine of ENGINES) {
+		buildEngine(engine);
+	}
 	checkOut(WPT_ROOT, { url: WPT_URL, commit: WPT_COMMIT, paths: wptPaths() });
 	checkOut(TEST262_ROOT, { url: TEST262_URL, commit: TEST262_COMMIT, paths: test262Paths() });
 }

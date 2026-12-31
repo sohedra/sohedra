@@ -32,5 +32,7 @@ export function showInScrollBoxes(box: Renderable, last: Renderable | null = nul
 export function scrollIntoView(element: OpenTUIElement, container?: OpenTUIElement): void {
 	// Boundary: an element of the app has its renderable until it is gone.
 	const box = element.renderable as Renderable | null;
-	if (box) showInScrollBoxes(box, container?.renderable as Renderable | undefined);
+	if (box) {
+		showInScrollBoxes(box, container?.renderable as Renderable | undefined);
+	}
 }

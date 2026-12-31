@@ -365,47 +365,42 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			expect(getRef()).toBe(part.element());
 		});
 
-		(full && !stateless ? it.skipIf(setup().childless) : omit)(
-			"passes state to the children snippet",
-			async () => {
-				const state = stateOf();
+		const whenItHasChildren = setup().childless ? omit : whenFullStateful;
+		whenItHasChildren("passes state to the children snippet", async () => {
+			const state = stateOf();
+			const { part, getByTestId, update } = await renderPart({
+				withChildren: true,
+				partProps: state.on,
+			});
+			const children = getByTestId("children");
+			await expect.element(children).toHaveTextContent("on");
+			expect(part.element().contains(children.element())).toBe(true);
+
+			await update({ withChildren: true, partProps: state.off });
+			await expect.element(children).toHaveTextContent("off");
+		});
+
+		whenItHasChildren("passes its content to the render snippet", async () => {
+			const state = stateOf();
+			const warn = vi.spyOn(console, "warn");
+			try {
 				const { part, getByTestId, update } = await renderPart({
+					render: "button",
 					withChildren: true,
 					partProps: state.on,
 				});
 				const children = getByTestId("children");
 				await expect.element(children).toHaveTextContent("on");
+				expect(part.element().tagName).toBe("BUTTON");
 				expect(part.element().contains(children.element())).toBe(true);
 
-				await update({ withChildren: true, partProps: state.off });
+				await update({ render: "button", withChildren: true, partProps: state.off });
 				await expect.element(children).toHaveTextContent("off");
-			},
-		);
-
-		(full && !stateless ? it.skipIf(setup().childless) : omit)(
-			"passes its content to the render snippet",
-			async () => {
-				const state = stateOf();
-				const warn = vi.spyOn(console, "warn");
-				try {
-					const { part, getByTestId, update } = await renderPart({
-						render: "button",
-						withChildren: true,
-						partProps: state.on,
-					});
-					const children = getByTestId("children");
-					await expect.element(children).toHaveTextContent("on");
-					expect(part.element().tagName).toBe("BUTTON");
-					expect(part.element().contains(children.element())).toBe(true);
-
-					await update({ render: "button", withChildren: true, partProps: state.off });
-					await expect.element(children).toHaveTextContent("off");
-					expect(warn).not.toHaveBeenCalled();
-				} finally {
-					warn.mockRestore();
-				}
-			},
-		);
+				expect(warn).not.toHaveBeenCalled();
+			} finally {
+				warn.mockRestore();
+			}
+		});
 
 		whenFull("survives server rendering and hydration", async () => {
 			const html = await renderPartOnServer(setup());

@@ -23,7 +23,9 @@
 		if (isOnPressable(event.currentTarget, event.target)) return;
 		const [thumb, ...others] = slider.thumbs.elements;
 		// A phone focuses no view.
-		if (thumb && others.length === 0 && !isPhone()) lynxPlatform.focus.focus(thumb);
+		if (thumb && others.length === 0 && !isPhone()) {
+			lynxPlatform.focus.focus(thumb);
+		}
 	}
 </script>
 

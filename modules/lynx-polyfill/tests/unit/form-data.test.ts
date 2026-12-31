@@ -43,11 +43,12 @@ async function encode(
 /** What a form holds, its files as their names, types and text. */
 async function contentsOf(form: Iterable<[string, FormDataEntryValue]>): Promise<unknown[]> {
 	const contents: unknown[] = [];
-	for (const [name, value] of form)
+	for (const [name, value] of form) {
 		contents.push([
 			name,
 			typeof value === "string" ? value : [value.name, value.type, await value.text()],
 		]);
+	}
 	return contents;
 }
 
@@ -114,7 +115,9 @@ describe("FormData", () => {
 		const names: string[] = [];
 		for (const [name] of form) {
 			names.push(name);
-			if (name === "a") form.append("b", "2");
+			if (name === "a") {
+				form.append("b", "2");
+			}
 		}
 		expect(names).toEqual(["a", "b"]);
 	});

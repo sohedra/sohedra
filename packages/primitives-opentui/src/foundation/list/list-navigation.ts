@@ -36,14 +36,20 @@ function applyKeyResult(store: ListView, result: ListKeyResult<OpenTUITypes>, ev
 	}
 	const { focus } = result;
 	const moveTo = (element: OpenTUIElement | null) => {
-		if (element) element.focus();
+		if (element) {
+			element.focus();
+		}
 	};
-	if (focus === "item") store.listNavigation.focusItem();
-	else if (focus === "anchor") moveTo(store.popup.anchorElement);
-	else if (focus && "item" in focus) {
+	if (focus === "item") {
+		store.listNavigation.focusItem();
+	} else if (focus === "anchor") {
+		moveTo(store.popup.anchorElement);
+	} else if (focus && "item" in focus) {
 		moveTo(focus.item);
 		terminalListFocus.scrollItem(focus.item);
-	} else if (focus) moveTo(focus.element);
+	} else if (focus) {
+		moveTo(focus.element);
+	}
 }
 
 /** A key on a popup list's trigger: it opens the list or moves its highlight. */

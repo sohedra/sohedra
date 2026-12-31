@@ -68,17 +68,21 @@ function encodeText(scope: Scope, text: string): Uint8Array {
 /** § 5.1 "extract a body" of `value`, which a constructor checked is not `null`. */
 export function extractBody(scope: Scope, value: unknown): Extracted {
 	const tag = tagOf(value);
-	if (typeof value === "string")
+	if (typeof value === "string") {
 		return { source: { bytes: encodeText(scope, value) }, type: "text/plain;charset=UTF-8" };
-	if (tag === "URLSearchParams")
+	}
+	if (tag === "URLSearchParams") {
 		return {
 			source: { bytes: encodeText(scope, `${value as URLSearchParams}`) },
 			type: "application/x-www-form-urlencoded;charset=UTF-8",
 		};
-	if (tag === "ArrayBuffer" || tag === "SharedArrayBuffer")
+	}
+	if (tag === "ArrayBuffer" || tag === "SharedArrayBuffer") {
 		return { source: { bytes: new Uint8Array(value as ArrayBuffer).slice() }, type: null };
-	if (ArrayBuffer.isView(value))
+	}
+	if (ArrayBuffer.isView(value)) {
 		return { source: { bytes: bytesOf(value, "A body").slice() }, type: null };
+	}
 	if (tag === "FormData") {
 		const form = snapshot(scope, value as FormData);
 		const boundary = multipartBoundary();
@@ -111,7 +115,9 @@ function snapshot(scope: Scope, form: FormData): FormData {
 	const FormDataClass = scope["FormData"] as FormDataClass | undefined;
 	if (typeof FormDataClass !== "function") return form;
 	const copy = new FormDataClass();
-	for (const [name, value] of form) copy.append(name, value);
+	for (const [name, value] of form) {
+		copy.append(name, value);
+	}
 	return copy;
 }
 
@@ -155,7 +161,9 @@ export class Body {
 	constructor(scope: Scope, source: Source) {
 		this.scope = scope;
 		this.source = source;
-		if ("stream" in source) this.stream = source.stream;
+		if ("stream" in source) {
+			this.stream = source.stream;
+		}
 	}
 
 	/** Whether it has been read from (the standard's "disturbed"). */
@@ -210,7 +218,9 @@ export class Body {
 						(controller as ReadableByteStreamController).byobRequest?.respond(0);
 					}
 					// Boundary: a chunk over an ArrayBuffer, which is all a body's source gives.
-					else controller.enqueue(value as Uint8Array<ArrayBuffer>);
+					else {
+						controller.enqueue(value as Uint8Array<ArrayBuffer>);
+					}
 				},
 				cancel: (reason) => {
 					this.used = true;
@@ -222,7 +232,9 @@ export class Body {
 		);
 		this.made = true;
 		// A body a mixin method has read whole has a stream the reader that read it holds.
-		if (this.used) this.stream.getReader();
+		if (this.used) {
+			this.stream.getReader();
+		}
 		return this.stream;
 	}
 
@@ -276,8 +288,9 @@ export class Body {
 	clone(): [Body, Body] {
 		if (this.unusable) throw new TypeError("A body that has been read can't be cloned.");
 		const source = this.source;
-		if (!this.stream && ("bytes" in source || "load" in source))
+		if (!this.stream && ("bytes" in source || "load" in source)) {
 			return [new Body(this.scope, source), new Body(this.scope, source)];
+		}
 		const stream = this.readable();
 		const [first, second] = stream.tee();
 		const scope = this.scope;
@@ -353,8 +366,10 @@ export function defineBodyMixin(
 				// An empty FormData's body is empty, and reads back as an empty form; no body at all
 				// is not multipart.
 				if (bytes.length === 0 && bodyOf(this).body !== null)
-					// Boundary: the thread's `FormData`, which this folder fills.
+				// Boundary: the thread's `FormData`, which this folder fills.
+				{
 					return new (scope["FormData"] as FormDataClass)();
+				}
 				return decodeMultipart(scope, bytes, type!);
 			}
 			if (essence === "application/x-www-form-urlencoded") {
@@ -366,7 +381,9 @@ export function defineBodyMixin(
 					),
 				);
 				const form = new (scope["FormData"] as FormDataClass)();
-				for (const [name, value] of params) form.append(name, value);
+				for (const [name, value] of params) {
+					form.append(name, value);
+				}
 				return form;
 			}
 			throw new TypeError(
@@ -374,8 +391,9 @@ export function defineBodyMixin(
 			);
 		},
 	};
-	for (const [name, method] of Object.entries(methods))
+	for (const [name, method] of Object.entries(methods)) {
 		Object.defineProperty(prototype, name, { value: method, writable: true, configurable: true });
+	}
 	Object.defineProperty(prototype, "body", {
 		get(this: unknown): ReadableStream<Uint8Array> | null {
 			return bodyOf(this).body?.readable() ?? null;

@@ -40,7 +40,9 @@ export function useDrawerPopupLayout(
 			drawer.measureViewport(renderer.height, ROOT_FONT_SIZE);
 		};
 		const sources = [box, renderer];
-		for (const source of sources) source.on("resize", measure);
+		for (const source of sources) {
+			source.on("resize", measure);
+		}
 		// A frame starts before its layout, so the next one knows the size: a popup that was hidden still
 		// tells an old one.
 		let cancel = scheduler.frame(() => {
@@ -51,7 +53,9 @@ export function useDrawerPopupLayout(
 		});
 		return () => {
 			cancel();
-			for (const source of sources) source.off("resize", measure);
+			for (const source of sources) {
+				source.off("resize", measure);
+			}
 		};
 	});
 

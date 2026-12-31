@@ -44,7 +44,9 @@ function terminalScheduler(renderer: CliRenderer): Scheduler {
 		},
 		frame(callback) {
 			const entry: { run: (() => void) | null } = { run: callback };
-			if (queue.push(entry) === 1) renderer.requestAnimationFrame(runFrame);
+			if (queue.push(entry) === 1) {
+				renderer.requestAnimationFrame(runFrame);
+			}
 			return () => {
 				entry.run = null;
 			};
@@ -52,7 +54,9 @@ function terminalScheduler(renderer: CliRenderer): Scheduler {
 		microtask(callback) {
 			let live = true;
 			queueMicrotask(() => {
-				if (live) callback();
+				if (live) {
+					callback();
+				}
 			});
 			return () => {
 				live = false;
@@ -101,7 +105,9 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 					const isMoved = elements.some(
 						(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
 					);
-					if (isMoved) moved();
+					if (isMoved) {
+						moved();
+					}
 				}),
 		},
 		tree,

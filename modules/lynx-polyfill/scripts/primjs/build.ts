@@ -107,10 +107,12 @@ export function buildEngine(engine: Engine): string {
 	const binary = enginePath(engine);
 	const stamp = path.join(folder, "build-key");
 	const key = buildKey(engine);
-	if (fs.existsSync(binary) && fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") === key)
+	if (fs.existsSync(binary) && fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") === key) {
 		return binary;
-	if (process.platform !== "darwin" && process.platform !== "linux")
+	}
+	if (process.platform !== "darwin" && process.platform !== "linux") {
 		throw new Error(`PrimJS builds here on macOS and Linux, not ${process.platform}.`);
+	}
 
 	const source = checkOut(path.join(folder, "source"), { url: PRIMJS_URL, commit: engine.commit });
 	fs.copyFileSync(path.join(HERE, "host.cc"), path.join(source, "testing/quickjs/compiler/qjs.cc"));

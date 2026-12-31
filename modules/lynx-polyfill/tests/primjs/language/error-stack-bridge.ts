@@ -58,7 +58,9 @@ function firstEntries(stack: unknown): string {
 	const names: string[] = [];
 	for (const line of stack.split("\n")) {
 		const entry = /^\s*at (\S+)/.exec(line);
-		if (entry) names.push(entry[1]!);
+		if (entry) {
+			names.push(entry[1]!);
+		}
 		if (names.length === 2) break;
 	}
 	return names.join(" ");
@@ -67,7 +69,9 @@ function firstEntries(stack: unknown): string {
 /** Reports each kind's first stack entries, and whether `cause` comes through. */
 export function connectErrorStack(): void {
 	const stacks: Record<string, string> = {};
-	for (const [kind, make] of ERROR_MAKERS) stacks[kind] = firstEntries(make().stack);
+	for (const [kind, make] of ERROR_MAKERS) {
+		stacks[kind] = firstEntries(make().stack);
+	}
 	report(stacks);
 	report({
 		Error: new Error("x", { cause: 7 }).cause === 7,

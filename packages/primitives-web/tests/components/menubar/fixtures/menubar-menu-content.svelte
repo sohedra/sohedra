@@ -108,7 +108,7 @@
 <script lang="ts">
 	import { Menu } from "#lib/components/menu/index.js";
 
-	// oxlint-disable-next-line import/no-self-import, import/no-cycle -- a submenu renders its items with this component
+	// oxlint-disable-next-line import/no-cycle -- a submenu renders its items with this component
 	import Self from "./menubar-menu-content.svelte";
 
 	let { items }: { items: ContentItem[] } = $props();

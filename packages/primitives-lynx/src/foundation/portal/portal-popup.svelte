@@ -38,7 +38,9 @@
 	// A desktop asks for an Escape, which it also sends as the key that the popups hear.
 	function onrequestclose(event: LynxEvent) {
 		if (!phone) return;
-		if (popup.open || systemInfo.platform !== "iOS") requestClose(event);
+		if (popup.open || systemInfo.platform !== "iOS") {
+			requestClose(event);
+		}
 	}
 
 	// A layer's popup never changes.

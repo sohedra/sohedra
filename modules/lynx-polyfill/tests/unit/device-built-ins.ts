@@ -29,14 +29,16 @@ export function fillOnDevice({ gaps, fill, restore = [] }: DeviceFill): unknown[
 	const saved = places.map(([owner, name]) => Object.getOwnPropertyDescriptor(owner, name));
 	try {
 		for (const [owner, name, onDevice] of gaps) {
-			if (onDevice === undefined) delete (owner as Record<PropertyKey, unknown>)[name];
-			else
+			if (onDevice === undefined) {
+				delete (owner as Record<PropertyKey, unknown>)[name];
+			} else {
 				Object.defineProperty(owner, name, {
 					value: onDevice,
 					writable: true,
 					enumerable: false,
 					configurable: true,
 				});
+			}
 		}
 		fill();
 		// Boundary: what a fill put on a built-in, read by name.
@@ -44,8 +46,11 @@ export function fillOnDevice({ gaps, fill, restore = [] }: DeviceFill): unknown[
 	} finally {
 		places.forEach(([owner, name], index) => {
 			const descriptor = saved[index];
-			if (descriptor === undefined) delete (owner as Record<PropertyKey, unknown>)[name];
-			else Object.defineProperty(owner, name, descriptor);
+			if (descriptor === undefined) {
+				delete (owner as Record<PropertyKey, unknown>)[name];
+			} else {
+				Object.defineProperty(owner, name, descriptor);
+			}
 		});
 	}
 }

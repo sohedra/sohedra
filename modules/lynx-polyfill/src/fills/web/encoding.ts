@@ -75,10 +75,12 @@ const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF]
 /** Bytes of a `BufferSource`, as a view (no copy); `TypeError` for anything else. */
 export function bytesOf(input: unknown, what: string): Uint8Array {
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
-	if (ArrayBuffer.isView(input))
+	if (ArrayBuffer.isView(input)) {
 		return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-	if (typeof SharedArrayBuffer === "function" && input instanceof SharedArrayBuffer)
+	}
+	if (typeof SharedArrayBuffer === "function" && input instanceof SharedArrayBuffer) {
 		return new Uint8Array(input);
+	}
 	throw new TypeError(`${what} takes an ArrayBuffer or a view of one.`);
 }
 
@@ -93,7 +95,9 @@ function encodeInScript(input: string): Uint8Array {
 			if (code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) {
 				code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
 				index++;
-			} else code = 0xfffd;
+			} else {
+				code = 0xfffd;
+			}
 		}
 		size = writeCodePoint(out, size, code);
 	}
@@ -137,8 +141,9 @@ function wellFormedLength(bytes: Uint8Array): number {
 		if (needed === 0 || index + needed >= bytes.length) return index;
 		const second = bytes[index + 1]!;
 		if (second < lower || second > upper) return index;
-		for (let next = 2; next <= needed; next++)
+		for (let next = 2; next <= needed; next++) {
 			if ((bytes[index + next]! & 0xc0) !== 0x80) return index;
+		}
 		index += needed + 1;
 	}
 	return index;
@@ -147,18 +152,21 @@ function wellFormedLength(bytes: Uint8Array): number {
 /** For a lead byte: how many bytes follow it, and the range of the first of them (0 if not a lead). */
 function leadOf(byte: number): [needed: number, lower: number, upper: number] {
 	if (byte >= 0xc2 && byte <= 0xdf) return [1, 0x80, 0xbf];
-	if (byte >= 0xe0 && byte <= 0xef)
+	if (byte >= 0xe0 && byte <= 0xef) {
 		return [2, byte === 0xe0 ? 0xa0 : 0x80, byte === 0xed ? 0x9f : 0xbf];
-	if (byte >= 0xf0 && byte <= 0xf4)
+	}
+	if (byte >= 0xf0 && byte <= 0xf4) {
 		return [3, byte === 0xf0 ? 0x90 : 0x80, byte === 0xf4 ? 0x8f : 0xbf];
+	}
 	return [0, 0, 0];
 }
 
 /** Code units made text, in slices an engine's argument list can take. */
 function textOf(units: number[]): string {
 	let text = "";
-	for (let start = 0; start < units.length; start += 8192)
+	for (let start = 0; start < units.length; start += 8192) {
 		text += String.fromCharCode.apply(null, units.slice(start, start + 8192));
+	}
 	return text;
 }
 
@@ -188,8 +196,9 @@ export function createTextEncoding(scope: Scope): {
 		}
 
 		encodeInto(source: string, destination: Uint8Array): { read: number; written: number } {
-			if (!(destination instanceof Uint8Array))
+			if (!(destination instanceof Uint8Array)) {
 				throw new TypeError("TextEncoder.encodeInto writes into a Uint8Array.");
+			}
 			const text = `${source}`;
 			let read = 0;
 			let written = 0;
@@ -202,7 +211,9 @@ export function createTextEncoding(scope: Scope): {
 					if (code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) {
 						code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
 						units = 2;
-					} else code = 0xfffd;
+					} else {
+						code = 0xfffd;
+					}
 				}
 				const size = writeCodePoint(scratch, 0, code);
 				if (written + size > destination.length) break;
@@ -220,10 +231,11 @@ export function createTextEncoding(scope: Scope): {
 		constructor(label: string = "utf-8", options: TextDecoderOptions = {}) {
 			// Encoding § 4.2: a label is trimmed of ASCII whitespace only, not of JavaScript's.
 			const name = `${label}`.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "").toLowerCase();
-			if (!UTF8_LABELS.includes(name))
+			if (!UTF8_LABELS.includes(name)) {
 				throw new RangeError(
 					`TextDecoder can't decode "${label}": only UTF-8 is supported on Lynx.`,
 				);
+			}
 			decoders.set(this, newState(Boolean(options?.fatal), Boolean(options?.ignoreBOM)));
 		}
 
@@ -242,7 +254,9 @@ export function createTextEncoding(scope: Scope): {
 		decode(input?: AllowSharedBufferSource, options: TextDecodeOptions = {}): string {
 			const state = decoders.get(this)!;
 			const stream = Boolean(options?.stream);
-			if (!state.streaming) reset(state);
+			if (!state.streaming) {
+				reset(state);
+			}
 			state.streaming = stream;
 			const bytes = input === undefined ? new Uint8Array(0) : bytesOf(input, "TextDecoder.decode");
 			const helper = state.needed === 0 ? native() : undefined;
@@ -258,7 +272,9 @@ export function createTextEncoding(scope: Scope): {
 					if (start < whole && bom(start)) return decodeInScript(state, bytes, stream);
 					const head = bytes.slice(start, whole);
 					const text = head.length === 0 ? "" : helper.decode(head.buffer);
-					if (whole > 0) state.started = true;
+					if (whole > 0) {
+						state.started = true;
+					}
 					return text + (rest === 0 ? "" : decodeInScript(state, bytes.subarray(whole), stream));
 				}
 			}
@@ -278,8 +294,9 @@ function wellFormedTail(tail: Uint8Array): boolean {
 	const [needed, lower, upper] = leadOf(tail[0]!);
 	if (needed === 0 || tail.length > needed) return false;
 	if (tail.length > 1 && (tail[1]! < lower || tail[1]! > upper)) return false;
-	for (let index = 2; index < tail.length; index++)
+	for (let index = 2; index < tail.length; index++) {
 		if ((tail[index]! & 0xc0) !== 0x80) return false;
+	}
 	return true;
 }
 
@@ -326,7 +343,9 @@ function decodeInScript(state: DecoderState, bytes: Uint8Array, stream: boolean)
 		if (code > 0xffff) {
 			code -= 0x10000;
 			units.push(0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff));
-		} else units.push(code);
+		} else {
+			units.push(code);
+		}
 	};
 	const fail = (): void => {
 		if (state.fatal) {
@@ -338,11 +357,15 @@ function decodeInScript(state: DecoderState, bytes: Uint8Array, stream: boolean)
 	for (let index = 0; index < bytes.length; index++) {
 		const byte = bytes[index]!;
 		if (state.needed === 0) {
-			if (byte < 0x80) emit(byte);
-			else {
+			if (byte < 0x80) {
+				emit(byte);
+			} else {
 				const [needed, lower, upper] = leadOf(byte);
-				if (needed === 0) fail();
-				else Object.assign(state, { needed, lower, upper, codePoint: byte & (0x3f >> needed) });
+				if (needed === 0) {
+					fail();
+				} else {
+					Object.assign(state, { needed, lower, upper, codePoint: byte & (0x3f >> needed) });
+				}
 			}
 			continue;
 		}

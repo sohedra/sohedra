@@ -1,5 +1,6 @@
 import nodeModule from "node:module";
 
+// oxlint-disable-next-line no-restricted-imports -- this runs in the app, and shares its OpenTUI
 import * as core from "@opentui/core";
 import * as opentui from "@sohedra/svelte-opentui";
 import * as renderer from "@sohedra/svelte-opentui/internal/renderer";

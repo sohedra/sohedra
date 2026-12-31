@@ -55,7 +55,9 @@
 	/** The mouse left the viewport, or a toast that closed left the mouse outside it. */
 	function leaveIfOutside(event: MouseEvent | null) {
 		const box = boxOf(provider.viewport);
-		if (mouse && event && box && !isMouseOver(event, box)) leave();
+		if (mouse && event && box && !isMouseOver(event, box)) {
+			leave();
+		}
 	}
 	/** The main button is held on the toasts: they stay as they are though the mouse drags one off them. */
 	function onMouseDown({ button }: MouseEvent) {
@@ -71,13 +73,17 @@
 				activity.touchEnded();
 			}
 			const box = boxOf(provider.viewport);
-			if (mouse && box && !isWithin(event.target, box)) leave();
+			if (mouse && box && !isWithin(event.target, box)) {
+				leave();
+			}
 		};
 		// Boundary: Svelte's `on` names the DOM's types; an app that `render` started has its root.
 		const root = elementOf(renderer.root) as never;
 		const offs = [on(root, "MouseMove", onMouse as never), on(root, "MouseOver", onMouse as never)];
 		return () => {
-			for (const off of offs) off();
+			for (const off of offs) {
+				off();
+			}
 		};
 	});
 
@@ -86,9 +92,11 @@
 		if (provider.isEmpty) return;
 		const onKey = (event: KeyEvent) => {
 			if (event.name !== "f6" || event.defaultPrevented) return;
-			if (!record.within(provider.viewport)) activity.focusShortcut(record.element);
-			else if (provider.prevFocusElement === null) renderer.currentFocusedRenderable?.blur();
-			else if (!activity.returnKeyPressed()) return;
+			if (!record.within(provider.viewport)) {
+				activity.focusShortcut(record.element);
+			} else if (provider.prevFocusElement === null) {
+				renderer.currentFocusedRenderable?.blur();
+			} else if (!activity.returnKeyPressed()) return;
 			event.preventDefault();
 		};
 		renderer.keyInput.on("keypress", onKey);
@@ -99,8 +107,11 @@
 	watch(
 		[() => record.within(provider.viewport), () => record.visible],
 		([isInside, isVisible]) => {
-			if (isInside) activity.focusEntered(isVisible);
-			else activity.focusLeft(false);
+			if (isInside) {
+				activity.focusEntered(isVisible);
+			} else {
+				activity.focusLeft(false);
+			}
 		},
 		{ lazy: true },
 	);

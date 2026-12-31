@@ -22,19 +22,18 @@
 	"devDependencies": {
 		"lint-staged": "^17.7.0",
 		"oxfmt": "catalog:",
-		"oxlint": "^1.97.0",
-		"oxlint-tsgolint": "^7.0.2009",
+		"oxlint": "^1.100.0",
+		"oxlint-plugin-eslint": "^1.100.0",
+		"oxlint-tsgolint": "7.0.2009",
 		"simple-git-hooks": "^2.14.0"
 	},
 	"simple-git-hooks": {
-		"pre-commit": "pnpm exec lint-staged --concurrent false"
+		"pre-commit": "pnpm exec lint-staged"
 	},
 	"lint-staged": {
 		"*": [
+			"oxlint --fix --no-error-on-unmatched-pattern",
 			"oxfmt --no-error-on-unmatched-pattern"
-		],
-		"*.{js,mjs,cjs,ts,mts,cts,svelte}": [
-			"oxlint --fix --no-error-on-unmatched-pattern"
 		]
 	},
 	"devEngines": {

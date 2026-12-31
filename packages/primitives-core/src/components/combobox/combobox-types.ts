@@ -33,8 +33,6 @@ import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type { ComboboxItemPress } from "./combobox-item-press.js";
 import type { ComboboxStore } from "./combobox-store.svelte.js";
 
-/* oxlint-disable max-lines -- One idea: Combobox's types, public and internal, in the one file its folder keeps them. */
-
 /**
  * Which root a combobox store serves: Combobox.Root (`combobox`), whose value is the selection, or
  * Autocomplete.Root (`autocomplete`), which selects nothing: the input's text is its value.

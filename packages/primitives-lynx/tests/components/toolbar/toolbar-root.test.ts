@@ -10,7 +10,9 @@ const pressed = () => ["left", "right"].filter((id) => classesOf(id).includes("u
 describe("A press in a toolbar", () => {
 	it("is its button's, its link's or its toggle's", async () => {
 		const { log } = await drawPhone();
-		for (const id of ITEMS) await tap(id);
+		for (const id of ITEMS) {
+			await tap(id);
+		}
 		expect([log, pressed()]).toEqual([["undo", "cut", "copy", "help"], ["right"]]);
 	});
 
@@ -23,7 +25,9 @@ describe("A press in a toolbar", () => {
 	])("does nothing on what is off with $props, never a link", async ({ props, isOff }) => {
 		const { log, rerender } = await drawPhone(props);
 		expect(off()).toEqual(isOff);
-		for (const id of isOff) await tap(id);
+		for (const id of isOff) {
+			await tap(id);
+		}
 		expect([log, pressed()]).toEqual([[], ["left"]]);
 		await tap("help");
 		await rerender({ disabled: false, group: {}, format: {}, undo: {}, sides: {} });

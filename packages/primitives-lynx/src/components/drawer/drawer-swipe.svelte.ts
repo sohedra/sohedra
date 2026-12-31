@@ -83,7 +83,9 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	/** The finger is another's, or away: the popup goes back. */
 	function abandon() {
 		last = null;
-		if (swipe.swiping) rest();
+		if (swipe.swiping) {
+			rest();
+		}
 	}
 
 	function start(event: DragEvent) {
@@ -204,8 +206,9 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		} else if (decision.type === "close-from-snap") {
 			const details = detailsOf(event);
 			drawer.setActiveSnapPoint(null, details);
-			if (details.isCanceled) rest();
-			else {
+			if (details.isCanceled) {
+				rest();
+			} else {
 				close(swipeDirection, () => {
 					drawer.setActiveSnapPoint(activeSnapPoint, detailsOf(event));
 				});
@@ -216,8 +219,11 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 			const direction = isUndecided
 				? swipeSessionDismissDirection(session, undefined, directions, swipeDirection)
 				: undefined;
-			if (direction) close(direction);
-			else rest();
+			if (direction) {
+				close(direction);
+			} else {
+				rest();
+			}
 		}
 	}
 
@@ -242,7 +248,9 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		// A controlled `open` may not have followed yet.
 		if (drawer.open) {
 			cancelCheck = lynxPlatform.scheduler.frame(() => {
-				if (drawer.open) stay();
+				if (drawer.open) {
+					stay();
+				}
 			});
 		}
 	}
@@ -278,7 +286,9 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		(isOpen) => {
 			last = null;
 			if (!isOpen) {
-				if (swipe.swiping) swipe.end(undefined);
+				if (swipe.swiping) {
+					swipe.end(undefined);
+				}
 				stack.reportSwiping(false);
 				return;
 			}

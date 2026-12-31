@@ -155,7 +155,9 @@ describe("Form", () => {
 				await expect.poll(() => firstRoot.activeElement).toBe(checkboxA);
 				await screen.unmount();
 			} finally {
-				for (const host of hosts) host.remove();
+				for (const host of hosts) {
+					host.remove();
+				}
 			}
 		});
 

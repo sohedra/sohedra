@@ -61,7 +61,9 @@ export function useCheckedControl(
 		if (options().ownsLabel === false) return;
 		return store.labelable.pressClaim.claim(store, (event) => {
 			// Boundary: Field.Label hands over its own tap.
-			if (!store.disabled) ontap(event as LynxTouchEvent);
+			if (!store.disabled) {
+				ontap(event as LynxTouchEvent);
+			}
 		});
 	};
 

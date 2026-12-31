@@ -16,7 +16,9 @@ describe("the fill", () => {
 	it("puts the thread's own timers on the global object, not enumerable", () => {
 		const scope: Record<string, unknown> = {};
 		fillTimers(scope, timers);
-		for (const [name, timer] of Object.entries(timers)) expect(scope[name], name).toBe(timer);
+		for (const [name, timer] of Object.entries(timers)) {
+			expect(scope[name], name).toBe(timer);
+		}
 		expect(Object.keys(scope)).toEqual([]);
 	});
 

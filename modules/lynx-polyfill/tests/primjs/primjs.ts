@@ -41,9 +41,11 @@ export function runShell(
 				const rest: string[] = [];
 				for (const line of stdout.split("\n")) {
 					// Boundary: the realm writes one JSON object a line after the prefix.
-					if (line.startsWith(REPORT_PREFIX))
+					if (line.startsWith(REPORT_PREFIX)) {
 						reports.push(JSON.parse(line.slice(REPORT_PREFIX.length)) as Report);
-					else if (line !== "") rest.push(line);
+					} else if (line !== "") {
+						rest.push(line);
+					}
 				}
 				// Boundary: execFile's error for a process that exited or was stopped.
 				const failure = error as (Error & { code?: unknown; killed?: boolean }) | null;

@@ -44,8 +44,9 @@ export function fillErrorCause(): void {
 		// `AggregateErrorConstructor` take different arguments: one type with unknown ones stands for both.
 		const Original = value as ErrorClass;
 		const Wrapped = withCause(Original, name, aggregate);
-		if (installEager(globalScope, name, Wrapped, (existing) => keepsCause(existing, aggregate)))
+		if (installEager(globalScope, name, Wrapped, (existing) => keepsCause(existing, aggregate))) {
 			Original.prototype.constructor = Wrapped;
+		}
 	}
 }
 
@@ -71,7 +72,9 @@ function withCause(Original: ErrorClass, name: string, aggregate: boolean): Erro
 		let target: object = prototype;
 		if (new.target !== undefined && new.target !== wrapper) {
 			const custom: unknown = new.target.prototype;
-			if (isObject(custom)) target = custom;
+			if (isObject(custom)) {
+				target = custom;
+			}
 		}
 		const message = aggregate ? rest[0] : first;
 		// A template is the specification's `ToString`, which throws on a symbol where `String()`
@@ -81,14 +84,17 @@ function withCause(Original: ErrorClass, name: string, aggregate: boolean): Erro
 		const hasCause = isObject(options) && "cause" in options;
 		const cause = hasCause ? options.cause : undefined;
 		const error = aggregate ? new Original(first, text) : new Original(text);
-		if (target !== prototype) Object.setPrototypeOf(error, target);
-		if (hasCause)
+		if (target !== prototype) {
+			Object.setPrototypeOf(error, target);
+		}
+		if (hasCause) {
 			Object.defineProperty(error, "cause", {
 				value: cause,
 				writable: true,
 				enumerable: false,
 				configurable: true,
 			});
+		}
 		dropOwnEntry(error, text);
 		return error;
 	};
@@ -104,8 +110,8 @@ function withCause(Original: ErrorClass, name: string, aggregate: boolean): Erro
 		...Object.getOwnPropertyNames(Original),
 		...Object.getOwnPropertySymbols(Original),
 	];
-	for (const key of keys)
-		if (Object.getOwnPropertyDescriptor(Wrapped, key) === undefined)
+	for (const key of keys) {
+		if (Object.getOwnPropertyDescriptor(Wrapped, key) === undefined) {
 			Object.defineProperty(Wrapped, key, {
 				get: () => statics[key],
 				set: (value: unknown) => {
@@ -113,8 +119,12 @@ function withCause(Original: ErrorClass, name: string, aggregate: boolean): Erro
 				},
 				configurable: true,
 			});
+		}
+	}
 	// Boundary: the `Error` in place, this fill's or the engine's, read by name.
-	if (name !== "Error") Object.setPrototypeOf(Wrapped, globalScope.Error as object);
+	if (name !== "Error") {
+		Object.setPrototypeOf(Wrapped, globalScope.Error as object);
+	}
 	return Wrapped;
 }
 

@@ -32,7 +32,9 @@ export function lastPress(renderer: CliRenderer): Readonly<LastPress> {
 /** Notes a press on an element whose own handler may keep it from the app's root. */
 export function notePress(renderer: CliRenderer): void {
 	const press = presses.get(renderer);
-	if (press) press.isLatest = true;
+	if (press) {
+		press.isLatest = true;
+	}
 }
 
 /** Whether the app was last used with the mouse, not with a key. */

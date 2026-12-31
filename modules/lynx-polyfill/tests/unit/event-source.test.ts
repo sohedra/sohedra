@@ -105,17 +105,20 @@ function thread(
 /** What a source fires, in order, as `type: data` or the type alone. */
 function heard(source: EventSource, types: string[]): string[] {
 	const log: string[] = [];
-	for (const type of types)
+	for (const type of types) {
 		source.addEventListener(type, (event) => {
 			const data = (event as MessageEvent).data;
 			log.push(data === undefined ? type : `${type}: ${data}`);
 		});
+	}
 	return log;
 }
 
 /** Until the events queued so far are fired. */
 async function settle(): Promise<void> {
-	for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setTimeout(resolve, 0));
+	for (let turn = 0; turn < 5; turn++) {
+		await new Promise((resolve) => setTimeout(resolve, 0));
+	}
 }
 
 describe("a connection", () => {
@@ -148,8 +151,9 @@ describe("a connection", () => {
 		const bytes = new TextEncoder().encode(
 			': a comment\r\ndata: café\r\ndata:second line\r\n\r\nevent: update\ndata: {"n":1}\n\ndata: cr\r\rdata\n\ndata:  two spaces\n\n',
 		);
-		for (let index = 0; index < bytes.length; index += 3)
+		for (let index = 0; index < bytes.length; index += 3) {
 			stream.send(bytes.slice(index, index + 3));
+		}
 		await settle();
 		expect(log).toEqual([
 			"message: café\nsecond line",
@@ -318,8 +322,9 @@ describe("the untrusted-input limit", () => {
 		const log = heard(source, ["open", "message", "error"]);
 		const stream = await connection();
 		stream.send("retry: 1\ndata: small\n\n");
-		for (let index = 0; index < text.length; index += 10)
+		for (let index = 0; index < text.length; index += 10) {
 			stream.send(text.slice(index, index + 10));
+		}
 		await settle();
 		expect(log).toEqual(["open", "message: small", "error"]);
 		expect(source.readyState).toBe(source.CLOSED);

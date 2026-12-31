@@ -39,7 +39,9 @@ test.describe("submitting", () => {
 	}) => {
 		let posted = false;
 		page.on("request", (request) => {
-			if (request.method() === "POST") posted = true;
+			if (request.method() === "POST") {
+				posted = true;
+			}
 		});
 		await open(page, "/forms/remote");
 		const form = signupForm(page);

@@ -17,5 +17,7 @@ export function fillFloat16(): void {
 	const has = [math["f16round"], views["getFloat16"], views["setFloat16"]].every(
 		(method) => typeof method === "function",
 	);
-	if (!has) loadFloat16();
+	if (!has) {
+		loadFloat16();
+	}
 }

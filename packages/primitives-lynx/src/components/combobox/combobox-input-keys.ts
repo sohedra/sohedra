@@ -41,11 +41,15 @@ export function comboboxInputKeyDown(
 	const move = readMove(event);
 	if (move !== null) {
 		const last = chips?.elementAt(chips.size - 1);
-		if (last && editing.move(move, text) === "to-chips") lynxPlatform.focus.focus(last);
+		if (last && editing.move(move, text) === "to-chips") {
+			lynxPlatform.focus.focus(last);
+		}
 		return false;
 	}
 	if (key.key === "Escape") {
-		if (editing.escape(key, text, event)) takeKey(event);
+		if (editing.escape(key, text, event)) {
+			takeKey(event);
+		}
 		return false;
 	}
 	if (key.key === "Backspace") {

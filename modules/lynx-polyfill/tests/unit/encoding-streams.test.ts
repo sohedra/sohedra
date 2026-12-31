@@ -27,7 +27,9 @@ async function through<T>(
 		stream as unknown as TransformStream<unknown, T>,
 	);
 	const out: T[] = [];
-	for await (const chunk of source) out.push(chunk as T);
+	for await (const chunk of source) {
+		out.push(chunk as T);
+	}
 	return out;
 }
 
