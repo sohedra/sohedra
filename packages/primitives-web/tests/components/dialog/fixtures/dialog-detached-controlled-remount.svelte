@@ -14,7 +14,6 @@
 		remountMode,
 	}: { handle: DialogHandle; initialMode: Mode; remountMode: Mode } = $props();
 
-	// svelte-ignore state_referenced_locally
 	let mode: Mode = $state(initialMode);
 </script>
 

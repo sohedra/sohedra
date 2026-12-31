@@ -7,6 +7,5 @@
 
 	let { onStore }: { onStore: (store: DialogStore<unknown, WebTypes>) => void } = $props();
 
-	// svelte-ignore state_referenced_locally
 	onStore(DialogRootContext.get("Drawer.Popup"));
 </script>

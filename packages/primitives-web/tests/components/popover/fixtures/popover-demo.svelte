@@ -73,7 +73,6 @@
 	} = $props();
 
 	// The handle is made once; a detached popover keeps it across prop changes.
-	// svelte-ignore state_referenced_locally
 	const handle = givenHandle ?? (variant === "detached" ? Popover.createHandle() : undefined);
 	const detached = $derived(variant === "detached");
 	let root: PopoverRootActions | undefined = $state();

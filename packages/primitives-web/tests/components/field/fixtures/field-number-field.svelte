@@ -20,7 +20,6 @@
 		onFormSubmit?: (values: Record<string, unknown>) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let name = $state(initialName);
 	let swapped = $state(false);
 </script>

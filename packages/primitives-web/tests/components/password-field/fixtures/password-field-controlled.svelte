@@ -22,7 +22,6 @@
 		declines?: "all" | readonly PasswordField.Root.ChangeEventReason[];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let revealed = $state(initial);
 	let reason: PasswordField.Root.ChangeEventReason = "none";
 

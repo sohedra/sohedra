@@ -31,7 +31,9 @@
 			get state() {
 				return portal.state;
 			},
-			user: rest,
+			get user() {
+				return rest;
+			},
 			get ref() {
 				return ref;
 			},

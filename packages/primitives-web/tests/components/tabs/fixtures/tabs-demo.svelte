@@ -63,7 +63,6 @@
 		heading,
 	}: TabsFixtureProps = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 
 	/** The bound root value. */

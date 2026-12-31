@@ -53,7 +53,6 @@
 		answer?: () => Record<string, string>;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let draft: Project = $state(structuredClone(record));
 	let errors: Record<string, string> = $state.raw({});
 

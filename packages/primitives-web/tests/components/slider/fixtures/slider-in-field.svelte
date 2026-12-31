@@ -58,7 +58,6 @@
 		initial?: number | number[];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 </script>
 

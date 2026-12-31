@@ -5,6 +5,5 @@
 	let { onRender }: { onRender: (mounted: boolean) => void } = $props();
 
 	const store = ComboboxRootContext.get("StoreProbe");
-	// svelte-ignore state_referenced_locally
 	onRender(store.popup.mounted);
 </script>

@@ -7,7 +7,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "rspeedy build",
-		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-check --fail-on-warnings",
 		"dev": "rspeedy dev"
 	},
 	"dependencies": {

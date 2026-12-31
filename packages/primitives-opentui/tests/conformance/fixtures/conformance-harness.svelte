@@ -42,6 +42,8 @@
 	controls.hide = () => (shown = false);
 	// The refs a test reads, in the order the binding took them.
 	$effect(() => void refs.push(ref));
+
+	const wordsOf = (state: unknown): string => (isOn(state) ? "is on" : "is off");
 </script>
 
 {#snippet asScrollBox({ props, state, children }: RenderSnippetProps<unknown>)}
@@ -66,8 +68,7 @@
 			}
 		>
 			{#snippet children({ state }: { state: unknown })}
-				{@const words = isOn(state) ? "is on" : "is off"}
-				{#if isText && !render}{words}{:else}<text>{words}</text>{/if}
+				{#if isText && !render}{wordsOf(state)}{:else}<text>{wordsOf(state)}</text>{/if}
 			{/snippet}
 		</Part>
 	{/if}

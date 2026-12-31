@@ -14,6 +14,7 @@
 	const given = { toast: { id: "mail" } };
 	// Boundary: a part takes other props than the next one, and a toast is all that one needs here.
 	const Part = $derived(part === "manager" ? null : (Toast[part] as unknown as Component<object>));
+	// svelte-ignore state_referenced_locally
 	if (part === "manager") {
 		Toast.useToastManager();
 	}

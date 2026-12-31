@@ -26,7 +26,6 @@
 		deferUpdate?: boolean;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let local = $state(defaultOpen);
 	const open = $derived(openProp ?? local);
 	let root: SelectRootActions | undefined = $state();

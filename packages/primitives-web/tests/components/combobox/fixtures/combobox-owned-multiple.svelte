@@ -19,7 +19,6 @@
 		buttonTestId: string;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value: string[] = $state(initial);
 </script>
 

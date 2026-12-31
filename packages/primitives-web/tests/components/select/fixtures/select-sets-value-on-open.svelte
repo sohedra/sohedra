@@ -17,7 +17,6 @@
 		onValueChange?: (value: unknown) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state.raw(initial);
 	const text = (item: unknown) => (typeof item === "string" ? item : (item as { id: string }).id);
 </script>

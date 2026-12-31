@@ -27,9 +27,7 @@
 		style?: string;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(initialOpen);
-	// svelte-ignore state_referenced_locally
 	let viewport = $state(initialViewport);
 
 	/** Opens or closes the popup. */

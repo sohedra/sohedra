@@ -40,6 +40,7 @@
 		{#if mode === "attach"}
 			<form {@attach enhance} {...props}>{@render children?.()}</form>
 		{:else}
+			<!-- svelte-ignore action_deprecated (SvelteKit's `use:enhance` is one) -->
 			<form use:enhanceAction {...props}>{@render children?.()}</form>
 		{/if}
 	{/snippet}

@@ -10,7 +10,6 @@
 		$props();
 
 	let phase: "dirty" | "main" = $state("dirty");
-	// svelte-ignore state_referenced_locally
 	let handle = $state.raw(handleA);
 </script>
 

@@ -34,7 +34,6 @@
 		onOpenChange?: (open: boolean, details: MenuRootChangeEventDetails) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(initialOpen);
 	let held = $state(false);
 	let heldOpen = $state<boolean | null>(null);

@@ -30,7 +30,9 @@
 			get state() {
 				return STATE;
 			},
-			user: rest,
+			get user() {
+				return rest;
+			},
 			get ref() {
 				return ref;
 			},

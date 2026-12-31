@@ -24,7 +24,6 @@
 		dataState?: string;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 	const SIZED = "display: inline-block; width: 16px; height: 16px";
 

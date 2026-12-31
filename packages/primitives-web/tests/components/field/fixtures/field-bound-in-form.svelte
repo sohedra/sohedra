@@ -39,7 +39,6 @@
 		onSubmit?: (event: SubmitEvent) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 	const bound = $derived(plain || initial !== undefined);
 

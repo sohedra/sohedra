@@ -28,7 +28,6 @@
 		onFormReset?: (event: Event) => void;
 	} & SwitchRootProps = $props();
 
-	// svelte-ignore state_referenced_locally
 	let checked = $state(initial);
 
 	function handleSubmit(event: SubmitEvent) {

@@ -45,7 +45,6 @@
 	} = $props();
 
 	// The handle is made once; a detached tooltip keeps it across prop changes.
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "contained" ? undefined : Tooltip.createHandle();
 	let actions: TooltipRootActions | undefined = $state();
 

@@ -11,7 +11,6 @@
 		when,
 	}: { handle: MenuHandle<unknown>; triggerId: string; when: "render" | "effect" } = $props();
 
-	// svelte-ignore state_referenced_locally
 	if (when === "render") {
 		handle.open(triggerId);
 	}

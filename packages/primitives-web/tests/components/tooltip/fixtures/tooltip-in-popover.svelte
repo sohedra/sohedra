@@ -24,9 +24,7 @@
 		onOpenChange?: PopoverRootProps["onOpenChange"];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = detached ? Popover.createHandle() : undefined;
-	// svelte-ignore state_referenced_locally
 	let open = $state(as === "close");
 
 	function onPopoverOpenChange(next: boolean, details: PopoverRootChangeEventDetails) {

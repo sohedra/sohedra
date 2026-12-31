@@ -15,7 +15,6 @@
 		onOpenChangeComplete?: (open: boolean) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let contentStage = $state(initialContentStage);
 	const animated = $derived(variant === "top-link" || variant === "exit");
 </script>

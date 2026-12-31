@@ -18,7 +18,6 @@
 	} = $props();
 
 	const store = ComboboxRootContext.get("StoreProbe");
-	// svelte-ignore state_referenced_locally
 	onStore?.(store);
 
 	$effect(() => {

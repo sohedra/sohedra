@@ -7,6 +7,5 @@
 
 	let { onStore }: { onStore: (store: MenuRootView<WebTypes>) => void } = $props();
 
-	// svelte-ignore state_referenced_locally
 	onStore(MenuRootContext.get("StoreProbe"));
 </script>

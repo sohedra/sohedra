@@ -2,7 +2,6 @@
 <script lang="ts">
 	let { onRender }: { onRender: () => void } = $props();
 
-	// svelte-ignore state_referenced_locally
 	onRender();
 
 	const never = new Promise<string>(() => {});

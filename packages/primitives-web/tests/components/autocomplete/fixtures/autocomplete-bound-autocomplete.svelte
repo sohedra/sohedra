@@ -16,7 +16,6 @@
 		rootProps?: Record<string, unknown>;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value: string | number | readonly string[] | null | undefined = $state(
 		unset ? undefined : initial,
 	);

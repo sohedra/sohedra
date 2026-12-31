@@ -7,6 +7,5 @@
 
 	let { onStore }: { onStore: (store: TooltipStore<unknown, WebTypes>) => void } = $props();
 
-	// svelte-ignore state_referenced_locally
 	onStore(TooltipRootContext.get("Tooltip.StoreProbe"));
 </script>

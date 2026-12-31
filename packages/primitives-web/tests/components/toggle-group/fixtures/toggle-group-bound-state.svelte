@@ -8,7 +8,6 @@
 
 	let { initial }: { initial?: string[] } = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 
 	export function getValue() {
