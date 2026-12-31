@@ -6,7 +6,6 @@
 	import { Menu } from "#lib/components/menu/index.js";
 
 	let { count = 12 }: { count?: number } = $props();
-	// svelte-ignore state_referenced_locally
 	const labels = Array.from({ length: count }, (_, index) => `Item ${index}`);
 </script>
 

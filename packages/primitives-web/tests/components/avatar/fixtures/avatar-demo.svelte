@@ -26,7 +26,6 @@
 	}: DemoProps = $props();
 
 	let shown = $state(true);
-	// svelte-ignore state_referenced_locally
 	let src: string | undefined = $state(initialSrc);
 	const ownsSrc = $derived(initialSrc !== undefined || showSrc !== undefined);
 </script>

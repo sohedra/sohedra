@@ -29,7 +29,9 @@
 				open: false,
 			},
 			state,
-			user: rest,
+			get user() {
+				return rest;
+			},
 			isPassive: true,
 			// A dialog's window is then above the toasts.
 			get isInPage() {

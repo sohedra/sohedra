@@ -13,7 +13,6 @@
 		buttons: { label: string; value: number | number[] }[];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value: number | number[] = $state(initial);
 </script>
 

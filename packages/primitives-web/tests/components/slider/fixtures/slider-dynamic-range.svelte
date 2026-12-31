@@ -21,7 +21,6 @@
 		onValueCommitted?: SliderRootProps<number[]>["onValueCommitted"];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value: number[] = $state(initial);
 </script>
 

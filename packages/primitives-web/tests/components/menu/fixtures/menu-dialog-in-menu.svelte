@@ -11,7 +11,6 @@
 
 	let { variant = "contained" }: { variant?: "contained" | "detached" | "multiple" } = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "contained" ? undefined : Dialog.createHandle();
 
 	// The item's props with the handle, typed in one step: spread inline next to `handle`, the

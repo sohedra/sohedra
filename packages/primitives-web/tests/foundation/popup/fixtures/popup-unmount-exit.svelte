@@ -28,7 +28,6 @@
 		unmount: () => onUnmount(),
 	} as unknown as PopupView<WebTypes>;
 
-	// svelte-ignore state_referenced_locally
 	usePopupUnmount(store, awaitOther ? () => ({ element: other }) : undefined);
 </script>
 

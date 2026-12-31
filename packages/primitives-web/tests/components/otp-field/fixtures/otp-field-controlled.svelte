@@ -23,7 +23,6 @@
 			acceptAfter?: number;
 		} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value = $state(initial);
 
 	function onValueChange(next: string, details: OTPField.Root.ChangeEventDetails) {

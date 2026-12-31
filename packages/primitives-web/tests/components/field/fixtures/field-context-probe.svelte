@@ -16,7 +16,6 @@
 
 	const field = FieldRootContext.get("FieldContextProbe");
 
-	// svelte-ignore state_referenced_locally
 	if (counts) {
 		const calls = field as unknown as Record<string, (...args: unknown[]) => unknown>;
 		for (const key of ["registerControl", "focus", "blur"]) {
@@ -28,6 +27,5 @@
 		}
 	}
 
-	// svelte-ignore state_referenced_locally
 	onCommit?.(field.commit);
 </script>

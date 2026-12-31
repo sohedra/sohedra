@@ -6,7 +6,7 @@
 	"license": "Apache-2.0",
 	"type": "module",
 	"scripts": {
-		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"check": "svelte-check --fail-on-warnings",
 		"dev": "bun --preload @sohedra/svelte-opentui/bun src/main.ts",
 		"test": "vitest run"
 	},

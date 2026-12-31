@@ -8,7 +8,6 @@
 	let { multiple = false, defaultOpen = true }: { multiple?: boolean; defaultOpen?: boolean } =
 		$props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(defaultOpen);
 	const inputId = $props.id();
 </script>

@@ -14,7 +14,6 @@
 		onOpenChangeComplete?: (open: boolean) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(initialOpen);
 
 	// The app closes the combobox whenever it is open, before the update that opened it paints (the

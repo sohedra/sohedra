@@ -41,7 +41,6 @@
 		direction?: "ltr" | "rtl";
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "detached" ? Menu.createHandle() : undefined;
 </script>
 

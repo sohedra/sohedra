@@ -5,7 +5,6 @@
 
 	let { handleA, handleB }: { handleA: DialogHandle; handleB: DialogHandle } = $props();
 
-	// svelte-ignore state_referenced_locally
 	let handle = $state.raw(handleA);
 </script>
 

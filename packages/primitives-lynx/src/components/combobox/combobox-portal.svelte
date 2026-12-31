@@ -40,7 +40,9 @@
 			get isInPage() {
 				return !combobox.inputInsidePopup;
 			},
-			user: rest,
+			get user() {
+				return rest;
+			},
 			get ref() {
 				return ref;
 			},

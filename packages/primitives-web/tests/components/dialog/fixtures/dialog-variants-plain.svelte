@@ -36,7 +36,6 @@
 		includeBackdrop?: boolean;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "contained" ? undefined : Dialog.createHandle();
 </script>
 

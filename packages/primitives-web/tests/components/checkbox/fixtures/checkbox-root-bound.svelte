@@ -12,7 +12,6 @@
 		...rest
 	}: { initial?: boolean } & CheckboxRootProps = $props();
 
-	// svelte-ignore state_referenced_locally
 	let checked = $state(initial);
 </script>
 

@@ -27,7 +27,6 @@
 	const height = $derived(shrunk ? 10 : 100);
 
 	// The first position only: later ones come from the positioning.
-	// svelte-ignore state_referenced_locally
 	const positioner = new PositionerStore<WebTypes>(() => ({ keepMounted: false }), {
 		initial: initialPosition({ side, align, rtl: false }),
 		popup,

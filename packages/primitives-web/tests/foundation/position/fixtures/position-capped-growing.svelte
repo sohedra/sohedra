@@ -18,7 +18,6 @@
 	} = $props();
 
 	let open = $state(true);
-	// svelte-ignore state_referenced_locally
 	let contentHeight = $state(initialContentHeight);
 
 	export function setContentHeight(next: number) {

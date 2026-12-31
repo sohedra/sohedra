@@ -20,7 +20,6 @@
 		rootProps?: Partial<PopoverRootProps>;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(initialOpen);
 	let root: PopoverRootActions | undefined = $state();
 

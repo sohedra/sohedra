@@ -15,7 +15,6 @@
 		initial = {},
 	}: { attach: Attachment; renderButton?: boolean; initial?: SwitchRootProps } = $props();
 
-	// svelte-ignore state_referenced_locally
 	let spread: SwitchRootProps = $state.raw({ ...initial });
 
 	export function setProps(next: SwitchRootProps) {

@@ -48,7 +48,6 @@
 	} = $props();
 
 	// The handle is made once; a detached preview-card keeps it across prop changes.
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "contained" ? undefined : PreviewCard.createHandle();
 	let actions: PreviewCardRootActions | undefined = $state();
 

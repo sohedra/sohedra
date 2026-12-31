@@ -16,9 +16,7 @@
 		value?: string | null;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const owned = "value" in rest;
-	// svelte-ignore state_referenced_locally
 	let value: string | null | undefined = $state(rest.value);
 </script>
 

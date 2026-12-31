@@ -15,7 +15,6 @@
 		onOpenChangeComplete?: (open: boolean) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let local = $state(defaultOpen);
 	const open = $derived(openProp ?? local);
 	let root: { close(): void; unmount(): void } | undefined = $state();

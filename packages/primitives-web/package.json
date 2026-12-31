@@ -461,7 +461,7 @@
 		"dev": "svelte-package -i src --watch",
 		"build": "pnpm run prepack",
 		"prepack": "svelte-package -i src && publint",
-		"check": "svelte-check --tsconfig ./tsconfig.json --config ./svelte.config.check.js",
+		"check": "svelte-check --fail-on-warnings",
 		"test": "vitest run --project ssr --project \"browser (chromium)\"",
 		"test:async": "vitest run --mode async --project ssr --project \"browser (chromium)\"",
 		"test:webkit": "vitest run --project ssr --project \"browser (webkit)\"",

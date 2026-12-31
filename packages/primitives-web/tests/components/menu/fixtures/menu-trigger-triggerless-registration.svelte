@@ -16,7 +16,6 @@
 		onOpenChange: (open: boolean, details: MenuRootChangeEventDetails) => void;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let hasTrigger = $state(initialTrigger);
 </script>
 

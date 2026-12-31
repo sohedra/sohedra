@@ -41,7 +41,6 @@
 		onBlurValue?: (value: string) => string;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let value: string | number | null | undefined = $state(initial);
 	let mounted = $state(true);
 

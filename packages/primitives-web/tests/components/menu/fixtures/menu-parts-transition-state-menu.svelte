@@ -26,7 +26,6 @@
 		ancestorContainer?: boolean;
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	let open = $state(defaultOpen);
 	let container: HTMLElement | null = $state(null);
 </script>

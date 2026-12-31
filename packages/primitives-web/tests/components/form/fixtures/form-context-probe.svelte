@@ -12,6 +12,5 @@
 
 	const store = FormContext.get("FormContextProbe");
 	// Once, at init: the store never changes.
-	// svelte-ignore state_referenced_locally
 	onStore(store);
 </script>

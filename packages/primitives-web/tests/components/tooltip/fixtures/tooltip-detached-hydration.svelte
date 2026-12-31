@@ -21,7 +21,6 @@
 		onOpenChange?: TooltipRootProps["onOpenChange"];
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = givenHandle ?? Tooltip.createHandle();
 	let open = $state(true);
 	let activeTriggerId = $state("trigger-a");

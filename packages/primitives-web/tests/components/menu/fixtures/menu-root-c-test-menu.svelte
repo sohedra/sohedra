@@ -46,7 +46,6 @@
 		wrap?: "outside" | "inputs";
 	} = $props();
 
-	// svelte-ignore state_referenced_locally
 	const handle = variant === "detached" ? Menu.createHandle() : undefined;
 
 	let root = $state<MenuRootActions>();
