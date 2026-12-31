@@ -24,9 +24,15 @@
 </script>
 
 <!-- The user's `children`, else a down arrow. -->
-{#snippet content({ state }: { state: NavigationMenuIconState })}{#if children}{@render children({
+{#snippet content({ state }: { state: NavigationMenuIconState })}
+	{#if children}
+		{@render children({
 			state,
-		})}{:else}▼{/if}{/snippet}
+		})}
+	{:else}
+		▼
+	{/if}
+{/snippet}
 
 <Part
 	tag="span"

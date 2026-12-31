@@ -25,9 +25,9 @@
 						{/snippet}
 					</Toast.Title>
 					<Toast.Description data-testid="own description">Always here</Toast.Description>
-					<Toast.Action data-testid="own action" ontap={() => void log.push("own action")}
-						><text>Reply</text></Toast.Action
-					>
+					<Toast.Action data-testid="own action" ontap={() => void log.push("own action")}>
+						<text>Reply</text>
+					</Toast.Action>
 					<Toast.Close disabled={isCloseOff} ontap={() => void log.push("close")}>
 						{#snippet render({ props })}
 							<Button {...props} data-testid="close"><text>Done</text></Button>

@@ -24,8 +24,10 @@
 			<Tooltip.Trigger
 				data-testid={`trigger-${item}`}
 				delay={0}
-				onpointerdown={() => (pressed = item)}>{item}</Tooltip.Trigger
+				onpointerdown={() => (pressed = item)}
 			>
+				{item}
+			</Tooltip.Trigger>
 		{/each}
 		<Tooltip.Portal>
 			<Tooltip.Positioner>

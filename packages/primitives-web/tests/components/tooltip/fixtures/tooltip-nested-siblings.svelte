@@ -17,14 +17,14 @@
 		Outer
 		{#each ["a", "b"] as name (name)}
 			<Tooltip.Root>
-				<Tooltip.Trigger data-testid={`inner-${name}-trigger`}
-					>Inner {name.toUpperCase()}</Tooltip.Trigger
-				>
+				<Tooltip.Trigger data-testid={`inner-${name}-trigger`}>
+					Inner {name.toUpperCase()}
+				</Tooltip.Trigger>
 				<Tooltip.Portal>
 					<Tooltip.Positioner>
-						<Tooltip.Popup data-testid={`inner-${name}-popup`}
-							>Inner {name.toUpperCase()} tooltip</Tooltip.Popup
-						>
+						<Tooltip.Popup data-testid={`inner-${name}-popup`}>
+							Inner {name.toUpperCase()} tooltip
+						</Tooltip.Popup>
 					</Tooltip.Positioner>
 				</Tooltip.Portal>
 			</Tooltip.Root>

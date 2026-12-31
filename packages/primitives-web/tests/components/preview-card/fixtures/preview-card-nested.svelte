@@ -27,9 +27,9 @@
 </script>
 
 {#snippet childParts()}
-	<PreviewCard.Trigger href="#" data-testid="child-trigger" {...triggerProps}
-		>Child</PreviewCard.Trigger
-	>
+	<PreviewCard.Trigger href="#" data-testid="child-trigger" {...triggerProps}>
+		Child
+	</PreviewCard.Trigger>
 	{#if childPortal}
 		<PreviewCard.Portal keepMounted={childKeepMounted}>
 			<PreviewCard.Positioner data-testid="child-positioner">
@@ -45,17 +45,17 @@
 	{/if}
 
 	<PreviewCard.Root defaultOpen={parentDefaultOpen}>
-		<PreviewCard.Trigger href="#" data-testid="parent-trigger" {...triggerProps}
-			>Parent</PreviewCard.Trigger
-		>
+		<PreviewCard.Trigger href="#" data-testid="parent-trigger" {...triggerProps}>
+			Parent
+		</PreviewCard.Trigger>
 		<PreviewCard.Portal>
 			<PreviewCard.Positioner data-testid="parent-positioner">
 				<PreviewCard.Popup data-testid="parent-popup">
 					<div>Parent content</div>
 					{#if childOpen === undefined}
-						<PreviewCard.Root defaultOpen={childDefaultOpen}
-							>{@render childParts()}</PreviewCard.Root
-						>
+						<PreviewCard.Root defaultOpen={childDefaultOpen}>
+							{@render childParts()}
+						</PreviewCard.Root>
 					{:else}
 						<PreviewCard.Root open={childOpen}>{@render childParts()}</PreviewCard.Root>
 					{/if}

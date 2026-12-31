@@ -56,8 +56,10 @@
 	onclick={() => {
 		if (raw) rawValue = undefined;
 		else value = undefined;
-	}}>unset</button
+	}}
 >
+	unset
+</button>
 {#if second}
 	<CheckboxGroup><CheckboxRoot value="b" data-testid="second" style={SIZED} /></CheckboxGroup>
 {/if}

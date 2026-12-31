@@ -60,14 +60,15 @@
 
 <button type="button" style="width: 80px; height: 32px">{outsideButton}</button>
 <AlertDialog.Root bind:this={root} bind:open {...rootProps}>
-	<AlertDialog.Trigger style="width: 80px; height: 32px" {...triggerProps}>Open</AlertDialog.Trigger
-	>
+	<AlertDialog.Trigger style="width: 80px; height: 32px" {...triggerProps}>
+		Open
+	</AlertDialog.Trigger>
 	<AlertDialog.Portal {...portalProps}>
 		{#if backdropProps}<AlertDialog.Backdrop data-testid="backdrop" {...backdropProps} />{/if}
 		{#if viewportProps}
-			<AlertDialog.Viewport data-testid="viewport" {...viewportProps}
-				>{@render popup()}</AlertDialog.Viewport
-			>
+			<AlertDialog.Viewport data-testid="viewport" {...viewportProps}>
+				{@render popup()}
+			</AlertDialog.Viewport>
 		{:else}
 			{@render popup()}
 		{/if}

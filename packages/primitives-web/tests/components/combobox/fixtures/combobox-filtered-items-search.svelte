@@ -49,9 +49,9 @@
 				<Combobox.List>
 					<KeyedItems>
 						{#snippet children(item: unknown)}
-							<Combobox.Item value={item}
-								><Combobox.ItemIndicator />{(item as TestItem).label}</Combobox.Item
-							>
+							<Combobox.Item value={item}>
+								<Combobox.ItemIndicator />{(item as TestItem).label}
+							</Combobox.Item>
 						{/snippet}
 					</KeyedItems>
 				</Combobox.List>

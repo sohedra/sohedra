@@ -40,12 +40,12 @@
 </script>
 
 {#snippet says(id: string, state: object)}
-	<text {id}
-		>{Object.entries(state)
+	<text {id}>
+		{Object.entries(state)
 			.filter(([name, isOn]) => isOn && name !== "cornerHidden")
 			.map(([name]) => name)
-			.join(" ") || "nothing"}</text
-	>
+			.join(" ") || "nothing"}
+	</text>
 {/snippet}
 
 <box id="page" width="100%" height="100%" alignItems="flex-start">
@@ -68,7 +68,9 @@
 						<ScrollArea.Content id="content">
 							{#each { length: rows }, row (row)}
 								<text wrapMode="none" width={columns}>line {row}</text>
-								{#if controls}<Button id={`open ${row}`}><text>Open {row}</text></Button>{/if}
+								{#if controls}
+									<Button id={`open ${row}`}><text>Open {row}</text></Button>
+								{/if}
 							{/each}
 							{#if controls}<Input id="note" width={8} />{/if}
 						</ScrollArea.Content>

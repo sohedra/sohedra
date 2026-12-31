@@ -77,16 +77,17 @@
 					<NavigationMenu.Root defaultValue="nested-item-1">
 						<NavigationMenu.List>
 							<NavigationMenu.Item value="nested-item-1">
-								<NavigationMenu.Trigger data-testid="nested-trigger-1"
-									>Nested Item 1</NavigationMenu.Trigger
-								>
+								<NavigationMenu.Trigger data-testid="nested-trigger-1">
+									Nested Item 1
+								</NavigationMenu.Trigger>
 								<NavigationMenu.Content data-testid="nested-popup-1">
 									<button
 										type="button"
 										data-testid="insert-content"
 										onclick={() => (contentStage = Math.min(contentStage + 1, 2))}
-										>Insert content</button
 									>
+										Insert content
+									</button>
 									{#if contentStage >= 1}
 										<div data-testid="extra-content">
 											<NavigationMenu.Link href="#nested-link-1">Nested Link 1</NavigationMenu.Link>
@@ -133,9 +134,9 @@
 			</NavigationMenu.Item>
 			{#if variant === "top-link"}
 				<NavigationMenu.Item>
-					<NavigationMenu.Link href="#top-level-link" data-testid="top-level-link"
-						>Top level link</NavigationMenu.Link
-					>
+					<NavigationMenu.Link href="#top-level-link" data-testid="top-level-link">
+						Top level link
+					</NavigationMenu.Link>
 				</NavigationMenu.Item>
 			{/if}
 			<NavigationMenu.Item value="item-2">

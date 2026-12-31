@@ -17,8 +17,10 @@
 			href="#"
 			delay={0}
 			data-testid="trigger"
-			style="pointer-events: none">Trigger</PreviewCard.Trigger
+			style="pointer-events: none"
 		>
+			Trigger
+		</PreviewCard.Trigger>
 		<PreviewCard.Portal keepMounted container={portalContainer}>
 			<PreviewCard.Positioner
 				anchor={triggerRef}

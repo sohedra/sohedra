@@ -24,9 +24,9 @@
 
 {#snippet tip(id: string)}
 	<Tooltip.Portal>
-		<Tooltip.Positioner side="right"
-			><Tooltip.Popup {id}><text>About it</text></Tooltip.Popup></Tooltip.Positioner
-		>
+		<Tooltip.Positioner side="right">
+			<Tooltip.Popup {id}><text>About it</text></Tooltip.Popup>
+		</Tooltip.Positioner>
 	</Tooltip.Portal>
 {/snippet}
 
@@ -45,9 +45,9 @@
 				>
 					<text>Send</text>
 					<Tooltip.Root onOpenChange={told("icon")}>
-						<Tooltip.Trigger id="icon" delay={0} width={2} marginLeft={6}
-							><text>?</text></Tooltip.Trigger
-						>
+						<Tooltip.Trigger id="icon" delay={0} width={2} marginLeft={6}>
+							<text>?</text>
+						</Tooltip.Trigger>
 						{@render tip("tip icon")}
 					</Tooltip.Root>
 				</Tooltip.Trigger>

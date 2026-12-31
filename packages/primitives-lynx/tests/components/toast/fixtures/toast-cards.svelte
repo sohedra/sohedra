@@ -46,9 +46,9 @@
 	<Toast.Description data-testid={`${id} description`} />
 	{#if hasReply}
 		<Input data-testid={`${id} reply`} />
-		<Button data-testid={`${id} send`} ontap={() => void log.push(`${id} send`)}
-			><text>Send</text></Button
-		>
+		<Button data-testid={`${id} send`} ontap={() => void log.push(`${id} send`)}>
+			<text>Send</text>
+		</Button>
 	{/if}
 	{#if hasSearch}
 		<Autocomplete.Root items={["Ada", "Grace"]} defaultValue="Ada">

@@ -17,15 +17,19 @@
 						<Menu.CheckboxItem
 							closeOnClick
 							data-testid="checkbox item"
-							onclick={() => onItemClick("checkbox item")}>Wrap</Menu.CheckboxItem
+							onclick={() => onItemClick("checkbox item")}
 						>
+							Wrap
+						</Menu.CheckboxItem>
 						<Menu.RadioGroup>
 							<Menu.RadioItem
 								closeOnClick
 								value="large"
 								data-testid="radio item"
-								onclick={() => onItemClick("radio item")}>Large</Menu.RadioItem
+								onclick={() => onItemClick("radio item")}
 							>
+								Large
+							</Menu.RadioItem>
 						</Menu.RadioGroup>
 						<Menu.SubmenuRoot defaultOpen>
 							<Menu.SubmenuTrigger>Recent</Menu.SubmenuTrigger>
@@ -34,8 +38,10 @@
 									<Menu.Popup>
 										<Menu.Item
 											data-testid="submenu item"
-											onclick={() => onItemClick("submenu item")}>notes</Menu.Item
+											onclick={() => onItemClick("submenu item")}
 										>
+											notes
+										</Menu.Item>
 									</Menu.Popup>
 								</Menu.Positioner>
 							</Menu.Portal>

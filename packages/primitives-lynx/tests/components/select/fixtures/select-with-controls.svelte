@@ -62,9 +62,9 @@
 									<Combobox.List>
 										<Combobox.Collection>
 											{#snippet children(unit: string)}
-												<Combobox.Item value={unit} data-testid={unit}
-													><text>{unit}</text></Combobox.Item
-												>
+												<Combobox.Item value={unit} data-testid={unit}>
+													<text>{unit}</text>
+												</Combobox.Item>
 											{/snippet}
 										</Combobox.Collection>
 									</Combobox.List>
@@ -95,9 +95,9 @@
 						<Toggle value="new" data-testid="new"><text>New</text></Toggle>
 						<Toggle value="old" data-testid="old"><text>Old</text></Toggle>
 					</ToggleGroup>
-					<Select.Item value="apple" label="Apple" data-testid="Apple"
-						><text>Apple</text></Select.Item
-					>
+					<Select.Item value="apple" label="Apple" data-testid="Apple">
+						<text>Apple</text>
+					</Select.Item>
 					<Select.Item value="7up" label="7 Up" data-testid="7 Up"><text>7 Up</text></Select.Item>
 				</Select.Popup>
 			</Select.Positioner>

@@ -20,9 +20,9 @@
 							</box>
 						{/snippet}
 						{#snippet children({ state })}
-							<text fg={state.disabled ? "#777777" : "#ffffff"}
-								>{state.selected ? "•" : " "} {label}</text
-							>
+							<text fg={state.disabled ? "#777777" : "#ffffff"}>
+								{state.selected ? "•" : " "} {label}
+							</text>
 						{/snippet}
 					</Select.Item>
 				{/each}

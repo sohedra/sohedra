@@ -20,24 +20,23 @@
 	{#each QUESTIONS as { name, answer } (name)}
 		<Accordion.Item value={name} style="margin-bottom: 8px">
 			<Accordion.Header>
-				<Accordion.Trigger style={trigger}
-					><text style="color: #ffffff">{name}</text></Accordion.Trigger
-				>
+				<Accordion.Trigger style={trigger}>
+					<text style="color: #ffffff">{name}</text>
+				</Accordion.Trigger>
 			</Accordion.Header>
-			<Accordion.Panel class="accordion-panel"
-				><text style="padding: 12px">{answer}</text></Accordion.Panel
-			>
+			<Accordion.Panel class="accordion-panel">
+				<text style="padding: 12px">{answer}</text>
+			</Accordion.Panel>
 		</Accordion.Item>
 	{/each}
 </Accordion.Root>
 <Collapsible.Root style="margin-top: 24px">
-	<Collapsible.Trigger style={trigger}
-		><text style="color: #ffffff">Details</text></Collapsible.Trigger
-	>
-	<Collapsible.Panel class="collapsible-panel"
-		><text style="padding: 12px">Everything in the box is made to be repaired.</text
-		></Collapsible.Panel
-	>
+	<Collapsible.Trigger style={trigger}>
+		<text style="color: #ffffff">Details</text>
+	</Collapsible.Trigger>
+	<Collapsible.Panel class="collapsible-panel">
+		<text style="padding: 12px">Everything in the box is made to be repaired.</text>
+	</Collapsible.Panel>
 </Collapsible.Root>
 
 <style>

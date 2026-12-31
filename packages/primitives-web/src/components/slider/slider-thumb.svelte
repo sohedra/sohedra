@@ -289,14 +289,15 @@
   The children, then the input. The last inset thumb carries the server's script that places the
   thumbs before hydration (rendered last, so every thumb is in the document when it runs).
 -->
-{#snippet content({ state }: { state: SliderThumbState })}{@render children?.({
+{#snippet content({ state }: { state: SliderThumbState })}
+	{@render children?.({
 		state,
-	})}<input
-		{...inputProps}
-		{...inputAttachments}
-	/>{#if !BROWSER && slider.inset && slider.renderBeforeHydration && last}{@html prehydrationScriptTag(
-			csp.nonce,
-		)}{/if}{/snippet}
+	})}<input {...inputProps} {...inputAttachments} />{#if
+		!BROWSER && slider.inset && slider.renderBeforeHydration && last
+	}
+		{@html prehydrationScriptTag(csp.nonce)}
+	{/if}
+{/snippet}
 
 <Part
 	tag="div"

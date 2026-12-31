@@ -27,9 +27,9 @@
 		{/each}
 		<Popover.Portal>
 			<Popover.Positioner data-testid="positioner">
-				<Popover.Popup data-testid="popup"
-					>Details for <span data-testid="content">{payload as string}</span></Popover.Popup
-				>
+				<Popover.Popup data-testid="popup">
+					Details for <span data-testid="content">{payload as string}</span>
+				</Popover.Popup>
 			</Popover.Positioner>
 		</Popover.Portal>
 	{/snippet}

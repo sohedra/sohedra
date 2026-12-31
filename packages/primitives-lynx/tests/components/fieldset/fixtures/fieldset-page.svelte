@@ -46,9 +46,9 @@
 				<Checkbox.Root data-testid="topic" value="art">{@render words("Art")}</Checkbox.Root>
 			</CheckboxGroup>
 			<Field.Root data-testid="field"><Input data-testid="inner input" /></Field.Root>
-			<Button data-testid="button" ontap={() => void log.push("tap")}
-				>{@render words("Test")}</Button
-			>
+			<Button data-testid="button" ontap={() => void log.push("tap")}>
+				{@render words("Test")}
+			</Button>
 			<Button data-testid="send" type="submit">{@render words("Send")}</Button>
 		</Fieldset.Root>
 	</Fieldset.Root>

@@ -71,10 +71,11 @@
 </script>
 
 <svelte:head>
-	{#if serverStyles}{#each serverStyles as serverStyle (serverStyle.css)}<svelte:element
-				this={"style"}
-				{...serverStyle.attrs}>{serverStyle.css}</svelte:element
-			>{/each}{/if}
+	{#if serverStyles}
+		{#each serverStyles as serverStyle (serverStyle.css)}
+			<svelte:element this={"style"} {...serverStyle.attrs}>{serverStyle.css}</svelte:element>
+		{/each}
+	{/if}
 </svelte:head>
 <Part
 	tag="div"

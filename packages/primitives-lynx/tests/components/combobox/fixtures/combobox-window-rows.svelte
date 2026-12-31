@@ -8,7 +8,7 @@
 </script>
 
 {#each drawn as row, index (row)}
-	<Combobox.Item class="item" value={row} index={first + index} data-testid={row}
-		><text>{row}</text></Combobox.Item
-	>
+	<Combobox.Item class="item" value={row} index={first + index} data-testid={row}>
+		<text>{row}</text>
+	</Combobox.Item>
 {/each}

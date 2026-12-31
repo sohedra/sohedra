@@ -19,13 +19,13 @@
 
 <!-- svelte-ignore a11y_autofocus -->
 <button type="button" aria-label="Initial focus" autofocus></button>
-<PreviewCard.Trigger href="#" {handle} payload={1} delay={trigger1Delay}
-	>Trigger 1</PreviewCard.Trigger
->
+<PreviewCard.Trigger href="#" {handle} payload={1} delay={trigger1Delay}>
+	Trigger 1
+</PreviewCard.Trigger>
 {#if trigger2Delay !== undefined}
-	<PreviewCard.Trigger href="#" {handle} payload={2} delay={trigger2Delay}
-		>Trigger 2</PreviewCard.Trigger
-	>
+	<PreviewCard.Trigger href="#" {handle} payload={2} delay={trigger2Delay}>
+		Trigger 2
+	</PreviewCard.Trigger>
 {/if}
 
 <PreviewCard.Root {handle}>

@@ -9,9 +9,9 @@
 
 <Tooltip.Root>
 	{#snippet children({ payload }: { payload: number | undefined })}
-		<Tooltip.Trigger payload={1} delay={0} closeDelay={0} style="pointer-events: none"
-			>Trigger 1</Tooltip.Trigger
-		>
+		<Tooltip.Trigger payload={1} delay={0} closeDelay={0} style="pointer-events: none">
+			Trigger 1
+		</Tooltip.Trigger>
 		<Tooltip.Trigger payload={2} delay={0} closeDelay={0} style="pointer-events: none">
 			{#snippet render({ props, children })}
 				<button {...props} id="custom-button" type="button">{@render children?.()}</button>

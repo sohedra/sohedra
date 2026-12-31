@@ -89,9 +89,9 @@
 							{#if indicator}
 								<Tabs.Indicator id="indicator" {...indicator}>
 									{#snippet children({ state })}
-										<text
-											>{"=".repeat(state.activeTabSize?.width ?? 0)}{tell("Indicator", state)}</text
-										>
+										<text>
+											{"=".repeat(state.activeTabSize?.width ?? 0)}{tell("Indicator", state)}
+										</text>
 									{/snippet}
 								</Tabs.Indicator>
 							{/if}

@@ -29,8 +29,9 @@
 			<Popover.Root>
 				<Popover.Trigger disabled>
 					{#snippet render({ props })}
-						<Toggle {...props as ToggleProps} data-testid="pin" value="pin"><text>pin</text></Toggle
-						>
+						<Toggle {...props as ToggleProps} data-testid="pin" value="pin">
+							<text>pin</text>
+						</Toggle>
 					{/snippet}
 				</Popover.Trigger>
 			</Popover.Root>

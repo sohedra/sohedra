@@ -41,12 +41,12 @@
 						<Field.Error data-testid="over" match="rangeOverflow">Too much</Field.Error>
 						<Field.Error data-testid="under" match="rangeUnderflow">Too little</Field.Error>
 						<Field.Error data-testid="off" match="stepMismatch">Not a whole step</Field.Error>
-						<text data-testid="state"
-							>{["touched", "dirty", "filled", "focused"]
+						<text data-testid="state">
+							{["touched", "dirty", "filled", "focused"]
 								.filter((name) => state[name as keyof typeof state])
 								.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-								.join(" ")}</text
-						>
+								.join(" ")}
+						</text>
 					{/snippet}
 				</Field.Root>
 			{:else}

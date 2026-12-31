@@ -65,18 +65,18 @@
 	<Menu.Item data-testid="item-2">Item 2</Menu.Item>
 	<Menu.Item data-testid="item-3" disabled>Item 3</Menu.Item>
 	<Menu.SubmenuRoot {...submenuProps}>
-		<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}
-			>Item 4</Menu.SubmenuTrigger
-		>
+		<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}>
+			Item 4
+		</Menu.SubmenuTrigger>
 		<Menu.Portal>
 			<Menu.Positioner>
 				<Menu.Popup data-testid="submenu">
 					<Menu.Item data-testid="item-4_1">Item 4.1</Menu.Item>
 					<Menu.Item data-testid="item-4_2">Item 4.2</Menu.Item>
 					<Menu.SubmenuRoot {...submenuProps}>
-						<Menu.SubmenuTrigger data-testid="nested-submenu-trigger" {...submenuTriggerProps}
-							>Item 4.3</Menu.SubmenuTrigger
-						>
+						<Menu.SubmenuTrigger data-testid="nested-submenu-trigger" {...submenuTriggerProps}>
+							Item 4.3
+						</Menu.SubmenuTrigger>
 						<Menu.Portal>
 							<Menu.Positioner>
 								<Menu.Popup data-testid="nested-submenu">
@@ -119,9 +119,9 @@
 		<Menu.Item data-testid="item-3">3</Menu.Item>
 	{:else if content === "submenu"}
 		<Menu.SubmenuRoot>
-			<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}
-				>Submenu</Menu.SubmenuTrigger
-			>
+			<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}>
+				Submenu
+			</Menu.SubmenuTrigger>
 			<Menu.Portal>
 				<Menu.Positioner>
 					<Menu.Popup data-testid="submenu-popup">

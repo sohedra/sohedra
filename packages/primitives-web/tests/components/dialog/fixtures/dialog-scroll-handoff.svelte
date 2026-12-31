@@ -18,8 +18,10 @@
 		clearTimeout(timeout);
 		timeout = setTimeout(lock(), 200);
 		open = true;
-	}}>Open dialog</button
+	}}
 >
+	Open dialog
+</button>
 <Dialog.Root bind:open>
 	<Dialog.Portal>
 		<Dialog.Popup>

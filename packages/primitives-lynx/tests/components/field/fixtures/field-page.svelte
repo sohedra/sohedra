@@ -98,12 +98,12 @@
 						<text>{keep(validity)}</text>
 					{/snippet}
 				</Field.Validity>
-				<text data-testid="state"
-					>{(["touched", "dirty", "filled", "focused", "disabled"] as const)
+				<text data-testid="state">
+					{(["touched", "dirty", "filled", "focused", "disabled"] as const)
 						.filter((name) => state[name])
 						.concat(state.valid === null ? [] : ((state.valid ? "valid" : "invalid") as never))
-						.join(" ")}</text
-				>
+						.join(" ")}
+				</text>
 			{/snippet}
 		</Field.Root>
 	</Fieldset.Root>
@@ -115,8 +115,10 @@
 	{#if form}
 		<Form
 			onFormSubmit={(values: object) => void log.push(`submit ${JSON.stringify(values)}`)}
-			{...form}>{@render content()}</Form
+			{...form}
 		>
+			{@render content()}
+		</Form>
 	{:else}
 		{@render content()}
 	{/if}

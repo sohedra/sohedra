@@ -14,7 +14,9 @@
 	<Menu.Trigger id="trigger"><text>Edit</text></Menu.Trigger>
 	<Menu.Portal>
 		<Menu.Positioner>
-			<Menu.Popup id="popup"><Menu.Item><text>Copy</text></Menu.Item></Menu.Popup>
+			<Menu.Popup id="popup">
+				<Menu.Item><text>Copy</text></Menu.Item>
+			</Menu.Popup>
 		</Menu.Positioner>
 	</Menu.Portal>
 </Menu.Root>

@@ -46,9 +46,9 @@
 
 {#snippet asScrollBox({ props, state, children }: RenderSnippetProps<unknown>)}
 	<!-- A scrollbox takes a box's options. -->
-	<scrollbox {...props as OpenTUIElements["scrollbox"]}
-		><text>{isOn(state) ? "rendered on" : "rendered off"}</text>{@render children?.()}</scrollbox
-	>
+	<scrollbox {...props as OpenTUIElements["scrollbox"]}>
+		<text>{isOn(state) ? "rendered on" : "rendered off"}</text>{@render children?.()}
+	</scrollbox>
 {/snippet}
 
 {#snippet ignoringProps()}<text>ignored props</text>{/snippet}
@@ -61,11 +61,9 @@
 			{...partProps}
 			bind:ref
 			{@attach attach}
-			render={render === "scrollbox"
-				? asScrollBox
-				: render === "ignore-props"
-					? ignoringProps
-					: undefined}
+			render={
+				render === "scrollbox" ? asScrollBox : render === "ignore-props" ? ignoringProps : undefined
+			}
 		>
 			{#snippet children({ state }: { state: unknown })}
 				{@const words = isOn(state) ? "is on" : "is off"}

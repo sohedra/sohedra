@@ -205,8 +205,10 @@
 					id={`remove ${name}`}
 					marginLeft={1}
 					onPress={() => void log.push(`removed:${name}`)}
-					{...remove}><text>[x]</text></Button
+					{...remove}
 				>
+					<text>[x]</text>
+				</Button>
 			{/if}
 		{/snippet}
 	</Combobox.Item>
@@ -220,9 +222,9 @@
 					{#each values as unknown[] as each (each)}
 						<Combobox.Chip id={`chip ${label(each)}`} flexDirection="row" flexShrink={0} {...chip}>
 							<text>{label(each)}</text>
-							<Combobox.ChipRemove id={`unchip ${label(each)}`} {...chipRemove}
-								><text>x</text></Combobox.ChipRemove
-							>
+							<Combobox.ChipRemove id={`unchip ${label(each)}`} {...chipRemove}>
+								<text>x</text>
+							</Combobox.ChipRemove>
 						</Combobox.Chip>
 					{/each}
 				{/snippet}
@@ -268,9 +270,9 @@
 				}}
 			>
 				{#if grouped}
-					<Combobox.InputGroup id="group" flexDirection="row" width={30} gap={1}
-						>{@render controls()}</Combobox.InputGroup
-					>
+					<Combobox.InputGroup id="group" flexDirection="row" width={30} gap={1}>
+						{@render controls()}
+					</Combobox.InputGroup>
 				{:else}
 					<box flexDirection="row" gap={1}>{@render controls()}</box>
 				{/if}
@@ -279,8 +281,12 @@
 					<Combobox.Positioner id="positioner" align="start" {...positioner}>
 						<Combobox.Popup id="popup" border {...popup}>
 							{#if inside}{@render field()}{/if}
-							{#if empty}<Combobox.Empty id="empty"><text>Nothing</text></Combobox.Empty>{/if}
-							{#if status}<Combobox.Status id="status"><text>Loading</text></Combobox.Status>{/if}
+							{#if empty}
+								<Combobox.Empty id="empty"><text>Nothing</text></Combobox.Empty>
+							{/if}
+							{#if status}
+								<Combobox.Status id="status"><text>Loading</text></Combobox.Status>
+							{/if}
 							<Combobox.List id="list" minWidth={16} {...list}>
 								{#if rendered}
 									{#each rendered as item, index (index)}{@render itemOf(item)}{/each}
@@ -301,14 +307,14 @@
 									</Combobox.Collection>
 								{/if}
 							</Combobox.List>
-							{#if arrow}<Combobox.Arrow id="arrow" width={1} height={1}
-									><text>^</text></Combobox.Arrow
-								>{/if}
+							{#if arrow}
+								<Combobox.Arrow id="arrow" width={1} height={1}><text>^</text></Combobox.Arrow>
+							{/if}
 							{#if popupField}<Input id="note" width={10} />{/if}
 							{#if popupButton}
-								<Button id="add" onPress={() => void log.push("pressed:add")}
-									><text>Add one</text></Button
-								>
+								<Button id="add" onPress={() => void log.push("pressed:add")}>
+									<text>Add one</text>
+								</Button>
 							{/if}
 						</Combobox.Popup>
 					</Combobox.Positioner>
@@ -316,7 +322,7 @@
 			</Combobox.Root>
 		</DirectionProvider>
 	{/if}
-	<Button id="after" marginTop={10} onPress={() => void log.push("pressed:after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={10} onPress={() => void log.push("pressed:after")}>
+		<text>After</text>
+	</Button>
 </box>

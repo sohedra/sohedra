@@ -39,20 +39,20 @@
 		<Fieldset.Root disabled={isGroupOff}>
 			<Field.Root name="color" {...field}>
 				{#snippet children({ state })}
-					<Field.Label data-testid="field-label" class="field-label"
-						><text>Color of the car</text></Field.Label
-					>
+					<Field.Label data-testid="field-label" class="field-label">
+						<text>Color of the car</text>
+					</Field.Label>
 					<AppSelect {log} {...select} />
-					<Field.Description data-testid="hint"
-						><text>You can change it later.</text></Field.Description
-					>
+					<Field.Description data-testid="hint">
+						<text>You can change it later.</text>
+					</Field.Description>
 					<Field.Error data-testid="error" class="error" />
-					<text data-testid="state"
-						>{["touched", "dirty", "filled", "focused"]
+					<text data-testid="state">
+						{["touched", "dirty", "filled", "focused"]
 							.filter((name) => state[name as keyof typeof state])
 							.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-							.join(" ")}</text
-					>
+							.join(" ")}
+					</text>
 				{/snippet}
 			</Field.Root>
 		</Fieldset.Root>

@@ -163,9 +163,9 @@
 {:else if tag === "image"}
 	<image {...partProps as LynxElements["image"]} />
 {:else if tag === "scroll-view"}
-	<scroll-view {...partProps as LynxElements["scroll-view"]}
-		>{@render inner?.({ state })}</scroll-view
-	>
+	<scroll-view {...partProps as LynxElements["scroll-view"]}>
+		{@render inner?.({ state })}
+	</scroll-view>
 {:else if tag === "text"}
 	<!-- Boundary: a text takes the attributes every element has. -->
 	<text {...partProps as LynxElements["text"]}>{@render inner?.({ state })}</text>

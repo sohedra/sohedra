@@ -26,11 +26,13 @@
 	<Toast.Viewport>
 		<Toast.Root {toast}>
 			<Toast.Action
-				render={variant === "content"
-					? withContent
-					: variant === "childless"
-						? childless
-						: childlessTestId}
+				render={
+					variant === "content"
+						? withContent
+						: variant === "childless"
+							? childless
+							: childlessTestId
+				}
 			/>
 		</Toast.Root>
 	</Toast.Viewport>

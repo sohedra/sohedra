@@ -65,8 +65,9 @@
 			<Popover.Trigger id="filters"><text>Filters</text></Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner align="start">
-					<Popover.Popup id="panel" border>{@render (detached ? trigger : content)()}</Popover.Popup
-					>
+					<Popover.Popup id="panel" border>
+						{@render (detached ? trigger : content)()}
+					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
@@ -92,14 +93,14 @@
 		<Dialog.Root defaultOpen onOpenChange={told("panel")}>
 			<Dialog.Portal>
 				<Dialog.Backdrop />
-				<Dialog.Popup id="panel" position="absolute" top={2} border
-					>{@render (detached ? trigger : content)()}</Dialog.Popup
-				>
+				<Dialog.Popup id="panel" position="absolute" top={2} border>
+					{@render (detached ? trigger : content)()}
+				</Dialog.Popup>
 			</Dialog.Portal>
 		</Dialog.Root>
 	{/if}
 	{#if detached}{@render content()}{/if}
-	<Button id="outside" position="absolute" top={14} onPress={() => void log.push("outside")}
-		><text>Outside</text></Button
-	>
+	<Button id="outside" position="absolute" top={14} onPress={() => void log.push("outside")}>
+		<text>Outside</text>
+	</Button>
 </box>

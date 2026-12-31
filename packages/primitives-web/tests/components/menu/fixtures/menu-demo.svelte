@@ -178,9 +178,9 @@
 
 {#snippet itemList(entries: DemoItem[])}
 	{#each entries as entry (entry.label)}
-		<Menu.Item {...itemProps} {...entry.props}
-			>{#if entry.wrapped}<span>{entry.label}</span>{:else}{entry.label}{/if}</Menu.Item
-		>
+		<Menu.Item {...itemProps} {...entry.props}>
+			{#if entry.wrapped}<span>{entry.label}</span>{:else}{entry.label}{/if}
+		</Menu.Item>
 	{/each}
 {/snippet}
 
@@ -201,18 +201,18 @@
 	{#if radioGroupProps}
 		<Menu.RadioGroup {...radioGroupProps}>
 			{#each radioItems ?? [] as entry (entry.label)}
-				<Menu.RadioItem value={entry.label} {...radioItemProps} {...entry.props}
-					>{entry.label}</Menu.RadioItem
-				>
+				<Menu.RadioItem value={entry.label} {...radioItemProps} {...entry.props}>
+					{entry.label}
+				</Menu.RadioItem>
 			{/each}
 		</Menu.RadioGroup>
 	{/if}
 	{#if separator}<Menu.Separator data-testid="separator" />{/if}
 	{#if submenuProps}
 		<Menu.SubmenuRoot {...submenuProps}>
-			<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}
-				>More</Menu.SubmenuTrigger
-			>
+			<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}>
+				More
+			</Menu.SubmenuTrigger>
 			<Menu.Portal {...submenuPortalProps}>
 				<Menu.Positioner>
 					<Menu.Popup data-testid="submenu-popup">{@render itemList(submenuItems)}</Menu.Popup>
@@ -232,8 +232,10 @@
 		<Menu.List
 			data-testid="list"
 			{...listProps}
-			render={renderedLabel.list ? listRender : undefined}>{@render entries()}</Menu.List
+			render={renderedLabel.list ? listRender : undefined}
 		>
+			{@render entries()}
+		</Menu.List>
 	{:else}
 		{@render entries()}
 	{/if}
@@ -255,9 +257,9 @@
 					render={renderedLabel.popup ? popupRender : undefined}
 				>
 					{#if viewportProps}
-						<Menu.Viewport data-testid="viewport" {...viewportProps}
-							>{@render content()}</Menu.Viewport
-						>
+						<Menu.Viewport data-testid="viewport" {...viewportProps}>
+							{@render content()}
+						</Menu.Viewport>
 					{:else}
 						{@render content()}
 					{/if}
@@ -272,8 +274,10 @@
 	{#if providerProps}
 		<Menu.FilterProvider
 			bind:value={() => query, (next) => !queryFixed && (query = next)}
-			{...providerProps}>{@render menu()}</Menu.FilterProvider
+			{...providerProps}
 		>
+			{@render menu()}
+		</Menu.FilterProvider>
 	{:else}
 		{@render menu()}
 	{/if}

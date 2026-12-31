@@ -105,9 +105,15 @@
 </script>
 
 <!-- The user's `children`, else an arrow pointing its way. -->
-{#snippet content({ state }: { state: SelectScrollArrowState })}{#if children}{@render children({
+{#snippet content({ state }: { state: SelectScrollArrowState })}
+	{#if children}
+		{@render children({
 			state,
-		})}{:else}{arrow.direction === "up" ? "▲" : "▼"}{/if}{/snippet}
+		})}
+	{:else}
+		{arrow.direction === "up" ? "▲" : "▼"}
+	{/if}
+{/snippet}
 
 {#if arrow.presence.mounted || keepMounted}
 	<Part

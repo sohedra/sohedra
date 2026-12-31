@@ -11,9 +11,9 @@
 
 <div bind:this={wrapper} tabindex="0" role="button" aria-haspopup="dialog">
 	<PreviewCard.Root>
-		<PreviewCard.Trigger data-testid="trigger" delay={0} closeDelay={100}
-			>Toggle</PreviewCard.Trigger
-		>
+		<PreviewCard.Trigger data-testid="trigger" delay={0} closeDelay={100}>
+			Toggle
+		</PreviewCard.Trigger>
 		<PreviewCard.Portal container={wrapper ?? undefined}>
 			<PreviewCard.Positioner data-testid="positioner">
 				<PreviewCard.Popup data-testid="popup">

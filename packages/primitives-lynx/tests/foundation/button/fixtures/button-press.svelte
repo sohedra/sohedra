@@ -30,5 +30,7 @@
 	{user}
 	after={button.after}
 >
-	{#snippet body()}{#if hasField}<input data-testid="field" />{/if}{/snippet}
+	{#snippet body()}
+		{#if hasField}<input data-testid="field" />{/if}
+	{/snippet}
 </Part>

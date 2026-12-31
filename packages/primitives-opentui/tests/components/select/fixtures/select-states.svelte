@@ -45,9 +45,9 @@
 					{/snippet}
 				</Select.Value>
 				<Select.Icon id="icon">
-					{#snippet children({ state: of })}{tell("Icon", of)}{of.open
-							? "open"
-							: "closed"}{/snippet}
+					{#snippet children({ state: of })}
+						{tell("Icon", of)}{of.open ? "open" : "closed"}
+					{/snippet}
 				</Select.Icon>
 			{/snippet}
 		</Select.Trigger>
@@ -73,8 +73,9 @@
 								</Select.Item>
 							{/each}
 							<Select.Separator id="separator">
-								{#snippet children({ state: line })}<text>{tell("Separator", line)}--</text
-									>{/snippet}
+								{#snippet children({ state: line })}
+									<text>{tell("Separator", line)}--</text>
+								{/snippet}
 							</Select.Separator>
 							<Select.Arrow>
 								{#snippet children({ state: at })}<text>{tell("Arrow", at)}</text>{/snippet}

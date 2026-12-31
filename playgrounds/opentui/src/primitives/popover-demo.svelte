@@ -7,9 +7,9 @@
 <Popover.Root
 	onOpenChange={(open, { reason }) => (lastChange = `${open ? "opened" : "closed"} by ${reason}`)}
 >
-	<Popover.Trigger border focusedBorderColor="#FFFF00" alignSelf="flex-start"
-		><text> Open the popover </text></Popover.Trigger
-	>
+	<Popover.Trigger border focusedBorderColor="#FFFF00" alignSelf="flex-start">
+		<text>Open the popover</text>
+	</Popover.Trigger>
 	<Popover.Portal>
 		<Popover.Positioner side="bottom" align="start">
 			<Popover.Popup border backgroundColor="#1e293b" paddingLeft={1} paddingRight={1}>

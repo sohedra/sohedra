@@ -58,14 +58,15 @@
 	}}
 	{...root}
 >
-	<Slider.Label class="title" data-testid="title"
-		><text>{title}</text>{#if hasHelp}<Button data-testid="help" ontap={() => void log.push("help")}
-				><text>?</text></Button
-			>{/if}</Slider.Label
-	>
+	<Slider.Label class="title" data-testid="title">
+		<text>{title}</text>{#if hasHelp}
+			<Button data-testid="help" ontap={() => void log.push("help")}><text>?</text></Button>
+		{/if}
+	</Slider.Label>
 	{#if hasOwnValue}
 		<Slider.Value class="shown" data-testid="shown">
-			{#snippet children({ formattedValues, values })}{formattedValues.join(" to ")} ({values.length})
+			{#snippet children({ formattedValues, values })}
+				{formattedValues.join(" to ")} ({values.length})
 			{/snippet}
 		</Slider.Value>
 	{:else}
@@ -75,9 +76,9 @@
 		<Slider.Track class="track" data-testid="track">
 			<Slider.Indicator class="indicator" data-testid="indicator" />
 			{#each { length: count }, index (index)}
-				<Slider.Thumb class="thumb" data-testid={`thumb-${index}`} {...thumb} {...thumbsOwn[index]}
-					><view class="knob" data-testid={`knob-${index}`}></view></Slider.Thumb
-				>
+				<Slider.Thumb class="thumb" data-testid={`thumb-${index}`} {...thumb} {...thumbsOwn[index]}>
+					<view class="knob" data-testid={`knob-${index}`}></view>
+				</Slider.Thumb>
 			{/each}
 		</Slider.Track>
 	</Slider.Control>

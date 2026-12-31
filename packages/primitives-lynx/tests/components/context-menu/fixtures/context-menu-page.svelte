@@ -102,23 +102,27 @@
 						class="item"
 						label="Copy"
 						data-testid="Copy"
-						ontap={() => void log.push("Copy")}><text>Copy</text></ContextMenu.Item
+						ontap={() => void log.push("Copy")}
 					>
+						<text>Copy</text>
+					</ContextMenu.Item>
 					<ContextMenu.CheckboxItem
 						class="item"
 						label="Pin"
 						data-testid="Pin"
-						bind:checked={isPinned}><text>Pin</text></ContextMenu.CheckboxItem
+						bind:checked={isPinned}
 					>
+						<text>Pin</text>
+					</ContextMenu.CheckboxItem>
 					<ContextMenu.RadioGroup bind:value={size}>
-						<ContextMenu.RadioItem class="item" label="Large" value="large" data-testid="Large"
-							><text>Large</text></ContextMenu.RadioItem
-						>
+						<ContextMenu.RadioItem class="item" label="Large" value="large" data-testid="Large">
+							<text>Large</text>
+						</ContextMenu.RadioItem>
 					</ContextMenu.RadioGroup>
 					<ContextMenu.SubmenuRoot>
-						<ContextMenu.SubmenuTrigger class="item" label="Share" data-testid="Share"
-							><text>Share</text></ContextMenu.SubmenuTrigger
-						>
+						<ContextMenu.SubmenuTrigger class="item" label="Share" data-testid="Share">
+							<text>Share</text>
+						</ContextMenu.SubmenuTrigger>
 						<ContextMenu.Portal>
 							<ContextMenu.Positioner data-testid="Share positioner">
 								<ContextMenu.Popup class="menu" data-testid="Share popup">
@@ -126,8 +130,10 @@
 										class="item"
 										label="Mail"
 										data-testid="Mail"
-										ontap={() => void log.push("Mail")}><text>Mail</text></ContextMenu.Item
+										ontap={() => void log.push("Mail")}
 									>
+										<text>Mail</text>
+									</ContextMenu.Item>
 								</ContextMenu.Popup>
 							</ContextMenu.Positioner>
 						</ContextMenu.Portal>
@@ -136,9 +142,9 @@
 			</ContextMenu.Positioner>
 		</ContextMenu.Portal>
 	</ContextMenu.Root>
-	<Button data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-		><text>Save</text></Button
-	>
+	<Button data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+		<text>Save</text>
+	</Button>
 </scroll-view>
 
 <style>

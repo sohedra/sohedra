@@ -101,9 +101,9 @@
 						<text>Files{state.open ? "*" : ""}</text>
 						{#if row}
 							<ContextMenu.Root {...row} onOpenChange={told("row:", row.onOpenChange)}>
-								<ContextMenu.Trigger id="row" width={20} {...rowTrigger}
-									>{@render file("notes.txt")}</ContextMenu.Trigger
-								>
+								<ContextMenu.Trigger id="row" width={20} {...rowTrigger}>
+									{@render file("notes.txt")}
+								</ContextMenu.Trigger>
 								<ContextMenu.Portal>
 									<ContextMenu.Positioner>
 										<ContextMenu.Popup id="row popup">
@@ -139,8 +139,9 @@
 							<ContextMenu.GroupLabel><text>View</text></ContextMenu.GroupLabel>
 							<ContextMenu.CheckboxItem id="item Hidden" flexDirection="row" gap={1}>
 								<text>Hidden files</text>
-								<ContextMenu.CheckboxItemIndicator><text>✓</text></ContextMenu.CheckboxItemIndicator
-								>
+								<ContextMenu.CheckboxItemIndicator>
+									<text>✓</text>
+								</ContextMenu.CheckboxItemIndicator>
 							</ContextMenu.CheckboxItem>
 						</ContextMenu.Group>
 						<ContextMenu.RadioGroup defaultValue="name">
@@ -157,15 +158,15 @@
 							{/each}
 						</ContextMenu.RadioGroup>
 						<ContextMenu.SubmenuRoot {...share} onOpenChange={told("share:")}>
-							<ContextMenu.SubmenuTrigger id="item Share"
-								><text>Share</text></ContextMenu.SubmenuTrigger
-							>
+							<ContextMenu.SubmenuTrigger id="item Share">
+								<text>Share</text>
+							</ContextMenu.SubmenuTrigger>
 							<ContextMenu.Portal>
 								<ContextMenu.Positioner>
 									<ContextMenu.Popup id="popup Share">
-										<ContextMenu.Item id="item Mail" onPress={() => void log.push("Mail")}
-											><text>Mail</text></ContextMenu.Item
-										>
+										<ContextMenu.Item id="item Mail" onPress={() => void log.push("Mail")}>
+											<text>Mail</text>
+										</ContextMenu.Item>
 									</ContextMenu.Popup>
 								</ContextMenu.Positioner>
 							</ContextMenu.Portal>

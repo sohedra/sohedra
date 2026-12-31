@@ -29,7 +29,9 @@
 
 <Button id="before"><text>Before</text></Button>
 <Toolbar.Root gap={1}>
-	{#if hasFirst}<Toolbar.Button id="one"><text>One</text></Toolbar.Button>{/if}
+	{#if hasFirst}
+		<Toolbar.Button id="one"><text>One</text></Toolbar.Button>
+	{/if}
 	<Popover.Root onOpenChange={(open) => void log.push(`more:${open}`)}>
 		<Popover.Trigger id="more" {disabled}>
 			{#snippet render({ props })}

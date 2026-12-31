@@ -147,27 +147,27 @@
 										accessibility-label="Search countries"
 										{...input}
 									/>
-									<Select.Clear class="clear" data-testid="clear" {...clear}
-										><text>×</text></Select.Clear
-									>
+									<Select.Clear class="clear" data-testid="clear" {...clear}>
+										<text>×</text>
+									</Select.Clear>
 								</view>
 								<Select.Empty class="empty" data-testid="empty" {...empty}>
 									<text>No country is called “{query}”</text>
 								</Select.Empty>
 								{#if hasInnerSelect}
 									<Select.Root>
-										<Select.Trigger data-testid="inner-trigger"
-											><Select.Value placeholder="Continent" /></Select.Trigger
-										>
+										<Select.Trigger data-testid="inner-trigger">
+											<Select.Value placeholder="Continent" />
+										</Select.Trigger>
 										<Select.Portal>
 											<Select.Positioner>
 												<Select.Popup>
-													<Select.Item value="asia" data-testid="Asia"
-														><text>Asia</text></Select.Item
-													>
-													<Select.Item value="europe" data-testid="Europe"
-														><text>Europe</text></Select.Item
-													>
+													<Select.Item value="asia" data-testid="Asia">
+														<text>Asia</text>
+													</Select.Item>
+													<Select.Item value="europe" data-testid="Europe">
+														<text>Europe</text>
+													</Select.Item>
 												</Select.Popup>
 											</Select.Positioner>
 										</Select.Portal>
@@ -178,9 +178,9 @@
 										{#each continents as continent (continent.name)}
 											<Select.Group data-testid={continent.name}>
 												<Select.GroupLabel><text>{continent.name}</text></Select.GroupLabel>
-												{#each continent.countries as country (country.value)}{@render row(
-														country,
-													)}{/each}
+												{#each continent.countries as country (country.value)}
+													{@render row(country)}
+												{/each}
 											</Select.Group>
 										{/each}
 									{:else if isKeyedByPlace}

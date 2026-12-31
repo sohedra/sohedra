@@ -29,22 +29,24 @@
 							disabled={name === "Paste"}
 							class="menu-item"
 							style={item}
-							ontap={() => (last = name)}><text>{name}</text></Menu.Item
+							ontap={() => (last = name)}
 						>
+							<text>{name}</text>
+						</Menu.Item>
 					{/each}
 				</Menu.Group>
 				<Menu.Separator style="height: 1px; background-color: #e5e5e5" />
-				<Menu.Item label="Pin" closeOnClick={false} style={item} ontap={() => (last = "Pin")}
-					><text>Pin, and stay open</text></Menu.Item
-				>
+				<Menu.Item label="Pin" closeOnClick={false} style={item} ontap={() => (last = "Pin")}>
+					<text>Pin, and stay open</text>
+				</Menu.Item>
 				<Menu.CheckboxItem label="Wrap lines" class="menu-item" style={row} bind:checked={wraps}>
 					<text>Wrap lines</text>
 					<Menu.CheckboxItemIndicator><text>✓</text></Menu.CheckboxItemIndicator>
 				</Menu.CheckboxItem>
 				<Menu.SubmenuRoot>
-					<Menu.SubmenuTrigger label="Theme" style={row}
-						><text>Theme</text><text>›</text></Menu.SubmenuTrigger
-					>
+					<Menu.SubmenuTrigger label="Theme" style={row}>
+						<text>Theme</text><text>›</text>
+					</Menu.SubmenuTrigger>
 					<Menu.Portal>
 						<Menu.Positioner>
 							<Menu.Popup style={`${popup}; background-color: #fef3c7`}>
@@ -76,8 +78,10 @@
 						<Menu.Item
 							label={`Line ${index + 1}`}
 							style={item}
-							ontap={() => (last = `${index + 1}`)}><text>Line {index + 1}</text></Menu.Item
+							ontap={() => (last = `${index + 1}`)}
 						>
+							<text>Line {index + 1}</text>
+						</Menu.Item>
 					{/each}
 				</Menu.List>
 			</Menu.Popup>
@@ -101,23 +105,24 @@
 								label={`Command ${index + 1}`}
 								style={item}
 								ontap={() => (last = `Command ${index + 1}`)}
-								><text>Command {index + 1}</text></Menu.Item
 							>
+								<text>Command {index + 1}</text>
+							</Menu.Item>
 						{/each}
 						<Menu.FilterProvider>
 							<Menu.SubmenuRoot>
-								<Menu.SubmenuTrigger label="Color" style={row}
-									><text>Color</text><text>›</text></Menu.SubmenuTrigger
-								>
+								<Menu.SubmenuTrigger label="Color" style={row}>
+									<text>Color</text><text>›</text>
+								</Menu.SubmenuTrigger>
 								<Menu.Portal>
 									<Menu.Positioner>
 										<Menu.Popup style={`${popup}; background-color: #fef3c7`}>
 											<Menu.Input placeholder="Find a color" class="menu-search" />
 											<Menu.List>
 												{#each ["Amber", "Blue", "Coral"] as name (name)}
-													<Menu.Item label={name} style={item} ontap={() => (last = name)}
-														><text>{name}</text></Menu.Item
-													>
+													<Menu.Item label={name} style={item} ontap={() => (last = name)}>
+														<text>{name}</text>
+													</Menu.Item>
 												{/each}
 											</Menu.List>
 										</Menu.Popup>

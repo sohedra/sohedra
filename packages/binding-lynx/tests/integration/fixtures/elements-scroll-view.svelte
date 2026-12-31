@@ -5,7 +5,7 @@
 
 <scroll-view>
 	{#each { length: rows }, row (row)}<view></view>{/each}
-	<view
-		>{#each { length: nested }, row (row)}<view></view>{/each}</view
-	>
+	<view>
+		{#each { length: nested }, row (row)}<view></view>{/each}
+	</view>
 </scroll-view>

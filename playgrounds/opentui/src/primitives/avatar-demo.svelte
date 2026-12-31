@@ -25,5 +25,6 @@
 	alignSelf="flex-start"
 	marginTop={1}
 	onPress={() => (isBroken = !isBroken)}
-	><text>{isBroken ? " Mend the picture " : " Break the picture "}</text></Button
 >
+	<text>{isBroken ? " Mend the picture " : " Break the picture "}</text>
+</Button>

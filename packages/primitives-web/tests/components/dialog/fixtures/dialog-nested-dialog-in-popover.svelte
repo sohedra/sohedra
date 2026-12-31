@@ -30,9 +30,9 @@
 						<Dialog.Backdrop data-testid="dialog-backdrop" style="position: fixed; inset: 0" />
 						{#if viewport}
 							<Dialog.Viewport data-testid="dialog-viewport" style="position: fixed; inset: 0">
-								<Dialog.Popup data-testid="dialog-popup" style="width: 100px; height: 100px"
-									>Dialog</Dialog.Popup
-								>
+								<Dialog.Popup data-testid="dialog-popup" style="width: 100px; height: 100px">
+									Dialog
+								</Dialog.Popup>
 							</Dialog.Viewport>
 						{:else}
 							<Dialog.Popup data-testid="dialog-popup">Dialog</Dialog.Popup>

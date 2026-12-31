@@ -12,12 +12,12 @@
 <Combobox.Root multiple defaultValue={["a", "b"]} {...rootProps}>
 	<Combobox.Input data-testid="input" />
 	<Combobox.Chips>
-		<Combobox.Chip data-testid="chip-a"
-			><Combobox.ChipRemove data-testid="remove-a" /></Combobox.Chip
-		>
-		<Combobox.Chip data-testid="chip-b"
-			><Combobox.ChipRemove data-testid="remove-b" /></Combobox.Chip
-		>
+		<Combobox.Chip data-testid="chip-a">
+			<Combobox.ChipRemove data-testid="remove-a" />
+		</Combobox.Chip>
+		<Combobox.Chip data-testid="chip-b">
+			<Combobox.ChipRemove data-testid="remove-b" />
+		</Combobox.Chip>
 	</Combobox.Chips>
 	<Combobox.Portal>
 		<Combobox.Positioner>

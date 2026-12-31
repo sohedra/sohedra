@@ -75,8 +75,9 @@
 </script>
 
 {#snippet option(id: string, name: string)}
-	<Select.Item {id} value={name} label={name}><Select.ItemText>{name}</Select.ItemText></Select.Item
-	>
+	<Select.Item {id} value={name} label={name}>
+		<Select.ItemText>{name}</Select.ItemText>
+	</Select.Item>
 {/snippet}
 
 <Form {errors} onFormSubmit={save}>
@@ -162,9 +163,9 @@
 						<Autocomplete.List width={12}>
 							<Autocomplete.Collection>
 								{#snippet children(country: string)}
-									<Autocomplete.Item id={country} value={country}
-										><text>{country}</text></Autocomplete.Item
-									>
+									<Autocomplete.Item id={country} value={country}>
+										<text>{country}</text>
+									</Autocomplete.Item>
 								{/snippet}
 							</Autocomplete.Collection>
 						</Autocomplete.List>
@@ -240,14 +241,14 @@
 		<DatePicker bind:value={draft.due} defaultValue={record.due} />
 	</AppField>
 	<AppField name="digest" label="Digest">
-		<Switch.Root id="digest" bind:checked={draft.digest} defaultChecked={record.digest}
-			><text>o</text></Switch.Root
-		>
+		<Switch.Root id="digest" bind:checked={draft.digest} defaultChecked={record.digest}>
+			<text>o</text>
+		</Switch.Root>
 	</AppField>
 	<AppField name="terms" label="Terms" validate={needed("Accept the terms")}>
-		<Checkbox.Root id="terms" bind:checked={draft.terms} defaultChecked={record.terms}
-			><text>o</text></Checkbox.Root
-		>
+		<Checkbox.Root id="terms" bind:checked={draft.terms} defaultChecked={record.terms}>
+			<text>o</text>
+		</Checkbox.Root>
 	</AppField>
 	<Button id="submit" type="submit" disabled={isSaving}><text>Save</text></Button>
 	<Button id="reset" type="reset"><text>Start over</text></Button>

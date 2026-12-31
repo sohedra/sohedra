@@ -128,8 +128,10 @@
 				<Menu.CheckboxItemIndicator
 					class="check"
 					data-testid={`${entry.name} check`}
-					{...parts.check}><text>✓</text></Menu.CheckboxItemIndicator
+					{...parts.check}
 				>
+					<text>✓</text>
+				</Menu.CheckboxItemIndicator>
 				<text>{entry.name}</text>
 			</Menu.CheckboxItem>
 		{:else if entry.kind === "choice"}
@@ -152,9 +154,9 @@
 						data-testid={option}
 						{...parts.option}
 					>
-						<Menu.RadioItemIndicator class="check" data-testid={`${option} check`} {...parts.check}
-							><text>•</text></Menu.RadioItemIndicator
-						>
+						<Menu.RadioItemIndicator class="check" data-testid={`${option} check`} {...parts.check}>
+							<text>•</text>
+						</Menu.RadioItemIndicator>
 						<text>{option}</text>
 					</Menu.RadioItem>
 				{/each}
@@ -185,9 +187,9 @@
 			>
 				<text>{entry.name}</text>
 				{#if pin}
-					<Button class="pin" data-testid={`pin ${entry.name}`} {...pin(entry.name)}
-						><text>Pin</text></Button
-					>
+					<Button class="pin" data-testid={`pin ${entry.name}`} {...pin(entry.name)}>
+						<text>Pin</text>
+					</Button>
 				{/if}
 			</Menu.Item>
 		{/if}

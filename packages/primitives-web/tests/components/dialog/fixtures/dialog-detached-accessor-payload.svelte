@@ -11,12 +11,12 @@
 
 <div>
 	<div>
-		<Dialog.Trigger id="trigger-1" payload={() => payloads[0]} handle={testDialog}
-			>Dialog 1</Dialog.Trigger
-		>
-		<Dialog.Trigger id="trigger-2" payload={() => payloads[1]} handle={testDialog}
-			>Dialog 2</Dialog.Trigger
-		>
+		<Dialog.Trigger id="trigger-1" payload={() => payloads[0]} handle={testDialog}>
+			Dialog 1
+		</Dialog.Trigger>
+		<Dialog.Trigger id="trigger-2" payload={() => payloads[1]} handle={testDialog}>
+			Dialog 2
+		</Dialog.Trigger>
 		<button type="button" onclick={() => (payloads = [8, 16])}>Update payloads</button>
 	</div>
 	<Dialog.Root modal={false} disablePointerDismissal={true} handle={testDialog}>

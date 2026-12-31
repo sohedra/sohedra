@@ -32,8 +32,9 @@
 
 {#snippet sans()}<text class="sans" data-testid="styled-sans">Sans-serif</text>{/snippet}
 {#snippet mono()}<text class="mono" data-testid="styled-mono">Monospace</text>{/snippet}
-{#snippet styledPlaceholder()}<text class="hint" data-testid="placeholder">Pick a font</text
-	>{/snippet}
+{#snippet styledPlaceholder()}
+	<text class="hint" data-testid="placeholder">Pick a font</text>
+{/snippet}
 
 <scroll-view data-testid="page" onlayoutchange={keepPage}>
 	<Select.Root items={hasStyledLabels ? styled : items} {value} {multiple}>

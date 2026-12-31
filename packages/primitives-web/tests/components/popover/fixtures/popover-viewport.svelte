@@ -94,8 +94,10 @@
 						id={trigger.id}
 						payload={trigger.payload}
 						data-testid={trigger.testId}
-						style={trigger.style}>{trigger.text}</Popover.Trigger
+						style={trigger.style}
 					>
+						{trigger.text}
+					</Popover.Trigger>
 				{/each}
 				<Popover.Portal {...portal}>
 					<Popover.Positioner {...positioner}>

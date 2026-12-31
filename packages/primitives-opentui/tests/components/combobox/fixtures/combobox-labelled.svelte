@@ -24,9 +24,7 @@
 		<Combobox.Trigger id="trigger"><text>Pick</text></Combobox.Trigger>
 		<Combobox.Portal>
 			<Combobox.Positioner>
-				<Combobox.Popup id="popup"
-					>{#if inside}{@render field()}{/if}</Combobox.Popup
-				>
+				<Combobox.Popup id="popup">{#if inside}{@render field()}{/if}</Combobox.Popup>
 			</Combobox.Positioner>
 		</Combobox.Portal>
 	</Combobox.Root>

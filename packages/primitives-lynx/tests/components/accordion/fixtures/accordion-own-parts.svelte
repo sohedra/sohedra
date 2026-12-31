@@ -16,9 +16,9 @@
 			{/snippet}
 			<Accordion.Trigger ontap={() => void log.push("order")}>
 				{#snippet render({ props, state })}
-					<AppButton {...props} data-testid="order-trigger"
-						>Order {state.open ? "▲" : "▼"}</AppButton
-					>
+					<AppButton {...props} data-testid="order-trigger">
+						Order {state.open ? "▲" : "▼"}
+					</AppButton>
 				{/snippet}
 			</Accordion.Trigger>
 			<Accordion.Panel data-testid="order-panel">
@@ -32,16 +32,17 @@
 		<Accordion.Item value="invoice">
 			<Accordion.Trigger data-testid="invoice-trigger">
 				<text>Invoice</text>
-				<Button data-testid="print" oncatchtap={() => void log.push("print")}
-					><text>Print</text></Button
-				>
+				<Button data-testid="print" oncatchtap={() => void log.push("print")}>
+					<text>Print</text>
+				</Button>
 			</Accordion.Trigger>
 			<Accordion.Panel data-testid="invoice-panel">
 				<Accordion.Root>
 					{#each ["address", "taxes"] as name (name)}
 						<Accordion.Item value={name} data-testid={name}>
-							<Accordion.Trigger data-testid="{name}-trigger"><text>{name}</text></Accordion.Trigger
-							>
+							<Accordion.Trigger data-testid="{name}-trigger">
+								<text>{name}</text>
+							</Accordion.Trigger>
 							<Accordion.Panel data-testid="{name}-panel"><text>All {name}</text></Accordion.Panel>
 						</Accordion.Item>
 					{/each}

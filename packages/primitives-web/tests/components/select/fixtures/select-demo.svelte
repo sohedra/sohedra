@@ -204,10 +204,9 @@
 {#snippet content()}
 	{#if groups}
 		{#each groups as group, index (group)}
-			{#if separator && index > 0}<Select.Separator
-					data-testid="separator"
-					{...separatorProps}
-				/>{/if}
+			{#if separator && index > 0}
+				<Select.Separator data-testid="separator" {...separatorProps} />
+			{/if}
 			<Select.Group {...groupProps}>
 				{#if group.label !== undefined}
 					<Select.GroupLabel {...groupLabelProps}>{group.label}</Select.GroupLabel>

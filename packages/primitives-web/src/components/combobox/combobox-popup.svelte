@@ -91,5 +91,6 @@
 	{...own}
 	style={mergeStyles(own.style as string | undefined, popup.style)}
 	user={rest}
-/>{#if dismissButton.rendered && combobox.popup.focusManagerModal}<span {...dismissButton.props}
-	></span>{/if}{#if popup.guarded}<span {...popup.guardAfter}></span>{/if}
+/>{#if dismissButton.rendered && combobox.popup.focusManagerModal}
+	<span {...dismissButton.props}></span>
+{/if}{#if popup.guarded}<span {...popup.guardAfter}></span>{/if}

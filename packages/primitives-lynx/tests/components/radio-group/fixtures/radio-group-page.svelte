@@ -95,12 +95,12 @@
 				</DirectionProvider>
 				<Field.Error data-testid="missing" match="valueMissing">Choose one</Field.Error>
 				<Field.Error data-testid="error" match="customError" />
-				<text data-testid="state"
-					>{(["touched", "dirty", "filled", "focused"] as const)
+				<text data-testid="state">
+					{(["touched", "dirty", "filled", "focused"] as const)
 						.filter((name) => state[name])
 						.concat(state.valid === null ? [] : ((state.valid ? "valid" : "invalid") as never))
-						.join(" ")}</text
-				>
+						.join(" ")}
+				</text>
 			{/snippet}
 		</Field.Root>
 		<Button data-testid="submit" type="submit"><text>Order</text></Button>

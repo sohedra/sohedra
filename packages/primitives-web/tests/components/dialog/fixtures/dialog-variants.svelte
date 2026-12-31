@@ -60,8 +60,9 @@
 </script>
 
 {#snippet trigger()}
-	<Dialog.Trigger data-testid="trigger" {...triggerProps} {handle}>{triggerChildren}</Dialog.Trigger
-	>
+	<Dialog.Trigger data-testid="trigger" {...triggerProps} {handle}>
+		{triggerChildren}
+	</Dialog.Trigger>
 {/snippet}
 
 {#if variant !== "contained"}

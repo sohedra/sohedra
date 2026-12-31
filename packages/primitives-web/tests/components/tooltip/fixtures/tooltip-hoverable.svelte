@@ -15,8 +15,9 @@
 		</Tooltip.Trigger>
 		<Tooltip.Portal>
 			<Tooltip.Positioner data-testid="positioner" side="bottom" sideOffset={0}>
-				<Tooltip.Popup data-testid="popup" style="width: 120px; height: 40px">Content</Tooltip.Popup
-				>
+				<Tooltip.Popup data-testid="popup" style="width: 120px; height: 40px">
+					Content
+				</Tooltip.Popup>
 			</Tooltip.Positioner>
 		</Tooltip.Portal>
 	</Tooltip.Root>

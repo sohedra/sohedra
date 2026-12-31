@@ -50,7 +50,9 @@
 					<Menu.SubmenuTrigger id="item more"><text>more</text></Menu.SubmenuTrigger>
 					<Menu.Portal>
 						<Menu.Positioner>
-							<Menu.Popup id="popup more"><Menu.Item><text>zoom</text></Menu.Item></Menu.Popup>
+							<Menu.Popup id="popup more">
+								<Menu.Item><text>zoom</text></Menu.Item>
+							</Menu.Popup>
 						</Menu.Positioner>
 					</Menu.Portal>
 				</Menu.SubmenuRoot>

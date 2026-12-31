@@ -21,10 +21,10 @@
 		<Field.Label><text>{label}</text></Field.Label>
 		{@render control()}
 		<Field.Error id={`${name}-error`} />
-		<text id={`${name}-state`}
-			>{[state.dirty && "dirty", state.touched && "touched", state.valid === false && "invalid"]
+		<text id={`${name}-state`}>
+			{[state.dirty && "dirty", state.touched && "touched", state.valid === false && "invalid"]
 				.filter(Boolean)
-				.join(" ")}</text
-		>
+				.join(" ")}
+		</text>
 	{/snippet}
 </Field.Root>

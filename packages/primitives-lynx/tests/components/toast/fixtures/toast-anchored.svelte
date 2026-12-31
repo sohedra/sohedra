@@ -26,9 +26,9 @@
 <DirectionProvider direction="ltr">
 	<scroll-view data-testid="page" onlayoutchange={keepPage}>
 		<Toast.Provider toastManager={manager} timeout={0}>
-			<Button bind:ref={() => null, (button) => button && onButton(button)} data-testid="copy"
-				><text>Copy</text></Button
-			>
+			<Button bind:ref={() => null, (button) => button && onButton(button)} data-testid="copy">
+				<text>Copy</text>
+			</Button>
 			<Toast.Portal>
 				<Toast.Viewport data-testid="viewport" style="position: absolute; left: 24px; top: 200px">
 					<ToastAnchoredList {positioner} />

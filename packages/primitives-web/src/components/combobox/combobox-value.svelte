@@ -39,10 +39,10 @@
 {/snippet}
 
 <!-- The `children` snippet given the value, else the placeholder or the selected labels. -->
-{#if children}{@render children(
-		asValue(selection.current),
-	)}{:else if display.placeholder}{@render label(
-		placeholder,
-	)}{:else}{#each display.labels as item, index (index)}{index > 0 ? ", " : ""}{@render label(
-			item,
-		)}{/each}{/if}
+{#if children}
+	{@render children(asValue(selection.current))}
+{:else if display.placeholder}
+	{@render label(placeholder)}
+{:else}
+	{#each display.labels as item, index (index)}{index > 0 ? ", " : ""}{@render label(item)}{/each}
+{/if}

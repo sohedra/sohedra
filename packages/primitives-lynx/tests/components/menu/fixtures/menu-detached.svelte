@@ -47,8 +47,10 @@
 			disabled={isPlanOff && file === "plan"}
 			bind:ref={() => triggers[file] ?? null, (element) => (triggers[file] = element)}
 			{handle}
-			payload={`${file}.md`}><text>{file}</text></Menu.Trigger
+			payload={`${file}.md`}
 		>
+			<text>{file}</text>
+		</Menu.Trigger>
 	{/each}
 	<Button data-testid="other" ontap={() => handle.open("plan")}><text>Other</text></Button>
 	{#if hasMenu}
@@ -67,11 +69,12 @@
 						<Menu.Popup class="popup" data-testid="popup">
 							<Menu.Viewport data-testid="viewport">
 								<text data-testid="file">{payload}</text>
-								<Menu.Item class="item" label="Open" data-testid="Open"><text>Open</text></Menu.Item
-								>
-								<Menu.Item class="item" label="Delete" data-testid="Delete"
-									><text>Delete</text></Menu.Item
-								>
+								<Menu.Item class="item" label="Open" data-testid="Open">
+									<text>Open</text>
+								</Menu.Item>
+								<Menu.Item class="item" label="Delete" data-testid="Delete">
+									<text>Delete</text>
+								</Menu.Item>
 							</Menu.Viewport>
 						</Menu.Popup>
 					</Menu.Positioner>

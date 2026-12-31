@@ -52,8 +52,10 @@
 		log("tap");
 		twice.add();
 	}}
-	onlongpress={() => log("longpress")}><text>+</text></view
+	onlongpress={() => log("longpress")}
 >
+	<text>+</text>
+</view>
 <view accessibility-traits="button" ontap={measure}><text>Measure</text></view>
 <view
 	accessibility-traits="button"
@@ -61,14 +63,18 @@
 	main-thread:ontap={(event) => {
 		"main thread";
 		event.currentTarget.setStyleProperty("opacity", "0.5");
-	}}><text>Fade</text></view
+	}}
 >
+	<text>Fade</text>
+</view>
 <view
 	accessibility-traits="button"
 	ontap={() => {
 		throw new Error("The app's own");
-	}}><text>Break</text></view
+	}}
 >
+	<text>Break</text>
+</view>
 
 <input
 	accessibility-label="Name"

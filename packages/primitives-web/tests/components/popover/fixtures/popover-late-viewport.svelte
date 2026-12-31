@@ -36,9 +36,9 @@
 	<Popover.Root>
 		{#snippet children({ payload })}
 			{#each payloads as value (value)}
-				<Popover.Trigger data-testid="trigger{value}" payload={value}
-					>Trigger {value}</Popover.Trigger
-				>
+				<Popover.Trigger data-testid="trigger{value}" payload={value}>
+					Trigger {value}
+				</Popover.Trigger>
 			{/each}
 			<Popover.Portal>
 				<Popover.Positioner>

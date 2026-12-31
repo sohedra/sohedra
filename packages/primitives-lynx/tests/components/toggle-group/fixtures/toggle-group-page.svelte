@@ -56,8 +56,10 @@
 					data-testid={side}
 					value={isNamed ? side : undefined}
 					disabled={off.includes(side)}
-					{...toggle}>{side}</AppToggle
+					{...toggle}
 				>
+					{side}
+				</AppToggle>
 			{/each}
 		</ToggleGroup>
 	</DirectionProvider>

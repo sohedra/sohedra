@@ -1,22 +1,10 @@
 {
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.formatOnSave": true,
-	"files.trimTrailingWhitespace": true,
+	// A formatter set for a language in user settings beats the line above
+	"[css][javascript][json][jsonc][markdown][svelte][typescript][yaml]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
 	"js/ts.preferences.importModuleSpecifierEnding": "js",
-	"js/ts.preferences.preferTypeOnlyAutoImports": true,
-	"scm.defaultViewMode": "tree",
-
-	// The TypeScript native preview doesn't load the Svelte TypeScript plugin yet, so `.svelte`
-	// imports in `.ts` files fall back to a generic component type. Turn it on once it does.
-	"js/ts.experimental.useTsgo": false,
-
-	// Per-language formatters in user settings beat the default above, so set each language here too
-	"[css]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[jsonc]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[markdown]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[svelte]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-	"[yaml]": { "editor.defaultFormatter": "oxc.oxc-vscode" }
+	"js/ts.preferences.preferTypeOnlyAutoImports": true
 }

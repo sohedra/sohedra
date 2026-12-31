@@ -19,9 +19,9 @@
 <Dialog.Root bind:open {...root}>
 	<Dialog.Trigger>
 		{#snippet render({ props, state, children })}
-			<Button {...props} class="button" data-testid="trigger"
-				>{@render children?.()}<text>{state.open ? "▲" : "▼"}</text></Button
-			>
+			<Button {...props} class="button" data-testid="trigger">
+				{@render children?.()}<text>{state.open ? "▲" : "▼"}</text>
+			</Button>
 		{/snippet}
 		<text>{label}</text>
 	</Dialog.Trigger>

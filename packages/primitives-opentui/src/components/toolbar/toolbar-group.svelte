@@ -23,10 +23,12 @@
 <Part
 	bind:ref
 	state={group.state}
-	flexDirection={group.state.orientation === "vertical"
-		? "column"
-		: direction.direction === "rtl"
-			? "row-reverse"
-			: "row"}
+	flexDirection={
+		group.state.orientation === "vertical"
+			? "column"
+			: direction.direction === "rtl"
+				? "row-reverse"
+				: "row"
+	}
 	user={rest}
 />

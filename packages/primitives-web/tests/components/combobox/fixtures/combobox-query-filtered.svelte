@@ -38,7 +38,7 @@
 {#if controlled}
 	<Combobox.Root {...rootProps} bind:inputValue={query}>{@render content()}</Combobox.Root>
 {:else}
-	<Combobox.Root {...rootProps} onInputValueChange={(next: string) => (query = next)}
-		>{@render content()}</Combobox.Root
-	>
+	<Combobox.Root {...rootProps} onInputValueChange={(next: string) => (query = next)}>
+		{@render content()}
+	</Combobox.Root>
 {/if}

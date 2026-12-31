@@ -45,9 +45,9 @@
 			}}
 			{...root}
 		>
-			<Collapsible.Trigger class="trigger" data-testid="trigger" {...trigger}
-				><text>Details</text></Collapsible.Trigger
-			>
+			<Collapsible.Trigger class="trigger" data-testid="trigger" {...trigger}>
+				<text>Details</text>
+			</Collapsible.Trigger>
 			<Collapsible.Panel class="panel" data-testid="panel" {...panel}>
 				<view class="details">
 					{#each lines as line (line)}<text>{line}</text>{/each}

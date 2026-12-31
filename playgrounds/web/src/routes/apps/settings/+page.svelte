@@ -43,7 +43,9 @@
 	let saved: Record<string, unknown> | undefined = $state.raw();
 </script>
 
-<svelte:head><title>Settings</title></svelte:head>
+<svelte:head>
+	<title>Settings</title>
+</svelte:head>
 
 <h1>Settings</h1>
 

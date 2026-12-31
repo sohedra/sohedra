@@ -9,11 +9,11 @@
 
 <Combobox.Root value="apple" {isItemEqualToValue}>
 	<Combobox.List>
-		<Combobox.Item value="apple"
-			>Apple<Combobox.ItemIndicator data-testid="selected" /></Combobox.Item
-		>
-		<Combobox.Item value="banana"
-			>Banana<Combobox.ItemIndicator data-testid="unselected" /></Combobox.Item
-		>
+		<Combobox.Item value="apple">
+			Apple<Combobox.ItemIndicator data-testid="selected" />
+		</Combobox.Item>
+		<Combobox.Item value="banana">
+			Banana<Combobox.ItemIndicator data-testid="unselected" />
+		</Combobox.Item>
 	</Combobox.List>
 </Combobox.Root>

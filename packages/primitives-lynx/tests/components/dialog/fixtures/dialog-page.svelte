@@ -74,14 +74,14 @@
 {#snippet content()}
 	<Dialog.Popup class="popup" data-testid="popup" {...popup}>
 		<Dialog.Title class="title" data-testid="title"><text>Rename the file</text></Dialog.Title>
-		<Dialog.Description data-testid="description"
-			><text>Others see it too.</text></Dialog.Description
-		>
+		<Dialog.Description data-testid="description">
+			<text>Others see it too.</text>
+		</Dialog.Description>
 		<Input class="input" data-testid="name" bind:ref={name} />
 		<Button data-testid="apply" ontap={() => void log.push("apply")}><text>Apply</text></Button>
-		<Dialog.Close class="close" data-testid="close" bind:ref={closeElement} {...close}
-			><text>Done</text></Dialog.Close
-		>
+		<Dialog.Close class="close" data-testid="close" bind:ref={closeElement} {...close}>
+			<text>Done</text>
+		</Dialog.Close>
 	</Dialog.Popup>
 {/snippet}
 
@@ -106,25 +106,25 @@
 		}}
 		{...root}
 	>
-		<Dialog.Trigger class="trigger" data-testid="trigger" bind:ref={triggerElement} {...trigger}
-			><text>Rename</text></Dialog.Trigger
-		>
+		<Dialog.Trigger class="trigger" data-testid="trigger" bind:ref={triggerElement} {...trigger}>
+			<text>Rename</text>
+		</Dialog.Trigger>
 		<Dialog.Portal data-testid="portal" {keepMounted}>
 			{#if hasBackdrop}
 				<Dialog.Backdrop class="backdrop" data-testid="backdrop" {...backdrop} />
 			{/if}
 			{#if hasViewport}
-				<Dialog.Viewport class="viewport" data-testid="viewport" {...viewport}
-					>{@render content()}</Dialog.Viewport
-				>
+				<Dialog.Viewport class="viewport" data-testid="viewport" {...viewport}>
+					{@render content()}
+				</Dialog.Viewport>
 			{:else}
 				{@render content()}
 			{/if}
 		</Dialog.Portal>
 	</Dialog.Root>
-	<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-		><text>Save</text></Button
-	>
+	<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+		<text>Save</text>
+	</Button>
 	<Input class="input" data-testid="note" />
 </scroll-view>
 

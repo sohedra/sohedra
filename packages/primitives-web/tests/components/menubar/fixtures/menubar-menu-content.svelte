@@ -120,8 +120,10 @@
 			disabled={item.disabled}
 			closeOnClick={item.closeOnClick}
 			onclick={item.onClick}
-			data-testid={item.testId}>{item.label}</Menu.Item
+			data-testid={item.testId}
 		>
+			{item.label}
+		</Menu.Item>
 	{:else if item.type === "submenu"}
 		<Menu.SubmenuRoot>
 			<Menu.SubmenuTrigger data-testid={item.testId}>{item.label}</Menu.SubmenuTrigger>
@@ -138,8 +140,8 @@
 			<Self items={item.items} />
 		</Menu.RadioGroup>
 	{:else}
-		<Menu.RadioItem value={item.value} disabled={item.disabled} data-testid={item.testId}
-			>{item.label}</Menu.RadioItem
-		>
+		<Menu.RadioItem value={item.value} disabled={item.disabled} data-testid={item.testId}>
+			{item.label}
+		</Menu.RadioItem>
 	{/if}
 {/each}

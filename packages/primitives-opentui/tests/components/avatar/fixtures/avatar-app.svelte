@@ -42,8 +42,8 @@
 				{/snippet}
 			</Avatar.Fallback>
 		{/if}
-		<box id="status" position="absolute" top={3} width={10}
-			><text>{state.imageLoadingStatus}</text></box
-		>
+		<box id="status" position="absolute" top={3} width={10}>
+			<text>{state.imageLoadingStatus}</text>
+		</box>
 	{/snippet}
 </Avatar.Root>

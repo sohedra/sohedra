@@ -44,16 +44,18 @@
 	const asValue = (value: unknown) => value as Value;
 </script>
 
-{#snippet label(
-	value: unknown,
-)}{#if isSnippet(value)}{@render value()}{:else}{value as string}{/if}{/snippet}
+{#snippet label(value: unknown)}
+	{#if isSnippet(value)}{@render value()}{:else}{value as string}{/if}
+{/snippet}
 
 <!-- The placeholder or the selected labels. -->
-{#snippet content()}{#if display.placeholder}{@render label(
-			placeholder,
-		)}{:else}{#each display.labels as item, index (index)}{index > 0 ? ", " : ""}{@render label(
-				item,
-			)}{/each}{/if}{/snippet}
+{#snippet content()}
+	{#if display.placeholder}
+		{@render label(placeholder)}
+	{:else}
+		{#each display.labels as item, index (index)}{index > 0 ? ", " : ""}{@render label(item)}{/each}
+	{/if}
+{/snippet}
 
 {#if children}
 	{@render children(asValue(selection.current))}

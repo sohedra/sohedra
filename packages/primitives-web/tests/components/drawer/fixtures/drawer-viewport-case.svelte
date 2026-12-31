@@ -113,9 +113,9 @@
 	{:else if content === "button"}
 		<button type="button" data-testid="button">Action</button>
 	{:else if content === "swipe-ignore"}
-		<button type="button" data-testid="button" data-sohedra-swipe-ignore={ignoreValue}
-			>Action</button
-		>
+		<button type="button" data-testid="button" data-sohedra-swipe-ignore={ignoreValue}>
+			Action
+		</button>
 	{:else if content === "scroll-y"}
 		<div
 			data-testid="scroll"
@@ -182,10 +182,12 @@
 {/snippet}
 
 {#snippet popup()}
-	{#if showPopup}<Drawer.Popup data-testid="popup" style={popupStyle}>
+	{#if showPopup}
+		<Drawer.Popup data-testid="popup" style={popupStyle}>
 			{#if providerControls}<ProviderControls />{/if}
 			{@render popupContent()}
-		</Drawer.Popup>{/if}
+		</Drawer.Popup>
+	{/if}
 {/snippet}
 
 {#snippet drawer()}

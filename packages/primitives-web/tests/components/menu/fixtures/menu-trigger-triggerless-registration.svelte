@@ -32,8 +32,10 @@
 					if (event.key === "F2") {
 						hasTrigger = true;
 					}
-				}}>More</Menu.SubmenuTrigger
+				}}
 			>
+				More
+			</Menu.SubmenuTrigger>
 			<Menu.Portal>
 				<Menu.Positioner>
 					<Menu.Popup>

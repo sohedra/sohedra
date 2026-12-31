@@ -6,6 +6,9 @@
 	let { handle = Dialog.createHandle() }: { handle?: DialogHandle } = $props();
 </script>
 
-<Dialog.Root {handle} defaultOpen defaultTriggerId="trigger" /><Dialog.Trigger {handle} id="trigger"
-	>Trigger</Dialog.Trigger
+<Dialog.Root {handle} defaultOpen defaultTriggerId="trigger" /><Dialog.Trigger
+	{handle}
+	id="trigger"
 >
+	Trigger
+</Dialog.Trigger>

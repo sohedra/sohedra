@@ -17,13 +17,17 @@
 			{/each}
 		</Tabs.List>
 	</Tabs.Root>
-	<box visible={false}><Switch.Root id="hidden"><text>hidden</text></Switch.Root></box>
+	<box visible={false}>
+		<Switch.Root id="hidden"><text>hidden</text></Switch.Root>
+	</box>
 	<Switch.Root id="disabled" disabled><text>disabled</text></Switch.Root>
 	<input id="field" />
 	<Switch.Root
 		id="last"
 		onKeyDown={(key) => {
 			if (keeps && key.name === "tab") key.preventDefault();
-		}}><text>last</text></Switch.Root
+		}}
 	>
+		<text>last</text>
+	</Switch.Root>
 </box>

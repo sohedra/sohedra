@@ -38,8 +38,10 @@
 				<Tooltip.Trigger
 					data-testid={`trigger-${name}`}
 					delay={triggerDelay}
-					closeDelay={closeDelays[name]}>{name}</Tooltip.Trigger
+					closeDelay={closeDelays[name]}
 				>
+					{name}
+				</Tooltip.Trigger>
 				<Tooltip.Portal>
 					<Tooltip.Positioner>
 						<Tooltip.Popup class={popupClass} data-testid={`popup-${name}`}>

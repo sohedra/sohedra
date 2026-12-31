@@ -33,7 +33,9 @@
 	let created: Record<string, unknown> | undefined = $state.raw();
 </script>
 
-<svelte:head><title>Create your account</title></svelte:head>
+<svelte:head>
+	<title>Create your account</title>
+</svelte:head>
 
 <h1>Create your account</h1>
 

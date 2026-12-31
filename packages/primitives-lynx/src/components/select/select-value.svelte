@@ -31,18 +31,20 @@
 	const isSnippet = (value: unknown): value is Snippet => typeof value === "function";
 </script>
 
-{#snippet label(
-	value: unknown,
-)}{#if isSnippet(value)}{@render value()}{:else}{value as string}{/if}{/snippet}
+{#snippet label(value: unknown)}
+	{#if isSnippet(value)}{@render value()}{:else}{value as string}{/if}
+{/snippet}
 
 <!-- The `children` snippet given the value, else the placeholder or the selected labels. -->
-{#snippet content()}{#if children}{@render children(
-			selection.current,
-		)}{:else if display.placeholder}{@render label(
-			placeholder,
-		)}{:else}{#each display.labels as item, index}{index > 0 ? ", " : ""}{@render label(
-				item,
-			)}{/each}{/if}{/snippet}
+{#snippet content()}
+	{#if children}
+		{@render children(selection.current)}
+	{:else if display.placeholder}
+		{@render label(placeholder)}
+	{:else}
+		{#each display.labels as item, index}{index > 0 ? ", " : ""}{@render label(item)}{/each}
+	{/if}
+{/snippet}
 
 <Part
 	tag="text"

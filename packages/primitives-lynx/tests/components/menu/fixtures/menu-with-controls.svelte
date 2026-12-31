@@ -45,9 +45,9 @@
 						<Select.Portal>
 							<Select.Positioner>
 								<Select.Popup data-testid="sort popup">
-									<Select.Item value="name" label="Name" data-testid="Name"
-										><text>Name</text></Select.Item
-									>
+									<Select.Item value="name" label="Name" data-testid="Name">
+										<text>Name</text>
+									</Select.Item>
 									<Select.Item value="latest" label="Latest"><text>Latest</text></Select.Item>
 								</Select.Popup>
 							</Select.Positioner>
@@ -58,9 +58,9 @@
 						<Menu.Portal>
 							<Menu.Positioner>
 								<Menu.Popup data-testid="more popup">
-									<Menu.Item class="item" data-testid="Copy" label="Copy"
-										><text>Copy</text></Menu.Item
-									>
+									<Menu.Item class="item" data-testid="Copy" label="Copy">
+										<text>Copy</text>
+									</Menu.Item>
 								</Menu.Popup>
 							</Menu.Positioner>
 						</Menu.Portal>
@@ -109,16 +109,17 @@
 						<Toggle value="grid" data-testid="grid"><text>Grid</text></Toggle>
 						<Toggle value="rows" data-testid="rows"><text>Rows</text></Toggle>
 					</ToggleGroup>
-					<Button data-testid="reset" ontap={() => void log.push("reset")}
-						><text>Reset</text></Button
-					>
+					<Button data-testid="reset" ontap={() => void log.push("reset")}>
+						<text>Reset</text>
+					</Button>
 					<Menu.Item class="item" label="Apply" data-testid="Apply"><text>Apply</text></Menu.Item>
 					<Menu.Item class="item" label="Last" data-testid="Last">
 						<text>Last</text>
 						<Input data-testid="days" />
 					</Menu.Item>
-					<Menu.Item class="item" label="7 days" data-testid="7 days"><text>7 days</text></Menu.Item
-					>
+					<Menu.Item class="item" label="7 days" data-testid="7 days">
+						<text>7 days</text>
+					</Menu.Item>
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>
@@ -127,9 +128,9 @@
 
 <scroll-view data-testid="page" class="page">
 	{#if filterable}
-		<Menu.FilterProvider onValueChange={(query) => void log.push(`query ${query}`)}
-			>{@render menu()}</Menu.FilterProvider
-		>
+		<Menu.FilterProvider onValueChange={(query) => void log.push(`query ${query}`)}>
+			{@render menu()}
+		</Menu.FilterProvider>
 	{:else}
 		{@render menu()}
 	{/if}

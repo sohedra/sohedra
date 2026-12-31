@@ -40,9 +40,9 @@
 								<Combobox.Popup id="colors">
 									<Combobox.List>
 										{#each ["Red", "Blue"] as color (color)}
-											<Combobox.Item id={`color ${color}`} value={color}
-												><text>{color}</text></Combobox.Item
-											>
+											<Combobox.Item id={`color ${color}`} value={color}>
+												<text>{color}</text>
+											</Combobox.Item>
 										{/each}
 									</Combobox.List>
 								</Combobox.Popup>
@@ -78,7 +78,7 @@
 			</Popover.Positioner>
 		</Popover.Portal>
 	</Popover.Root>
-	<Button id="after" marginTop={14} onPress={() => void log.push("after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={14} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

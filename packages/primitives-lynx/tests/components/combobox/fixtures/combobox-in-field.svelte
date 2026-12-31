@@ -35,12 +35,12 @@
 					<Field.Label data-testid="field-label"><text>City of birth</text></Field.Label>
 					<AppCombobox {log} {...combobox} />
 					<Field.Error data-testid="error" class="error" />
-					<text data-testid="state"
-						>{["touched", "dirty", "filled", "focused"]
+					<text data-testid="state">
+						{["touched", "dirty", "filled", "focused"]
 							.filter((name) => state[name as keyof typeof state])
 							.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-							.join(" ")}</text
-					>
+							.join(" ")}
+					</text>
 				{/snippet}
 			</Field.Root>
 		</Fieldset.Root>

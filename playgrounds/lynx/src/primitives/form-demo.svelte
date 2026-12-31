@@ -30,8 +30,9 @@
 		</Field.Label>
 		<Field.Error class="error" match="valueMissing">Accept the terms to go on</Field.Error>
 	</Field.Root>
-	<Button type="submit" style={`${button} #ff3e00`}><text style="color: #ffffff">Send</text></Button
-	>
+	<Button type="submit" style={`${button} #ff3e00`}>
+		<text style="color: #ffffff">Send</text>
+	</Button>
 	<Button type="reset" style={`${button} #f5f5f5`}><text>Clear</text></Button>
 </Form>
 <text style="margin-top: 12px">{sent || "Nothing sent"}</text>

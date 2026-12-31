@@ -239,8 +239,9 @@
 	<Dialog.Root defaultOpen>
 		<Dialog.Portal>
 			<!-- Positioned, so it sits above the modal backdrop. -->
-			<Dialog.Popup data-testid="dialog" style="position: relative">{@render placed()}</Dialog.Popup
-			>
+			<Dialog.Popup data-testid="dialog" style="position: relative">
+				{@render placed()}
+			</Dialog.Popup>
 		</Dialog.Portal>
 	</Dialog.Root>
 {:else}

@@ -78,9 +78,9 @@
 		</Field.Root>
 	{/if}
 	{#each buttons as button, index (index)}
-		<Button id={index === 0 ? "submit" : `submit ${index}`} type="submit" {...button}
-			><text>Send</text></Button
-		>
+		<Button id={index === 0 ? "submit" : `submit ${index}`} type="submit" {...button}>
+			<text>Send</text>
+		</Button>
 	{/each}
 	<Button id="reset" type="reset"><text>Start over</text></Button>
 </Form>

@@ -6,9 +6,8 @@
 </script>
 
 <box flexDirection="row" gap={1}>
-	<Button border focusedBorderColor="#FFFF00" onPress={() => presses++}><text> Press </text></Button
-	>
-	<Button border disabled><text fg="#777777"> Disabled </text></Button>
+	<Button border focusedBorderColor="#FFFF00" onPress={() => presses++}><text>Press</text></Button>
+	<Button border disabled><text fg="#777777">Disabled</text></Button>
 </box>
 <Separator height={1} border={["bottom"]} />
 <text>Pressed {presses} {presses === 1 ? "time" : "times"}</text>

@@ -59,15 +59,17 @@
 				{/if}
 			</Combobox.InputGroup>
 		{/if}
-		<Combobox.Trigger id="trigger"
-			><Combobox.Value id="value" placeholder="Apple" /></Combobox.Trigger
-		>
+		<Combobox.Trigger id="trigger">
+			<Combobox.Value id="value" placeholder="Apple" />
+		</Combobox.Trigger>
 		<Combobox.Portal>
 			{#if backdrop}<Combobox.Backdrop />{/if}
 			<Combobox.Positioner side="right" align="start">
 				<Combobox.Popup id="popup" border>
 					{#if inside}{@render field()}{/if}
-					{#if empty}<Combobox.Empty><text>Nothing</text></Combobox.Empty>{/if}
+					{#if empty}
+						<Combobox.Empty><text>Nothing</text></Combobox.Empty>
+					{/if}
 					<Combobox.List id="list" width={8}>
 						<Combobox.Collection>
 							{#snippet children(name: string)}

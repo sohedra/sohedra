@@ -29,9 +29,8 @@
 		</Slider.Label>
 		<Slider.Value id="shown">
 			{#snippet children({ formattedValues, values, state: value })}
-				{tell("Value", value)}{formattedValues.join(" to ")}, a sum of {values.reduce(
-					(sum, one) => sum + one,
-				)}
+				{tell("Value", value)}{formattedValues.join(" to ")}, a sum of
+				{values.reduce((sum, one) => sum + one)}
 			{/snippet}
 		</Slider.Value>
 		<Slider.Control id="control" width={11} height={1}>
@@ -41,8 +40,9 @@
 					{#snippet children({ state: track })}
 						<text>{tell("Track", track)}</text>
 						<Slider.Indicator>
-							{#snippet children({ state: indicator })}<text>{tell("Indicator", indicator)}</text
-								>{/snippet}
+							{#snippet children({ state: indicator })}
+								<text>{tell("Indicator", indicator)}</text>
+							{/snippet}
 						</Slider.Indicator>
 						<Slider.Thumb id="thumb 0">
 							{#snippet children({ state: thumb })}<text>{tell("Thumb", thumb)}0</text>{/snippet}

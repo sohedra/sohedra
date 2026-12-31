@@ -10,10 +10,9 @@
 </script>
 
 {#if inField}
-	<Field.Root
-		><Combobox.Root {...rootProps}><Combobox.Input data-testid="input" /></Combobox.Root
-		></Field.Root
-	>
+	<Field.Root>
+		<Combobox.Root {...rootProps}><Combobox.Input data-testid="input" /></Combobox.Root>
+	</Field.Root>
 {:else}
 	<Combobox.Root {...rootProps}><Combobox.Input data-testid="input" /></Combobox.Root>
 {/if}

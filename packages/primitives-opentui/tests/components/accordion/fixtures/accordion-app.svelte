@@ -57,14 +57,14 @@
 						{...trigger}
 					>
 						{#snippet children({ state })}
-							<text fg={state.disabled ? "gray" : "white"}
-								>{state.open ? "▼" : "▶"} {state.index + 1}. {name}</text
-							>
+							<text fg={state.disabled ? "gray" : "white"}>
+								{state.open ? "▼" : "▶"} {state.index + 1}. {name}
+							</text>
 						{/snippet}
 					</Accordion.Trigger>
-					<Button id={`edit ${name}`} onPress={() => void log.push(`edit ${name}`)}
-						><text>Edit</text></Button
-					>
+					<Button id={`edit ${name}`} onPress={() => void log.push(`edit ${name}`)}>
+						<text>Edit</text>
+					</Button>
 				</Accordion.Header>
 				<Accordion.Panel id={`panel ${name}`} paddingLeft={2} {...panel}>
 					<text>About {name}</text>

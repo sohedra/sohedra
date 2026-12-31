@@ -24,11 +24,16 @@
 				description: "Your changes were saved.",
 				priority,
 				actionProps: { children: "Undo" },
-			})}>Save</button
+			})
+		}
 	>
+		Save
+	</button>
 	<button
 		type="button"
 		{@attach attachAnchor}
-		onclick={() => add({ title: "Copied", positionerProps: { anchor } })}>Copy link</button
+		onclick={() => add({ title: "Copied", positionerProps: { anchor } })}
 	>
+		Copy link
+	</button>
 </main>

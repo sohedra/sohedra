@@ -22,13 +22,9 @@
 	} = $props();
 </script>
 
-{#snippet words({
-	formattedValue,
-	value,
-}: {
-	formattedValue: string | null;
-	value: number | null;
-})}{formattedValue}={String(value)}{/snippet}
+{#snippet words({ formattedValue, value }: { formattedValue: string | null; value: number | null })}
+	{formattedValue}={String(value)}
+{/snippet}
 
 <DirectionProvider {direction}>
 	<Progress.Root id="root" width="50%" {...root}>

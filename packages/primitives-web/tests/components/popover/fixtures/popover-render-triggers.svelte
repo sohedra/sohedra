@@ -26,8 +26,10 @@
 		openOnHover
 		delay={0}
 		closeDelay={100}
-		render={button}>Trigger {payload}</Popover.Trigger
+		render={button}
 	>
+		Trigger {payload}
+	</Popover.Trigger>
 {/each}
 <Popover.Root {handle}>
 	{#snippet children({ payload })}

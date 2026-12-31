@@ -5,9 +5,9 @@
 </script>
 
 <ContextMenu.Root>
-	<ContextMenu.Trigger border width={34} height={6} alignSelf="flex-start"
-		><text>Right-click here. Last: {last}</text></ContextMenu.Trigger
-	>
+	<ContextMenu.Trigger border width={34} height={6} alignSelf="flex-start">
+		<text>Right-click here. Last: {last}</text>
+	</ContextMenu.Trigger>
 	<ContextMenu.Portal>
 		<ContextMenu.Positioner>
 			<ContextMenu.Popup border backgroundColor="#1e293b" width={12}>

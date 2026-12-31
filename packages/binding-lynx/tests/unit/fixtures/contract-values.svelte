@@ -8,5 +8,7 @@
 	hidden={null}
 	gone={undefined}
 	data-info={{ id: 7 }}
-	title={text}>{text}</view
+	title={text}
 >
+	{text}
+</view>

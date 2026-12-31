@@ -51,6 +51,8 @@
 			if (button.value !== undefined) {
 				value = button.value;
 			}
-		}}>{button.label}</button
+		}}
 	>
+		{button.label}
+	</button>
 {/each}

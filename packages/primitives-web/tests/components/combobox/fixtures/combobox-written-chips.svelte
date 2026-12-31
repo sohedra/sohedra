@@ -53,14 +53,18 @@
 {/snippet}
 
 {#snippet chip(item: string)}
-	<Combobox.Chip data-testid="chip-{item}" {...chipProps}
-		>{item}{#if withRemove}<Combobox.ChipRemove
+	<Combobox.Chip data-testid="chip-{item}" {...chipProps}>
+		{item}{#if withRemove}
+			<Combobox.ChipRemove
 				data-testid="remove-{item}"
 				nativeButton={!removeAsDiv}
 				render={removeAsDiv ? removeDiv : undefined}
-				{...removeProps}>×</Combobox.ChipRemove
-			>{/if}</Combobox.Chip
-	>
+				{...removeProps}
+			>
+				×
+			</Combobox.ChipRemove>
+		{/if}
+	</Combobox.Chip>
 {/snippet}
 
 {#snippet comboboxInput()}
@@ -113,8 +117,11 @@
 {/snippet}
 
 {#snippet fielded()}
-	{#if field}<Field.Root {...field}>{@render combobox()}</Field.Root
-		>{:else}{@render combobox()}{/if}
+	{#if field}
+		<Field.Root {...field}>{@render combobox()}</Field.Root>
+	{:else}
+		{@render combobox()}
+	{/if}
 {/snippet}
 
 {#if withOutside}<button data-testid="outside">outside</button>{/if}

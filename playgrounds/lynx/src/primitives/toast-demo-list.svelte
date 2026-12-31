@@ -13,9 +13,9 @@
 				<Toast.Description style="color: #d4d4d4" />
 			</view>
 			<Toast.Action class="toast-button" />
-			<Toast.Close class="toast-button" accessibility-label="Close"
-				><text style="color: #ffffff">×</text></Toast.Close
-			>
+			<Toast.Close class="toast-button" accessibility-label="Close">
+				<text style="color: #ffffff">×</text>
+			</Toast.Close>
 		</Toast.Content>
 	</Toast.Root>
 {/each}

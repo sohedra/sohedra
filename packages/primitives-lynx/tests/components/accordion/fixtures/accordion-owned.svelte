@@ -22,13 +22,13 @@
 	{#each sections as section (section)}
 		<Accordion.Item value={section}>
 			<Accordion.Trigger data-testid="{section}-trigger"><text>{section}</text></Accordion.Trigger>
-			<Accordion.Panel data-testid="{section}-panel"
-				><text>{section} settings</text></Accordion.Panel
-			>
+			<Accordion.Panel data-testid="{section}-panel">
+				<text>{section} settings</text>
+			</Accordion.Panel>
 		</Accordion.Item>
 	{/each}
 </Accordion.Root>
-<Button data-testid="all" ontap={() => void open.push("privacy", "billing")}
-	><text>Open all</text></Button
->
+<Button data-testid="all" ontap={() => void open.push("privacy", "billing")}>
+	<text>Open all</text>
+</Button>
 <text data-testid="count">{open.length} open</text>

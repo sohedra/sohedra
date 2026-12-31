@@ -13,9 +13,9 @@
 	<h1>Editor</h1>
 	<Tooltip.Provider>
 		<Tooltip.Root defaultOpen={open}>
-			<Tooltip.Trigger aria-label="Bold" delay={0} data-testid="trigger"
-				><b aria-hidden="true">B</b></Tooltip.Trigger
-			>
+			<Tooltip.Trigger aria-label="Bold" delay={0} data-testid="trigger">
+				<b aria-hidden="true">B</b>
+			</Tooltip.Trigger>
 			<Tooltip.Portal>
 				<Tooltip.Positioner>
 					<Tooltip.Popup>

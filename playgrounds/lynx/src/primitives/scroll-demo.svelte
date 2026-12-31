@@ -6,15 +6,15 @@
 </script>
 
 {#snippet edges(state: ScrollArea.Root.State)}
-	<text
-		>{[
+	<text>
+		{[
 			state.scrolling && "scrolling",
 			(state.overflowYStart || state.overflowXStart) && "more before",
 			(state.overflowYEnd || state.overflowXEnd) && "more after",
 		]
 			.filter(Boolean)
-			.join(", ") || "all shown"}</text
-	>
+			.join(", ") || "all shown"}
+	</text>
 {/snippet}
 
 <ScrollArea.Root style="margin-bottom: 24px">

@@ -8,14 +8,14 @@
 
 <scroll-view data-testid="page" onlayoutchange={keepPage}>
 	{#each ["notes", "plan"] as file (file)}
-		<Drawer.Trigger id={file} data-testid={file} {handle} payload={`${file}.md`}
-			><text>{file}</text></Drawer.Trigger
-		>
+		<Drawer.Trigger id={file} data-testid={file} {handle} payload={`${file}.md`}>
+			<text>{file}</text>
+		</Drawer.Trigger>
 	{/each}
 	<Button data-testid="other" ontap={() => handle.open("plan")}><text>Other</text></Button>
-	<Button data-testid="ask" ontap={() => void log.push(handle.isOpen ? "open" : "closed")}
-		><text>Is it open?</text></Button
-	>
+	<Button data-testid="ask" ontap={() => void log.push(handle.isOpen ? "open" : "closed")}>
+		<text>Is it open?</text>
+	</Button>
 	<Drawer.Root {handle}>
 		{#snippet children({ payload })}
 			<Drawer.Portal>

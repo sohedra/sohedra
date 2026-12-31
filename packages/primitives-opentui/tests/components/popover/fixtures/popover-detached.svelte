@@ -36,8 +36,9 @@
 			</Popover.Trigger>
 		{/each}
 	</box>
-	<Button id="after" marginTop={8} onPress={() => void log.push("after")}><text>After</text></Button
-	>
+	<Button id="after" marginTop={8} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>
 {#if attached}
 	<Popover.Root

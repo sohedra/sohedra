@@ -56,9 +56,11 @@
 	});
 </script>
 
-{#snippet body({ state }: { state: State })}{@render before?.()}{@render user.children?.({
+{#snippet body({ state }: { state: State })}
+	{@render before?.()}{@render user.children?.({
 		state,
-	})}{/snippet}
+	})}
+{/snippet}
 
 {#if isInPage}
 	<!-- As large as the page, as Android scrolls nothing outside its parent's box. A tap goes to the page

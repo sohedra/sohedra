@@ -26,8 +26,10 @@
 	accessibility-element={true}
 	accessibility-traits="button"
 	accessibility-label="Archive"
-	ontap={archive}><text>Archive</text></view
+	ontap={archive}
 >
+	<text>Archive</text>
+</view>
 <input placeholder="Type while a toast shows" style="margin-top: 12px; height: 44px" />
 
 <Toast.Provider toastManager={manager}>

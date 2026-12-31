@@ -33,13 +33,13 @@
 {#snippet triggers()}
 	<div style="display: flex; gap: 120px">
 		{#if showFirstTrigger}
-			<PreviewCard.Trigger href="#" {handle} id="trigger-1" payload={1} delay={0}
-				>Trigger 1</PreviewCard.Trigger
-			>
+			<PreviewCard.Trigger href="#" {handle} id="trigger-1" payload={1} delay={0}>
+				Trigger 1
+			</PreviewCard.Trigger>
 		{/if}
-		<PreviewCard.Trigger href="#" {handle} id="trigger-2" payload={2} delay={0}
-			>Trigger 2</PreviewCard.Trigger
-		>
+		<PreviewCard.Trigger href="#" {handle} id="trigger-2" payload={2} delay={0}>
+			Trigger 2
+		</PreviewCard.Trigger>
 	</div>
 {/snippet}
 

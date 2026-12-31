@@ -19,9 +19,9 @@
 		<Dialog.Portal>
 			<Dialog.Backdrop />
 			<Dialog.Popup id="popup" top={8} border>
-				<Button id="save" onPress={() => void manager.add({ id: "a", title: "Saved" })}
-					><text>Save</text></Button
-				>
+				<Button id="save" onPress={() => void manager.add({ id: "a", title: "Saved" })}>
+					<text>Save</text>
+				</Button>
 			</Dialog.Popup>
 		</Dialog.Portal>
 	</Dialog.Root>

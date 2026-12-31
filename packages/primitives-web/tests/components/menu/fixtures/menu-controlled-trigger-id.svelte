@@ -39,6 +39,8 @@
 	onclick={() => {
 		open = true;
 		triggerId = "second-trigger";
-	}}>Open externally</button
+	}}
 >
+	Open externally
+</button>
 <button type="button" onclick={() => handle.open("second-trigger")}>Open via handle</button>

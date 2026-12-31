@@ -14,9 +14,9 @@
 </script>
 
 {#snippet inGroup()}
-	<Button data-testid="help" disabled={isHelpOff} ontap={() => void log.push("help")}
-		><text>?</text></Button
-	>
+	<Button data-testid="help" disabled={isHelpOff} ontap={() => void log.push("help")}>
+		<text>?</text>
+	</Button>
 	<Field.Root><Input data-testid="note" /></Field.Root>
 	<NumberField.Root defaultValue={5}><NumberField.Input data-testid="nights" /></NumberField.Root>
 	<Autocomplete.Root items={["TR", "DE"]}>

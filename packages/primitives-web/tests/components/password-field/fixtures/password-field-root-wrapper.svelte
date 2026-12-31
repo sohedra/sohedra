@@ -10,6 +10,6 @@
 	let { children, partProps }: ConformanceWrapperProps = $props();
 </script>
 
-<PasswordField.Root disabled={partProps.disabled === true} revealed={partProps.revealed === true}
-	>{@render children()}</PasswordField.Root
->
+<PasswordField.Root disabled={partProps.disabled === true} revealed={partProps.revealed === true}>
+	{@render children()}
+</PasswordField.Root>

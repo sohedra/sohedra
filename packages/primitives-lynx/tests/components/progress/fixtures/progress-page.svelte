@@ -28,7 +28,9 @@
 		<Progress.Label data-testid="label"><text>Upload</text></Progress.Label>
 		{#if hasOwnValue}
 			<Progress.Value data-testid="value">
-				{#snippet children({ formattedValue, value, state })}{formattedValue}, {value}, {state.status}{/snippet}
+				{#snippet children({ formattedValue, value, state })}
+					{formattedValue}, {value}, {state.status}
+				{/snippet}
 			</Progress.Value>
 		{:else}
 			<Progress.Value data-testid="value" />

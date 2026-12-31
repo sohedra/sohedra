@@ -14,9 +14,9 @@
 	<p>
 		Built with
 		<PreviewCard.Root defaultOpen={open}>
-			<PreviewCard.Trigger href="#svelte" delay={0} data-testid="trigger"
-				>Svelte</PreviewCard.Trigger
-			>
+			<PreviewCard.Trigger href="#svelte" delay={0} data-testid="trigger">
+				Svelte
+			</PreviewCard.Trigger>
 			<PreviewCard.Portal>
 				<PreviewCard.Backdrop />
 				<PreviewCard.Positioner>

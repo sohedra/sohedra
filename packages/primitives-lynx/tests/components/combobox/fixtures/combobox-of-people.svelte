@@ -53,9 +53,9 @@
 				<Combobox.List>
 					<Combobox.Collection>
 						{#snippet children(person: Person)}
-							<Combobox.Item class="item" value={person.id} data-testid={person.name}
-								><text>{person.name}</text></Combobox.Item
-							>
+							<Combobox.Item class="item" value={person.id} data-testid={person.name}>
+								<text>{person.name}</text>
+							</Combobox.Item>
 						{/snippet}
 					</Combobox.Collection>
 				</Combobox.List>

@@ -29,19 +29,19 @@
 				<NavigationMenu.Root defaultValue={nestedDefaultValue ?? undefined}>
 					<NavigationMenu.List data-testid="inline-nested-list">
 						<NavigationMenu.Item value={nestedItem1Value}>
-							<NavigationMenu.Trigger data-testid="nested-trigger-1"
-								>Nested Item 1</NavigationMenu.Trigger
-							>
+							<NavigationMenu.Trigger data-testid="nested-trigger-1">
+								Nested Item 1
+							</NavigationMenu.Trigger>
 							<NavigationMenu.Content data-testid="nested-popup-1" keepMounted={keepMountedContent}>
-								<NavigationMenu.Link href="#nested-link-1" closeOnClick={nestedLinkCloseOnClick}
-									>Nested Link 1</NavigationMenu.Link
-								>
+								<NavigationMenu.Link href="#nested-link-1" closeOnClick={nestedLinkCloseOnClick}>
+									Nested Link 1
+								</NavigationMenu.Link>
 							</NavigationMenu.Content>
 						</NavigationMenu.Item>
 						<NavigationMenu.Item value="nested-item-2">
-							<NavigationMenu.Trigger data-testid="nested-trigger-2"
-								>Nested Item 2</NavigationMenu.Trigger
-							>
+							<NavigationMenu.Trigger data-testid="nested-trigger-2">
+								Nested Item 2
+							</NavigationMenu.Trigger>
 							<NavigationMenu.Content data-testid="nested-popup-2" keepMounted={keepMountedContent}>
 								<NavigationMenu.Link href="#nested-link-2">Nested Link 2</NavigationMenu.Link>
 							</NavigationMenu.Content>
@@ -68,6 +68,6 @@
 	</NavigationMenu.Portal>
 </NavigationMenu.Root>
 <!-- Fixed in a corner: the open popup covers the place after the menu, and a real click hits what is on top. -->
-{#if outsideButton}<button data-testid="outside" style="position: fixed; right: 0; bottom: 0"
-		>outside</button
-	>{/if}
+{#if outsideButton}
+	<button data-testid="outside" style="position: fixed; right: 0; bottom: 0">outside</button>
+{/if}

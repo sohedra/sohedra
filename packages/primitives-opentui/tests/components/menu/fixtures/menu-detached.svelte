@@ -63,8 +63,9 @@
 	{:else}
 		<box flexDirection="row" gap={1}>{@render triggers()}</box>
 	{/if}
-	<Button id="after" marginTop={6} onPress={() => void log.push("after")}><text>After</text></Button
-	>
+	<Button id="after" marginTop={6} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>
 {#snippet menu()}
 	<Menu.Root
@@ -84,17 +85,17 @@
 						<Menu.Viewport id="viewport">
 							<text id="file" {@attach count}>{payload}</text>
 						</Menu.Viewport>
-						<Menu.Item id="item Open" onPress={() => void log.push(`open ${payload}`)}
-							><text>Open</text></Menu.Item
-						>
+						<Menu.Item id="item Open" onPress={() => void log.push(`open ${payload}`)}>
+							<text>Open</text>
+						</Menu.Item>
 						<Menu.SubmenuRoot>
 							<Menu.SubmenuTrigger id="item Share"><text>Share</text></Menu.SubmenuTrigger>
 							<Menu.Portal>
 								<Menu.Positioner>
 									<Menu.Popup id="popup Share">
-										<Menu.Item id="item Mail" onPress={() => void log.push(`mail ${payload}`)}
-											><text>Mail</text></Menu.Item
-										>
+										<Menu.Item id="item Mail" onPress={() => void log.push(`mail ${payload}`)}>
+											<text>Mail</text>
+										</Menu.Item>
 									</Menu.Popup>
 								</Menu.Positioner>
 							</Menu.Portal>

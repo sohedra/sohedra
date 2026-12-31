@@ -7,12 +7,12 @@
 	let id = "";
 </script>
 
-<Button data-testid={`${name} add`} ontap={() => void (id = manager.add({ title: "Draft" }))}
-	><text>Add</text></Button
->
-<Button data-testid={`${name} update`} ontap={() => manager.update(id, { title: "Draft 2" })}
-	><text>Update</text></Button
->
+<Button data-testid={`${name} add`} ontap={() => void (id = manager.add({ title: "Draft" }))}>
+	<text>Add</text>
+</Button>
+<Button data-testid={`${name} update`} ontap={() => manager.update(id, { title: "Draft 2" })}>
+	<text>Update</text>
+</Button>
 <Button data-testid={`${name} close`} ontap={() => manager.close(id)}><text>Close</text></Button>
 <text data-testid={`${name} count`}>{manager.toasts.length}</text>
 <Toast.Viewport data-testid={name}>

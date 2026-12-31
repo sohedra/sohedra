@@ -21,7 +21,9 @@
 	const button = useButton(() => ({ disabled }));
 </script>
 
-{#snippet body()}{#if label}<text>{label}</text>{/if}{/snippet}
+{#snippet body()}
+	{#if label}<text>{label}</text>{/if}
+{/snippet}
 
 <box width={20} height={4} flexDirection="row">
 	<Part

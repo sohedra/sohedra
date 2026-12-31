@@ -29,11 +29,9 @@
 </script>
 
 <!-- The user's `children` while the list is empty, else nothing. -->
-{#snippet content({
-	state,
-}: {
-	state: ComboboxEmptyState;
-})}{#if combobox.listEmpty}{@render children?.({ state })}{/if}{/snippet}
+{#snippet content({ state }: { state: ComboboxEmptyState })}
+	{#if combobox.listEmpty}{@render children?.({ state })}{/if}
+{/snippet}
 
 <Part
 	tag="div"

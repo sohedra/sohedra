@@ -32,9 +32,9 @@
 		onscroll={keepScroll}
 	>
 		<AppCombobox {log} {api} {...combobox} />
-		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-			><text>Save</text></Button
-		>
+		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+			<text>Save</text>
+		</Button>
 	</scroll-view>
 </DirectionProvider>
 

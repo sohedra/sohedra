@@ -20,9 +20,9 @@
 								<Select.Positioner>
 									<Select.Popup data-testid="roles">
 										{#each ["Reader", "Editor"] as role (role)}
-											<Select.Item value={role} data-testid={role}
-												><Select.ItemText>{role}</Select.ItemText></Select.Item
-											>
+											<Select.Item value={role} data-testid={role}>
+												<Select.ItemText>{role}</Select.ItemText>
+											</Select.Item>
 										{/each}
 									</Select.Popup>
 								</Select.Positioner>

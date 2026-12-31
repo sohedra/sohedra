@@ -48,11 +48,13 @@
 		<Popover.Positioner data-testid="positioner">
 			<Popover.Popup
 				data-testid="popup"
-				render={variant === "in-out"
-					? inOutPopup
-					: variant === "svelte-element"
-						? elementPopup
-						: transitionPopup}
+				render={
+					variant === "in-out"
+						? inOutPopup
+						: variant === "svelte-element"
+							? elementPopup
+							: transitionPopup
+				}
 			>
 				Content <button type="button">Inside</button>
 			</Popover.Popup>

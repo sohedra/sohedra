@@ -33,10 +33,9 @@
 <Dialog.Root bind:open {...rootProps}>
 	<Dialog.Trigger data-testid="trigger">Open</Dialog.Trigger>
 	<Dialog.Portal {...portalProps}>
-		{#if withBackdrop}<Dialog.Backdrop
-				data-testid="backdrop"
-				style="position: fixed; inset: 0"
-			/>{/if}
+		{#if withBackdrop}
+			<Dialog.Backdrop data-testid="backdrop" style="position: fixed; inset: 0" />
+		{/if}
 		{#if withViewport}
 			<Dialog.Viewport data-testid="viewport">{@render popup()}</Dialog.Viewport>
 		{:else}

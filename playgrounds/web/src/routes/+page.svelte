@@ -36,7 +36,9 @@
 	];
 </script>
 
-<svelte:head><title>Sohedra web playground</title></svelte:head>
+<svelte:head>
+	<title>Sohedra web playground</title>
+</svelte:head>
 
 <h1>Scenarios</h1>
 <ul>

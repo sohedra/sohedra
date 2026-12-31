@@ -81,14 +81,18 @@
 			id="trigger-1"
 			openOnHover
 			delay={0}
-			style="position: absolute; top: 20px; left: 20px">Trigger 1</Menu.Trigger
+			style="position: absolute; top: 20px; left: 20px"
 		>
+			Trigger 1
+		</Menu.Trigger>
 		<Menu.Trigger
 			id="trigger-2"
 			openOnHover
 			delay={0}
-			style="position: absolute; top: 20px; left: 220px">Trigger 2</Menu.Trigger
+			style="position: absolute; top: 20px; left: 220px"
 		>
+			Trigger 2
+		</Menu.Trigger>
 
 		<Menu.Portal>
 			<Menu.Positioner data-testid="positioner" class="positioner">

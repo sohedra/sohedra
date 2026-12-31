@@ -24,9 +24,9 @@
 		>
 			<Popover.Portal>
 				<Popover.Positioner anchor={boxes[name]} side="right">
-					<Popover.Popup id={`${name} popup`} initialFocus={false}
-						><text>About {name}</text></Popover.Popup
-					>
+					<Popover.Popup id={`${name} popup`} initialFocus={false}>
+						<text>About {name}</text>
+					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>

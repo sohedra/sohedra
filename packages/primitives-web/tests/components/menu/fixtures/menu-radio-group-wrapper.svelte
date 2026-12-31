@@ -8,7 +8,7 @@
 </script>
 
 <Menu.Root open>
-	<Menu.RadioGroup value={partProps.checked === false ? "1" : "0"}
-		>{@render children()}</Menu.RadioGroup
-	>
+	<Menu.RadioGroup value={partProps.checked === false ? "1" : "0"}>
+		{@render children()}
+	</Menu.RadioGroup>
 </Menu.Root>

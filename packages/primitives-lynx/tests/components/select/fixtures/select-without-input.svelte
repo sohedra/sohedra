@@ -12,9 +12,9 @@
 				<Select.Positioner>
 					<Select.Popup>
 						<Select.List>
-							<Select.Item value="Oslo" label="Oslo"
-								><Select.ItemText>Oslo</Select.ItemText></Select.Item
-							>
+							<Select.Item value="Oslo" label="Oslo">
+								<Select.ItemText>Oslo</Select.ItemText>
+							</Select.Item>
 						</Select.List>
 					</Select.Popup>
 				</Select.Positioner>

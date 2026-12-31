@@ -35,14 +35,14 @@
 	{#if shown.includes("input")}<Input data-testid="input" disabled={isOff} />{/if}
 	{#if shown.includes("second input")}<Input data-testid="second input" disabled={isOff} />{/if}
 	{#if shown.includes("switch")}
-		<Switch.Root data-testid="switch" disabled={isOff}
-			><Switch.Thumb data-testid="thumb" /></Switch.Root
-		>
+		<Switch.Root data-testid="switch" disabled={isOff}>
+			<Switch.Thumb data-testid="thumb" />
+		</Switch.Root>
 	{/if}
 	{#if shown.includes("checkbox")}
-		<Checkbox.Root data-testid="checkbox" disabled={isOff}
-			><Checkbox.Indicator><text>x</text></Checkbox.Indicator></Checkbox.Root
-		>
+		<Checkbox.Root data-testid="checkbox" disabled={isOff}>
+			<Checkbox.Indicator><text>x</text></Checkbox.Indicator>
+		</Checkbox.Root>
 	{/if}
 {/snippet}
 
@@ -50,8 +50,9 @@
 	<Field.Root>
 		<Field.Label data-testid="label" {...label}>
 			<text data-testid="words">Newsletter</text>
-			<Button data-testid="help" ontap={() => (helps += 1)}><text>Asked {helps} times</text></Button
-			>
+			<Button data-testid="help" ontap={() => (helps += 1)}>
+				<text>Asked {helps} times</text>
+			</Button>
 			<input data-testid="own" />
 			{#if isWrapping}{@render controls()}{/if}
 		</Field.Label>

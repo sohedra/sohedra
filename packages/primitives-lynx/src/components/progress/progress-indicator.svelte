@@ -20,8 +20,10 @@
 	bind:ref
 	state={progress.state}
 	attrs={progressStateMapping}
-	style={progress.percentageValue === null
-		? undefined
-		: `width: ${progress.percentageValue}%; height: 100%`}
+	style={
+		progress.percentageValue === null
+			? undefined
+			: `width: ${progress.percentageValue}%; height: 100%`
+	}
 	user={rest}
 />

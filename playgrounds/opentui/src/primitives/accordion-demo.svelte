@@ -15,9 +15,9 @@
 		<Accordion.Item value={name}>
 			{#snippet children({ state })}
 				<Accordion.Header>
-					<Accordion.Trigger {@attach showFocus}
-						><text>{state.open ? "▾" : "▸"} {name}</text></Accordion.Trigger
-					>
+					<Accordion.Trigger {@attach showFocus}>
+						<text>{state.open ? "▾" : "▸"} {name}</text>
+					</Accordion.Trigger>
 				</Accordion.Header>
 				<Accordion.Panel paddingLeft={2}><text>{answer}</text></Accordion.Panel>
 			{/snippet}

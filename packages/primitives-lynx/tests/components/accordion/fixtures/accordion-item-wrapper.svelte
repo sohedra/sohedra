@@ -6,6 +6,6 @@
 	let { children: part, stateProps }: ConformanceWrapperProps = $props();
 </script>
 
-<Accordion.Root {...stateProps}
-	><Accordion.Item value="one">{@render part()}</Accordion.Item></Accordion.Root
->
+<Accordion.Root {...stateProps}>
+	<Accordion.Item value="one">{@render part()}</Accordion.Item>
+</Accordion.Root>

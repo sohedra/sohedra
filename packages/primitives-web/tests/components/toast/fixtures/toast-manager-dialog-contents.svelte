@@ -29,7 +29,8 @@
 						manager.add({
 							title: "Toast in dialog",
 							description: "This toast is in a dialog",
-						})}
+						})
+					}
 				>
 					add
 				</button>

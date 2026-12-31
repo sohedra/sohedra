@@ -164,8 +164,10 @@
 					onPress={(event) => {
 						log.push(`remove ${label}`);
 						onRemove?.(event);
-					}}><text>[x]</text></Button
+					}}
 				>
+					<text>[x]</text>
+				</Button>
 			{/if}
 		{/snippet}
 	</Menu.Item>
@@ -309,9 +311,9 @@
 								<Select.Trigger id="scope"><Select.Value placeholder="Anywhere" /></Select.Trigger>
 								<Select.Portal>
 									<Select.Positioner>
-										<Select.Popup id="scopes"
-											><Select.Item value="here"><text>Here</text></Select.Item></Select.Popup
-										>
+										<Select.Popup id="scopes">
+											<Select.Item value="here"><text>Here</text></Select.Item>
+										</Select.Popup>
 									</Select.Positioner>
 								</Select.Portal>
 							</Select.Root>
@@ -339,7 +341,7 @@
 			{/if}
 		</DirectionProvider>
 	{/if}
-	<Button id="after" marginTop={12} onPress={() => void log.push("after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={12} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

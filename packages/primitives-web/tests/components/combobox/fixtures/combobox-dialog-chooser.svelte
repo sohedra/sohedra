@@ -43,9 +43,9 @@
 		<Dialog.Root bind:open>
 			<Dialog.Trigger data-testid="dialog-trigger">
 				<Combobox.Value>
-					{#snippet children(value: string | null)}{value == null
-							? "Select a fruit"
-							: value}{/snippet}
+					{#snippet children(value: string | null)}
+						{value == null ? "Select a fruit" : value}
+					{/snippet}
 				</Combobox.Value>
 			</Dialog.Trigger>
 			<Dialog.Portal>

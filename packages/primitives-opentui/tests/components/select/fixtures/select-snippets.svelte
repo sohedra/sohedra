@@ -9,7 +9,9 @@
 
 {#snippet bold()}<b>Bold</b><span>!</span>{/snippet}
 {#snippet light()}<i>Light</i><span>~</span>{/snippet}
-{#snippet placeholder()}<span fg="gray">Pick a <b>weight</b></span>{/snippet}
+{#snippet placeholder()}
+	<span fg="gray">Pick a <b>weight</b></span>
+{/snippet}
 
 <box width="100%" height="100%" alignItems="flex-start">
 	<Select.Root

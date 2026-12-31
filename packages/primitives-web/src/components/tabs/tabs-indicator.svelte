@@ -65,7 +65,8 @@
   The server's script runs before hydration, which then removes it (the browser renders none). No
   whitespace between the elements: it would render text beside the indicator.
 -->
-{#if indicator.rendered}<Part
+{#if indicator.rendered}
+	<Part
 		tag="span"
 		bind:ref
 		state={indicator.state}
@@ -75,4 +76,5 @@
 		hidden={!indicator.displayed}
 		{...measure}
 		user={rest}
-	/>{#if !BROWSER && renderBeforeHydration}{@html prehydrationScriptTag(csp.nonce)}{/if}{/if}
+	/>{#if !BROWSER && renderBeforeHydration}{@html prehydrationScriptTag(csp.nonce)}{/if}
+{/if}

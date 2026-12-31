@@ -44,7 +44,9 @@
 	}
 </script>
 
-<svelte:head><title>Formisch</title></svelte:head>
+<svelte:head>
+	<title>Formisch</title>
+</svelte:head>
 
 <h1>Sign up (Formisch)</h1>
 

@@ -34,16 +34,16 @@
 	<Toolbar.Root gap={1} {orientation}>
 		<Toolbar.Button {disabled}>
 			{#snippet render({ props })}
-				<Switch.Root {...props} id="wrap" onCheckedChange={(on) => void log.push(`wrap:${on}`)}
-					><text>Wrap</text></Switch.Root
-				>
+				<Switch.Root {...props} id="wrap" onCheckedChange={(on) => void log.push(`wrap:${on}`)}>
+					<text>Wrap</text>
+				</Switch.Root>
 			{/snippet}
 		</Toolbar.Button>
 		<Toolbar.Button {disabled}>
 			{#snippet render({ props })}
-				<Toggle {...props} id="mute" onPressedChange={(on) => void log.push(`mute:${on}`)}
-					><text>Mute</text></Toggle
-				>
+				<Toggle {...props} id="mute" onPressedChange={(on) => void log.push(`mute:${on}`)}>
+					<text>Mute</text>
+				</Toggle>
 			{/snippet}
 		</Toolbar.Button>
 		<ToggleGroup onValueChange={(value) => void log.push(`align:${value.join("+")}`)}>

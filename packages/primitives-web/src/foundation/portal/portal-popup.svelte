@@ -76,11 +76,10 @@
   renders beside it.
 -->
 {#if mounted}
-	{#if focusPortal?.guarded}<span {...focusPortal.guardBefore}></span><span
-			role={ownerRole}
-			aria-owns={id}
-			style={ownerVisuallyHidden}
-		></span>{/if}
+	{#if focusPortal?.guarded}
+		<span {...focusPortal.guardBefore}></span
+		><span role={ownerRole} aria-owns={id} style={ownerVisuallyHidden}></span>
+	{/if}
 	{#if portal.container}
 		{#key portal.container}
 			<Part

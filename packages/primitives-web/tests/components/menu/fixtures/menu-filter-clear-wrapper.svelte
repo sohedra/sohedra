@@ -10,6 +10,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<MenuRootWrapper {partProps} filter level="popup" fixedValue="query"
-	>{@render children()}</MenuRootWrapper
->
+<MenuRootWrapper {partProps} filter level="popup" fixedValue="query">
+	{@render children()}
+</MenuRootWrapper>

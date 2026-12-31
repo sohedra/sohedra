@@ -63,15 +63,19 @@
 		payload={1}
 		openOnHover
 		delay={0}
-		style="position: absolute; top: 20px; left: 20px">Trigger 1</Menu.Trigger
+		style="position: absolute; top: 20px; left: 20px"
 	>
+		Trigger 1
+	</Menu.Trigger>
 	<Menu.Trigger
 		{handle}
 		payload={2}
 		openOnHover
 		delay={0}
-		style="position: absolute; top: 20px; left: 220px">Trigger 2</Menu.Trigger
+		style="position: absolute; top: 20px; left: 220px"
 	>
+		Trigger 2
+	</Menu.Trigger>
 
 	<Menu.Root {handle}>
 		{#snippet children({ payload })}

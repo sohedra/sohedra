@@ -89,7 +89,9 @@
 					{/each}
 					{@render input()}
 				</Combobox.Chips>
-			{:else if !inside}{@render input()}{/if}
+			{:else if !inside}
+				{@render input()}
+			{/if}
 			<Combobox.Trigger id="trigger">
 				{#snippet children({ state }: { state: ComboboxTriggerState })}
 					<Combobox.Value id="value" placeholder="Pick a size" />
@@ -109,7 +111,9 @@
 								{/snippet}
 							</Combobox.Collection>
 						</Combobox.List>
-						{#if extra}<Button id="extra"><text>New</text></Button>{/if}
+						{#if extra}
+							<Button id="extra"><text>New</text></Button>
+						{/if}
 					</Combobox.Popup>
 				</Combobox.Positioner>
 			</Combobox.Portal>

@@ -43,7 +43,8 @@
 			handle={inside ? undefined : handle}
 			{...root}
 			onOpenChange={(open, { reason, trigger }) =>
-				void log.push(`${open}:${reason}:${trigger?.renderable?.id}`)}
+				void log.push(`${open}:${reason}:${trigger?.renderable?.id}`)
+			}
 		>
 			{#snippet children({ payload })}
 				{#if inside}{@render triggers()}{/if}
