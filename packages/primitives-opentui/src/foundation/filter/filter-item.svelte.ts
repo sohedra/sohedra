@@ -12,7 +12,9 @@ export function useFilterItem(
 	let hasText = $state(false);
 	// An item stays until its text is known: it has none before its box.
 	$effect(() => {
-		if (options.text() !== undefined) hasText = true;
+		if (options.text() !== undefined) {
+			hasText = true;
+		}
 	});
 	// Keeps the item in the filter's matches from then on, as long as it is mounted.
 	$effect(() => {

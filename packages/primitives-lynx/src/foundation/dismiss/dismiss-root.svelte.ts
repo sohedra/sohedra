@@ -99,7 +99,9 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 	$effect(() => {
 		if (!popup.open || !enabled) return;
 		const claim = (event: LynxKeyEvent) => {
-			if (event.key === "Escape") popup.dismiss.claimEscape(sameEvent(event));
+			if (event.key === "Escape") {
+				popup.dismiss.claimEscape(sameEvent(event));
+			}
 		};
 		const answer = (event: LynxKeyEvent) => {
 			if (event.key !== "Escape" || isKeyTaken(event)) return;

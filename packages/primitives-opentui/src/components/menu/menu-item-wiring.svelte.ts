@@ -67,7 +67,9 @@ export function useMenuItemWiring(
 	}
 	// All an item hears of a press that began elsewhere and is dragged onto it.
 	function onMouseOver(event: MouseEvent) {
-		if (isDragged(renderer, event)) onMouseMove(event);
+		if (isDragged(renderer, event)) {
+			onMouseMove(event);
+		}
 	}
 	/** A press that began on a trigger was released on the item: held for a moment, it is a click. */
 	function onMouseDrop(event: MouseEvent) {

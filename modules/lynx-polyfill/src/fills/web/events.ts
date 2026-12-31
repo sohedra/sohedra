@@ -70,7 +70,9 @@ function loadEvents<T>(load: () => T): () => T {
 	return () => {
 		setErrorHandler(reportCaught);
 		setWarningHandler(({ code, message, args }) => {
-			if (!QUIET.includes(code)) readConsole()?.warn(message, ...args);
+			if (!QUIET.includes(code)) {
+				readConsole()?.warn(message, ...args);
+			}
 		});
 		return load();
 	};

@@ -85,8 +85,9 @@ describe("Blob", () => {
 		expect(await blob.bytes()).toEqual(new Uint8Array([0xef, 0xbb, 0xbf, 0x68, 0xc3, 0xa9]));
 		const big = new Blob([new Uint8Array(150_000).fill(7)]);
 		const chunks: number[] = [];
-		for await (const chunk of big.stream() as unknown as AsyncIterable<Uint8Array>)
+		for await (const chunk of big.stream() as unknown as AsyncIterable<Uint8Array>) {
 			chunks.push(chunk.length);
+		}
 		expect(chunks).toEqual([65_536, 65_536, 18_928]);
 	});
 

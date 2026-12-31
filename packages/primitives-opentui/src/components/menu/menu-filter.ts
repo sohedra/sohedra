@@ -59,8 +59,12 @@ export function menuFilterAction(
 	const item = highlighted(menu);
 	if (action === "activate") {
 		// A submenu highlights its first item for the key that opens it.
-		if ("name" in event) triggerKeysOf(item)?.(event);
-		if (item) pressItem(item, event);
+		if ("name" in event) {
+			triggerKeysOf(item)?.(event);
+		}
+		if (item) {
+			pressItem(item, event);
+		}
 		return;
 	}
 	if (action === "close") {
@@ -72,7 +76,9 @@ export function menuFilterAction(
 	const key = event as KeyEvent;
 	if (action === "enter-list") {
 		const index = firstEnabled(menu, keyFactsOf(key).key === "ArrowDown");
-		if (index !== null) menu.highlight(index, "keyboard", key);
+		if (index !== null) {
+			menu.highlight(index, "keyboard", key);
+		}
 		return;
 	}
 	const isBack = isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl);
@@ -136,12 +142,16 @@ function close(menu: MenuRootView<OpenTUITypes>): void {
 		undefined,
 	);
 	popup.setOpen(false, details);
-	if (target && !details.isCanceled) target.focus();
+	if (target && !details.isCanceled) {
+		target.focus();
+	}
 }
 
 /** The menu's first item that isn't disabled, or its last. */
 function firstEnabled({ collection }: MenuRootView<OpenTUITypes>, isFirst: boolean): number | null {
 	const indices = collection.elements.map((_, index) => index);
-	if (!isFirst) indices.reverse();
+	if (!isFirst) {
+		indices.reverse();
+	}
 	return indices.find((index) => !collection.facts(index)?.disabled) ?? null;
 }

@@ -11,5 +11,6 @@ const from = path.join(PACKAGE_ROOT, "src/fills/vendor");
 const to = path.join(PACKAGE_ROOT, "lib/fills/vendor");
 
 fs.mkdirSync(to, { recursive: true });
-for (const file of fs.readdirSync(from))
+for (const file of fs.readdirSync(from)) {
 	fs.copyFileSync(path.join(from, file), path.join(to, file));
+}

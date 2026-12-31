@@ -77,7 +77,9 @@ export function searchCollator({ sensitivity, ignorePunctuation }: CollatorOptio
 	}
 	let last = { text: "", letters: "" };
 	function lettersOf(text: string): string {
-		if (text !== last.text) last = { text, letters: text.split("").map(knownLetter).join("") };
+		if (text !== last.text) {
+			last = { text, letters: text.split("").map(knownLetter).join("") };
+		}
 		return last.letters;
 	}
 

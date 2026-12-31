@@ -51,8 +51,12 @@ export function useToastSwipe(root: ToastRootStore<LynxTypes>): ToastSwipe {
 		const moved = { ...point, movementX: point.x - last.x, movementY: point.y - last.y };
 		last = point;
 		track = moveSwipe(track, moved, root.swipeDirections);
-		if (track.real && !real) swipe.start();
-		if (track.direction !== direction) swipe.directionChanged(track.direction);
+		if (track.real && !real) {
+			swipe.start();
+		}
+		if (track.direction !== direction) {
+			swipe.directionChanged(track.direction);
+		}
 		movement = swipeMovement(track);
 	}
 
@@ -61,9 +65,13 @@ export function useToastSwipe(root: ToastRootStore<LynxTypes>): ToastSwipe {
 		const dismissed = releaseSwipe(track, root.swipeDirections, isCanceled);
 		track = null;
 		// One that goes leaves from where the finger let go of it.
-		if (!dismissed) movement = { x: 0, y: 0 };
+		if (!dismissed) {
+			movement = { x: 0, y: 0 };
+		}
 		swipe.end(dismissed);
-		if (dismissed) root.close();
+		if (dismissed) {
+			root.close();
+		}
 	}
 
 	const mouse = useMousePress({ start, move, end: () => end(false) });

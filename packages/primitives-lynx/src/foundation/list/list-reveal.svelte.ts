@@ -28,7 +28,9 @@ export function useListReveal(options: () => ListRevealOptions): { readonly prop
 		let cancel = scheduler.frame(() => {
 			if (isTouched) return;
 			const item: LynxElement | null = options().selectedElement();
-			if (item) lynxListFocus.scrollItem(item);
+			if (item) {
+				lynxListFocus.scrollItem(item);
+			}
 			cancel = scheduler.frame(() => (isShown = true));
 		});
 		return () => cancel();

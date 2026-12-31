@@ -106,7 +106,9 @@ describe("the constructors' own shape", () => {
 				enumerable: false,
 				configurable: false,
 			});
-			if (name !== "Error") expect(Object.getPrototypeOf(Filled), name).toBe(FilledError);
+			if (name !== "Error") {
+				expect(Object.getPrototypeOf(Filled), name).toBe(FilledError);
+			}
 		});
 	});
 

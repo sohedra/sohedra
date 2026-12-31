@@ -23,5 +23,7 @@ const METHODS = [
 export function fillSetMethods(): void {
 	// Boundary: a built-in's methods, read by name.
 	const sets = Set.prototype as unknown as Record<string, unknown>;
-	if (!METHODS.every((name) => typeof sets[name] === "function")) loadSetMethods();
+	if (!METHODS.every((name) => typeof sets[name] === "function")) {
+		loadSetMethods();
+	}
 }

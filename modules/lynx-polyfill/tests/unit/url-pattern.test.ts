@@ -64,8 +64,9 @@ describe("URLPattern", () => {
 	it("gives a pattern's components as Node's does", () => {
 		const pattern = new Pattern("https://:sub.example.com/books/:id/\\?q=:q#:h");
 		const own = new URLPattern("https://:sub.example.com/books/:id/\\?q=:q#:h");
-		for (const key of ["protocol", "hostname", "pathname", "search", "hash"] as const)
+		for (const key of ["protocol", "hostname", "pathname", "search", "hash"] as const) {
 			expect(pattern[key]).toBe(own[key]);
+		}
 	});
 
 	it("matches with a base URL given to exec", () => {

@@ -46,8 +46,9 @@ describe("the methods it gives", () => {
 			[{ [Symbol.iterator]: 1 }, Symbol.iterator],
 			["text", "length"],
 			[null, "a"],
-		] as const)
+		] as const) {
 			expect(outcome(() => hasOwn!(value, key))).toEqual(outcome(() => own.hasOwn(value, key)));
+		}
 	});
 
 	it("group into a null-prototype object and into a Map, as V8's do", async () => {

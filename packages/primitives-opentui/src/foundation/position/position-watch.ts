@@ -15,10 +15,14 @@ function followBox(renderer: CliRenderer, box: Renderable, update: () => void): 
 	}
 	// OpenTUI refuses layout listeners below the root. Scrolling lays nothing out.
 	root.on("layout-changed", update);
-	for (const bar of bars) bar.on("change", update);
+	for (const bar of bars) {
+		bar.on("change", update);
+	}
 	return () => {
 		root.off("layout-changed", update);
-		for (const bar of bars) bar.off("change", update);
+		for (const bar of bars) {
+			bar.off("change", update);
+		}
 	};
 }
 
@@ -42,11 +46,15 @@ export function watchPosition(
 	const anchorBox = tracking && "renderable" in anchor && (anchor.renderable as Renderable | null);
 	const stopFollowing = anchorBox ? followBox(renderer, anchorBox, update) : null;
 	renderer.on("resize", update);
-	for (const box of boxes) box?.on("resize", update);
+	for (const box of boxes) {
+		box?.on("resize", update);
+	}
 	update();
 	return () => {
 		stopFollowing?.();
 		renderer.off("resize", update);
-		for (const box of boxes) box?.off("resize", update);
+		for (const box of boxes) {
+			box?.off("resize", update);
+		}
 	};
 }

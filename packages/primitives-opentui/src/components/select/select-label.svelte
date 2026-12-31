@@ -17,7 +17,9 @@
 	// 4. Own wiring
 	const { focus } = usePlatform();
 	const onMouseDown = labelPress(() => {
-		if (select.triggerElement) focus.focus(select.triggerElement);
+		if (select.triggerElement) {
+			focus.focus(select.triggerElement);
+		}
 	});
 </script>
 

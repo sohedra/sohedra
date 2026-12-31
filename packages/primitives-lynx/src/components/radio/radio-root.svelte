@@ -75,8 +75,12 @@
 	// Before the roving key handler moves focus: the radio it reaches selects itself. A radio is
 	// selected by Space alone.
 	function onkeydown(event: LynxKeyEvent) {
-		if (event.key.startsWith("Arrow")) group?.arrowKeyDown();
-		if (readPressKey(event) === "enter") makeEventPreventable(event).preventSohedraHandler();
+		if (event.key.startsWith("Arrow")) {
+			group?.arrowKeyDown();
+		}
+		if (readPressKey(event) === "enter") {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 	}
 
 	// An arrow key moved focus here: the radio selects itself.

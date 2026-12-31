@@ -27,7 +27,9 @@ export function blockMouse(ends: MouseWay["ends"]): { dispose(): void } {
 				if (held?.way !== way) return;
 				const { runs } = held;
 				held = null;
-				for (const run of runs) run();
+				for (const run of runs) {
+					run();
+				}
 			});
 		},
 	};
@@ -35,7 +37,9 @@ export function blockMouse(ends: MouseWay["ends"]): { dispose(): void } {
 
 /** The app's root heard `event`, after every element under the mouse: what an earlier one held is over. */
 export function mouseMoved(event: MouseEvent): void {
-	if (held?.event !== event) held = null;
+	if (held?.event !== event) {
+		held = null;
+	}
 }
 
 /** Whether the mouse only crosses `element`, on its way to a popup that lies elsewhere. */

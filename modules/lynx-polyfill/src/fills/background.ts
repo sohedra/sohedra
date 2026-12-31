@@ -67,7 +67,9 @@ export function fillBackground(
 	fillBigIntAsUintN();
 	fillTimers(scope, targets.timers ?? readTimers());
 	const console = targets.console ?? readConsole();
-	if (console) fillConsole(console);
+	if (console) {
+		fillConsole(console);
+	}
 	fillDOMException(scope);
 	fillEvents(scope);
 	fillGlobalEvents(scope);

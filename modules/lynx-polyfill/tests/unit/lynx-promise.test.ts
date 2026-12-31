@@ -22,12 +22,13 @@ interface Statics {
 /** A class shaped like lynx-core's `Promise`: its own statics, and none of ES2021's to ES2025's. */
 function lynxCorePromise(): PromiseConstructor & Statics {
 	class LynxPromise<T> extends Promise<T> {}
-	for (const name of ["any", "withResolvers", "try"])
+	for (const name of ["any", "withResolvers", "try"]) {
 		void Object.defineProperty(LynxPromise, name, {
 			value: undefined,
 			writable: true,
 			configurable: true,
 		});
+	}
 	void Object.defineProperty(LynxPromise, Symbol.species, { value: undefined });
 	return LynxPromise as unknown as PromiseConstructor & Statics;
 }
@@ -57,13 +58,14 @@ describe("on lynx-core's Promise", () => {
 		const PromiseClass = lynxCorePromise();
 		const allSettled = PromiseClass.allSettled;
 		fillLynxPromise(() => ({ Promise: PromiseClass, reportError: () => {} }));
-		for (const name of ["any", "withResolvers", "try"])
+		for (const name of ["any", "withResolvers", "try"]) {
 			expect(Object.getOwnPropertyDescriptor(PromiseClass, name)).toEqual({
 				value: expect.any(Function),
 				writable: true,
 				enumerable: false,
 				configurable: true,
 			});
+		}
 		expect(PromiseClass.allSettled).toBe(allSettled);
 	});
 
@@ -77,8 +79,9 @@ describe("on lynx-core's Promise", () => {
 			["withResolvers", 0],
 			["try", 1],
 		]);
-		for (const name of ["any", "withResolvers", "try"])
+		for (const name of ["any", "withResolvers", "try"]) {
 			expect(isConstructor(statics[name]), name).toBe(false);
+		}
 	});
 
 	it("puts allSettled where it lacks it too", () => {

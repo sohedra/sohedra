@@ -104,7 +104,9 @@
 			edit(value, event);
 		}
 		usedKey = null;
-		if (combobox.inputText !== value) writeText();
+		if (combobox.inputText !== value) {
+			writeText();
+		}
 	};
 	const textFacts = () => ({
 		disabled,
@@ -127,12 +129,16 @@
 		const press = isPhone()
 			? combobox.inputEditing.enter(enter, { ...textFacts(), chips: chips?.size ?? null })
 			: "ignore";
-		if (press === "select") pressHighlighted(combobox, event);
+		if (press === "select") {
+			pressHighlighted(combobox, event);
+		}
 		if (press === "close") {
 			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
 		}
 		// An input in the popup only searches: it is no part of the form around the combobox.
-		if (!insidePositioner && press !== "select" && press !== "block") form.submitOnKey(event);
+		if (!insidePositioner && press !== "select" && press !== "block") {
+			form.submitOnKey(event);
+		}
 	};
 	function ontap(event: LynxTouchEvent) {
 		if (disabled || !combobox.openOnInputClick) return;

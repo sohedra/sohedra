@@ -36,13 +36,17 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 	/** Whether the trigger went: OpenTUI takes the focus from its box only after that. */
 	let isGone = false;
 	function onBlur() {
-		if (!isGone && enabled) focus.blur(platform.events.none(), isOwnTrigger);
+		if (!isGone && enabled) {
+			focus.blur(platform.events.none(), isOwnTrigger);
+		}
 	}
 
 	// What has focus, until the trigger takes it.
 	$effect(() => {
 		const { element } = platform.focus.record;
-		if (element !== options().triggerElement) before = element;
+		if (element !== options().triggerElement) {
+			before = element;
+		}
 	});
 	// The popup's open changes, which block reopening on focus after a press or Escape.
 	$effect(() => {

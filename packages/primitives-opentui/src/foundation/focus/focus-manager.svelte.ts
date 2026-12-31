@@ -71,7 +71,9 @@ export function useFocusManager(
 		return platform.scheduler.microtask(() => {
 			const focused = renderer.currentFocusedRenderable;
 			const container = renderableOf(popup.popupElement);
-			if (container && isWithin(focused, container)) focused?.blur();
+			if (container && isWithin(focused, container)) {
+				focused?.blur();
+			}
 		});
 	});
 

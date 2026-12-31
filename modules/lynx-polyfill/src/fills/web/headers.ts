@@ -32,8 +32,9 @@ export function createHeaders(): { Headers: HeadersClass; freeze: (headers: Head
 	};
 	const changeable = (headers: unknown): HeaderState => {
 		const state = stateOf(headers);
-		if (state.immutable)
+		if (state.immutable) {
 			throw new TypeError("These headers can't be changed: they are a response's.");
+		}
 		return state;
 	};
 
@@ -41,14 +42,16 @@ export function createHeaders(): { Headers: HeadersClass; freeze: (headers: Head
 		constructor(init?: HeadersInit) {
 			states.set(this, { list: [], immutable: false });
 			if (init === undefined) return;
-			if (typeof init !== "object" || init === null)
+			if (typeof init !== "object" || init === null) {
 				throw new TypeError("Headers takes a record, a list of pairs or another Headers.");
+			}
 			// Web IDL's union of a sequence and a record: its iterator read once, as GetMethod does.
 			// Boundary: an object of the app's, read by name.
 			const method = (init as { [Symbol.iterator]?: unknown })[Symbol.iterator];
 			if (method !== undefined && method !== null) {
-				if (typeof method !== "function")
+				if (typeof method !== "function") {
 					throw new TypeError("Headers takes a record, a list of pairs or another Headers.");
+				}
 				const pairs: [string, string][] = [];
 				for (const pair of { [Symbol.iterator]: () => method.call(init) } as Iterable<unknown>) {
 					// Boundary: a pair of the list, which the standard checks.
@@ -56,10 +59,14 @@ export function createHeaders(): { Headers: HeadersClass; freeze: (headers: Head
 					if (entry.length !== 2) throw new TypeError("Headers takes pairs of a name and a value.");
 					pairs.push([`${entry[0] as string}`, `${entry[1] as string}`]);
 				}
-				for (const [name, value] of pairs) this.append(name, value);
+				for (const [name, value] of pairs) {
+					this.append(name, value);
+				}
 				return;
 			}
-			for (const [name, value] of recordOf(init)) this.append(name, value);
+			for (const [name, value] of recordOf(init)) {
+				this.append(name, value);
+			}
 		}
 
 		append(name: string, value: string): void {
@@ -111,8 +118,9 @@ export function createHeaders(): { Headers: HeadersClass; freeze: (headers: Head
 		): void {
 			if (typeof callback !== "function") throw new TypeError("Headers.forEach takes a function.");
 			// Boundary: the class itself, as TypeScript's DOM library types it.
-			for (const [name, value] of sorted(stateOf(this)))
+			for (const [name, value] of sorted(stateOf(this))) {
 				callback.call(thisArg, value, name, this as unknown as Headers);
+			}
 		}
 
 		entries(): IterableIterator<[string, string]> {
@@ -157,14 +165,16 @@ function recordOf(init: object): [string, string][] {
 		if (descriptor === undefined || !descriptor.enumerable) continue;
 		if (typeof key === "symbol") throw new TypeError("Headers can't take a symbol as a name.");
 		// Web IDL's ByteString: the key is converted, and refused, before its value is read.
-		if (/[\u0100-\uFFFF]/.test(key))
+		if (/[\u0100-\uFFFF]/.test(key)) {
 			throw new TypeError(`Headers can't take "${key}" as a name: it has a character past a byte.`);
+		}
 		// Boundary: the record's value, read by name.
 		const value = `${(init as Record<string, unknown>)[key] as string}`;
-		if (/[\u0100-\uFFFF]/.test(value))
+		if (/[\u0100-\uFFFF]/.test(value)) {
 			throw new TypeError(
 				`Headers can't take the value of "${key}": it has a character past a byte.`,
 			);
+		}
 		record.push([key, value]);
 	}
 	return record;
@@ -238,8 +248,13 @@ function sorted(state: HeaderState): [string, string][] {
 	const result: [string, string][] = [];
 	for (const name of names) {
 		const values = state.list.filter(([each]) => each === name).map(([, value]) => value);
-		if (name === "set-cookie") for (const value of values) result.push([name, value]);
-		else result.push([name, values.join(", ")]);
+		if (name === "set-cookie") {
+			for (const value of values) {
+				result.push([name, value]);
+			}
+		} else {
+			result.push([name, values.join(", ")]);
+		}
 	}
 	return result;
 }

@@ -109,9 +109,13 @@ export async function buildThreadScript(options: {
 		const stats = await new Promise<Rspack.Stats>((resolve, reject) => {
 			compiler.run((error, result) => {
 				compiler.close(() => {});
-				if (error) reject(error);
-				else if (!result) reject(new Error(`Bundling the ${thread} script gave no result.`));
-				else resolve(result);
+				if (error) {
+					reject(error);
+				} else if (!result) {
+					reject(new Error(`Bundling the ${thread} script gave no result.`));
+				} else {
+					resolve(result);
+				}
 			});
 		});
 		if (stats.hasErrors()) {

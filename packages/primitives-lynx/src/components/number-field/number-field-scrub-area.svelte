@@ -47,13 +47,17 @@
 		last = next;
 	}
 	function end(event: LynxTouchEvent | LynxMouseEvent) {
-		if (scrub.pressed) scrub.end(event);
+		if (scrub.pressed) {
+			scrub.end(event);
+		}
 	}
 	const mouse = useMousePress({
 		start(event) {
 			last = placeOf(event);
 			// The keys go on from there.
-			if (scrub.start(false) && numberField.input) lynxPlatform.focus.focus(numberField.input);
+			if (scrub.start(false) && numberField.input) {
+				lynxPlatform.focus.focus(numberField.input);
+			}
 		},
 		move,
 		end,
@@ -62,7 +66,9 @@
 	watch(
 		() => numberField.interactive,
 		(interactive) => {
-			if (!interactive) scrub.abort();
+			if (!interactive) {
+				scrub.abort();
+			}
 		},
 	);
 	// An area that goes mid-scrub stops without a commit: no release will come.

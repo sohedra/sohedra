@@ -38,7 +38,9 @@
 		const measure = () => {
 			const { x, y, width, height } = box;
 			const isSame = x === hole.x && y === hole.y && width === hole.width && height === hole.height;
-			if (!isSame) hole = { x, y, width, height };
+			if (!isSame) {
+				hole = { x, y, width, height };
+			}
 		};
 		untrack(measure);
 		// Its boxes have their places once the frame that laid them out is drawn.

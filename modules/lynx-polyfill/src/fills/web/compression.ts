@@ -50,13 +50,14 @@ interface CompressionLimits {
 export function fillCompression(scope: Scope): void {
 	let made: ReturnType<typeof createCompression> | undefined;
 	const make = () => (made ??= createCompression(scope));
-	for (const name of ["CompressionStream", "DecompressionStream"] as const)
+	for (const name of ["CompressionStream", "DecompressionStream"] as const) {
 		installLazy(
 			scope,
 			name,
 			experimental(MODULE, name, () => make()[name]),
 			isFunction,
 		);
+	}
 }
 
 /** The import that installs this fill. */
@@ -72,10 +73,11 @@ const FORMATS: readonly string[] = ["gzip", "deflate", "deflate-raw"];
 /** WebIDL's enum conversion of a format: its text, which must be one of the formats. */
 function formatOf(format: unknown, what: string): Format {
 	const name = `${format as string}`;
-	if (!FORMATS.includes(name))
+	if (!FORMATS.includes(name)) {
 		throw new TypeError(
 			`${what} can't use the format "${name}": it takes "gzip", "deflate" or "deflate-raw".`,
 		);
+	}
 	// Boundary: checked against the list above.
 	return name as Format;
 }
@@ -84,8 +86,9 @@ function formatOf(format: unknown, what: string): Format {
 function chunkBytes(chunk: unknown, what: string): Uint8Array {
 	const tag = (value: unknown): string => Object.prototype.toString.call(value);
 	if (tag(chunk) === "[object ArrayBuffer]") return new Uint8Array(chunk as ArrayBuffer);
-	if (ArrayBuffer.isView(chunk) && tag(chunk.buffer) === "[object ArrayBuffer]")
+	if (ArrayBuffer.isView(chunk) && tag(chunk.buffer) === "[object ArrayBuffer]") {
 		return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+	}
 	throw new TypeError(`${what} takes chunks of bytes: an ArrayBuffer or a view of one.`);
 }
 
@@ -141,10 +144,14 @@ export function createCompression(
 						: new Deflate(options);
 			let output: Uint8Array[] = [];
 			compressor.ondata = (data) => {
-				if (data.length > 0) output.push(data);
+				if (data.length > 0) {
+					output.push(data);
+				}
 			};
 			const drain = (controller: TransformStreamDefaultController<Uint8Array>): void => {
-				for (const data of output) controller.enqueue(data);
+				for (const data of output) {
+					controller.enqueue(data);
+				}
 				output = [];
 			};
 			transforms.set(
@@ -182,8 +189,9 @@ export function createCompression(
 		}
 	}
 
-	for (const Class of [CompressionStreamFill, DecompressionStreamFill])
+	for (const Class of [CompressionStreamFill, DecompressionStreamFill]) {
 		Object.defineProperties(Class.prototype, GENERIC_TRANSFORM_STREAM);
+	}
 	return {
 		// Boundary: the classes above, as TypeScript's DOM library types them.
 		CompressionStream: named(
@@ -237,10 +245,11 @@ function createDecoder(
 	const ondata: OnData = (data) => {
 		if (data.length === 0) return;
 		size += data.length;
-		if (size + headerSize > limit)
+		if (size + headerSize > limit) {
 			throw new RangeError(
 				`DecompressionStream stopped at its limit of ${limit} decompressed bytes: the data holds more.`,
 			);
+		}
 		checksum = format === "gzip" ? crc32(checksum, data) : adler32(checksum, data);
 		emit(data);
 	};
@@ -254,11 +263,14 @@ function createDecoder(
 	const step = (input: Uint8Array): Uint8Array => {
 		if (phase === "header") {
 			let rest: Uint8Array | undefined;
-			if (format === "gzip") rest = readGzipHeader(input);
-			else {
+			if (format === "gzip") {
+				rest = readGzipHeader(input);
+			} else {
 				pending = joined(pending, input);
 				const length = zlibHeaderLength(pending);
-				if (length !== undefined) rest = pending.subarray(length);
+				if (length !== undefined) {
+					rest = pending.subarray(length);
+				}
 			}
 			if (rest === undefined) return EMPTY;
 			pending = EMPTY;
@@ -287,11 +299,13 @@ function createDecoder(
 			const trailer = pending;
 			pending = EMPTY;
 			if (format === "gzip") {
-				if (readUint32(trailer, 0, true) !== (checksum ^ CRC32_START) >>> 0)
+				if (readUint32(trailer, 0, true) !== (checksum ^ CRC32_START) >>> 0) {
 					throw invalid("its checksum is wrong");
+				}
 				if (readUint32(trailer, 4, true) !== size >>> 0) throw invalid("its size is wrong");
-			} else if (readUint32(trailer, 0, false) !== checksum >>> 0)
+			} else if (readUint32(trailer, 0, false) !== checksum >>> 0) {
 				throw invalid("its checksum is wrong");
+			}
 			phase = "done";
 			return trailer.subarray(length);
 		}
@@ -303,7 +317,9 @@ function createDecoder(
 		push(input, given) {
 			emit = given;
 			let rest = input;
-			while (rest.length > 0) rest = step(rest);
+			while (rest.length > 0) {
+				rest = step(rest);
+			}
 		},
 		finish() {
 			if (phase !== "done") throw invalid("it ends before its data does");
@@ -326,8 +342,11 @@ function createDecoder(
 		/** The field after `after` (the extra field's comes after its length), among those the header's flags give it. */
 		const next = (after: GzipField): GzipField => {
 			const flags = fixed[3]!;
-			for (const [name, flag] of GZIP_FIELDS.slice(GZIP_FIELDS.findIndex(([f]) => f === after) + 1))
+			for (const [name, flag] of GZIP_FIELDS.slice(
+				GZIP_FIELDS.findIndex(([f]) => f === after) + 1,
+			)) {
 				if (flags & flag) return name;
+			}
 			return "done";
 		};
 		const enter = (entered: GzipField): void => {
@@ -339,13 +358,17 @@ function createDecoder(
 			for (let at = 0; at < input.length; at++) {
 				const byte = input[at]!;
 				headerSize++;
-				if (headerSize > MAX_GZIP_HEADER_SIZE)
+				if (headerSize > MAX_GZIP_HEADER_SIZE) {
 					throw invalid(`its header is longer than ${MAX_GZIP_HEADER_SIZE} bytes`);
-				if (headerSize > limit)
+				}
+				if (headerSize > limit) {
 					throw new RangeError(
 						`DecompressionStream stopped at its limit of ${limit} decompressed bytes: the data holds more.`,
 					);
-				if (field !== "headerChecksum") crc = table[(crc ^ byte) & 0xff]! ^ (crc >>> 8);
+				}
+				if (field !== "headerChecksum") {
+					crc = table[(crc ^ byte) & 0xff]! ^ (crc >>> 8);
+				}
 				switch (field) {
 					case "fixed":
 						fixed[fixed.length - left] = byte;
@@ -360,23 +383,32 @@ function createDecoder(
 						if (--left > 0) continue;
 						left = value;
 						field = "extra";
-						if (left === 0) enter(next("extraLength"));
+						if (left === 0) {
+							enter(next("extraLength"));
+						}
 						break;
 					case "extra":
-						if (--left === 0) enter(next("extraLength"));
+						if (--left === 0) {
+							enter(next("extraLength"));
+						}
 						break;
 					case "name":
 					case "comment":
-						if (byte === 0) enter(next(field));
+						if (byte === 0) {
+							enter(next(field));
+						}
 						break;
 					case "headerChecksum":
 						value |= byte << (8 * (2 - left));
 						if (--left > 0) continue;
-						if (value !== ((crc ^ CRC32_START) & 0xffff))
+						if (value !== ((crc ^ CRC32_START) & 0xffff)) {
 							throw invalid("its header checksum is wrong");
+						}
 						field = "done";
 						break;
-					// "done" is never read: the header gives back the input from there.
+					case "done":
+						// Never read: the header gives back the input from there.
+						break;
 				}
 				if (field === "done") return input.subarray(at + 1);
 			}
@@ -388,8 +420,9 @@ function createDecoder(
 	function zlibHeaderLength(bytes: Uint8Array): number | undefined {
 		if (bytes.length < 2) return undefined;
 		const [method, flags] = [bytes[0]!, bytes[1]!];
-		if ((method & 0x0f) !== 8 || method >> 4 > 7 || ((method << 8) | flags) % 31 !== 0)
+		if ((method & 0x0f) !== 8 || method >> 4 > 7 || ((method << 8) | flags) % 31 !== 0) {
 			throw invalid("its header is not zlib's");
+		}
 		if (flags & 0x20) throw invalid("it needs a preset dictionary");
 		return 2;
 	}
@@ -421,7 +454,9 @@ function crcTableOf(): Int32Array {
 	crcTable = new Int32Array(256);
 	for (let index = 0; index < 256; index++) {
 		let value = index;
-		for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+		for (let bit = 0; bit < 8; bit++) {
+			value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+		}
 		crcTable[index] = value;
 	}
 	return crcTable;
@@ -431,8 +466,9 @@ function crcTableOf(): Int32Array {
 function crc32(crc: number, data: Uint8Array): number {
 	const table = crcTableOf();
 	let value = crc;
-	for (let index = 0; index < data.length; index++)
+	for (let index = 0; index < data.length; index++) {
 		value = table[(value ^ data[index]!) & 0xff]! ^ (value >>> 8);
+	}
 	return value >>> 0;
 }
 

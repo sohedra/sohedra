@@ -122,7 +122,9 @@
 		const next = trigger.pressOpen({ press: "click", isAnchor });
 		if (next === null || !triggerElement) return;
 		const isKey = event.type === "keydown";
-		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : isPhone() ? "touch" : "mouse");
+		if (!popup.open) {
+			popup.setOpenMethod(isKey ? "keyboard" : isPhone() ? "touch" : "mouse");
+		}
 		popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {
 			eventType: "click",
 			keyboardClick: isKey,
@@ -134,7 +136,9 @@
 			select.setTriggerElement(element);
 			attachOpener(element, (event) => {
 				// A press on an open select's label is one outside its popup.
-				if (!select.popup.open) ontap(event);
+				if (!select.popup.open) {
+					ontap(event);
+				}
 			});
 			return () => select.setTriggerElement(null);
 		},

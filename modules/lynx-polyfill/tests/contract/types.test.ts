@@ -20,7 +20,8 @@ describe("the generated types", () => {
 			.map((name) => `types/generated/${name}`)
 			.sort();
 		expect(files.map((file) => file.path).sort()).toEqual(written);
-		for (const file of files)
+		for (const file of files) {
 			expect(fs.readFileSync(path.join(ROOT, file.path), "utf8"), file.path).toBe(file.text);
+		}
 	}, 30_000);
 });

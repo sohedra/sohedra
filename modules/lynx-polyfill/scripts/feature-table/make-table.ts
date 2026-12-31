@@ -244,18 +244,21 @@ function fillOf(thread: ColumnThread, name: string, facts: ThreadReport["facts"]
 	if (name === "String.prototype.replaceAll") {
 		const kind = facts["fill.replaceAll.kind"] ?? "";
 		if (kind.startsWith("js ")) return `the binding's fill (its source shows: ${short(kind, 50)})`;
-		if (kind.startsWith("native ") && !kind.includes('name="replaceAll"'))
+		if (kind.startsWith("native ") && !kind.includes('name="replaceAll"')) {
 			return `the binding's fill (bytecode, minified name: ${short(kind.split(" ")[1], 20)})`;
+		}
 		return null;
 	}
 	if (!(name in BINDING_FILLS[thread])) return null;
 	const kind = facts[`fill.${name}.kind`] ?? "";
-	if (name === "SystemInfo")
+	if (name === "SystemInfo") {
 		return thread === "mt" ? "the binding copies lynx.SystemInfo to the global" : null;
+	}
 	const native = BINDING_FILLS[thread][name];
 	if (kind.startsWith("js ")) return `the binding's fill (its source shows: ${short(kind, 50)})`;
-	if (kind.startsWith("native ") && !kind.includes(`name="${native}"`))
+	if (kind.startsWith("native ") && !kind.includes(`name="${native}"`)) {
 		return `the binding's fill (bytecode, minified name: ${short(kind.split(" ")[1], 20)})`;
+	}
 	return null;
 }
 
@@ -314,8 +317,9 @@ function builtinCells(
 				status = "no";
 			}
 		}
-		if (thread === "bg" && key.startsWith("es.promise"))
+		if (thread === "bg" && key.startsWith("es.promise")) {
 			note = `${note}${note ? ". " : ""}checked on the bundle's Promise (lynx.Promise)`;
+		}
 		rows[key] = { status, note, edition: row.edition };
 	}
 	return rows;
@@ -325,13 +329,16 @@ function extraCells(report: ThreadReport): Record<string, EditionCell> {
 	const rows: Record<string, EditionCell> = {};
 	for (const [key, row] of Object.entries(report.extra)) {
 		let cell: Cell;
-		if (row.ok) cell = { status: "yes", note: "" };
-		else if (!row.present) cell = { status: "no", note: `absent (${short(row.got, 60)})` };
-		else
+		if (row.ok) {
+			cell = { status: "yes", note: "" };
+		} else if (!row.present) {
+			cell = { status: "no", note: `absent (${short(row.got, 60)})` };
+		} else {
 			cell = {
 				status: "wrong",
 				note: `got ${short(row.got, 60)}, want ${short(row.expected, 40)}`,
 			};
+		}
 		rows[key] = { ...cell, edition: row.edition };
 	}
 	return rows;
@@ -342,22 +349,24 @@ function syntaxCells(report: ThreadReport): Record<string, EditionCell> {
 	for (const [key, row] of Object.entries(report.syntax)) {
 		if (row.skipped) continue;
 		let cell: Cell;
-		if (!row.parses)
+		if (!row.parses) {
 			cell = {
 				status: "no",
 				note: `SyntaxError at parse: ${short(asText(row.error).replace(/^SyntaxError: /, ""), 60)}`,
 			};
-		else if (row.ok) cell = { status: "yes", note: "" };
-		else if (asText(row.got).startsWith("THROWS SyntaxError"))
+		} else if (row.ok) {
+			cell = { status: "yes", note: "" };
+		} else if (asText(row.got).startsWith("THROWS SyntaxError")) {
 			cell = {
 				status: "no",
 				note: `parses, then ${short(asText(row.got).replace(/^THROWS /, ""), 60)} when run`,
 			};
-		else
+		} else {
 			cell = {
 				status: "wrong",
 				note: `got ${short(row.got, 50)}, want ${short(row.expected, 30)}`,
 			};
+		}
 		rows[key] = { ...cell, edition: row.edition };
 	}
 	return rows;
@@ -407,10 +416,13 @@ function webCells(
 			const anyThere = smokes.some(
 				(check) => !asText(check.got).startsWith("THROWS") && check.got !== "undefined",
 			);
-			if (checked === 0 || failing.length === 0) [status, note] = ["yes", recorded.join("; ")];
-			else if (!anyThere || smokes.every((check) => missingRead(check.got)))
+			if (checked === 0 || failing.length === 0) {
+				[status, note] = ["yes", recorded.join("; ")];
+			} else if (!anyThere || smokes.every((check) => missingRead(check.got))) {
 				[status, note] = ["no", failing.join("; ")];
-			else [status, note] = ["wrong", failing.join("; ")];
+			} else {
+				[status, note] = ["wrong", failing.join("; ")];
+			}
 		} else if (!has(free) && !has(glob)) {
 			status = "no";
 			note =
@@ -436,8 +448,9 @@ function webCells(
 			status = "wrong";
 			note = failing.join("; ");
 		}
-		if (free !== undefined && thread === "bg" && has(free) !== has(glob) && status !== "param")
+		if (free !== undefined && thread === "bg" && has(free) !== has(glob) && status !== "param") {
 			note = `${note}${note ? ". " : ""}free: ${free}, globalThis: ${glob}`;
+		}
 		const fill = fillOf(thread, key, report.facts);
 		if (fill) {
 			note = `engine lacks it; ${fill}${failing.length ? `; the fill fails ${failing.join("; ")}` : ""}`;
@@ -463,10 +476,12 @@ function webCells(
 			status = "wrong";
 			note = `against a standard text/event-stream server it opens, delivers no event, then errors: ${short(eventSource.seen.map((seen) => seen.replace(/@\d+$/, "")).join(", "), 120)}`;
 		}
-		if (key === "global")
+		if (key === "global") {
 			note = `the bundler rewrites a free \`global\` to its own runtime global (__webpack_require__.g)${note ? `; ${note}` : ""}`;
-		if (recorded.length && status !== "yes")
+		}
+		if (recorded.length && status !== "yes") {
 			note = `${note}${note ? ". " : ""}${recorded.join("; ")}`;
+		}
 		rows[key] = { status, note };
 	}
 	return rows;
@@ -477,9 +492,12 @@ function asyncCells(report: ThreadReport): Record<string, Cell> {
 	for (const [key, value] of Object.entries(report.async)) {
 		const text = asText(value);
 		let status: Status = "yes";
-		if (text.startsWith("THROWS") || text.startsWith("REJECTS"))
+		if (text.startsWith("THROWS") || text.startsWith("REJECTS")) {
 			status = /not a function|is not defined|not a constructor/.test(text) ? "no" : "wrong";
-		if (text === "pending") status = "wrong";
+		}
+		if (text === "pending") {
+			status = "wrong";
+		}
 		rows[`async.${key}`] = {
 			status,
 			note:
@@ -564,10 +582,13 @@ export function makeTable(
 	}
 
 	const rowMeta = new Map<string, Omit<Row, "cells">>();
-	for (const list of perColumnRuns.values())
-		for (const [id, cell] of Object.entries(list[0]!.cells))
-			if (!rowMeta.has(id))
+	for (const list of perColumnRuns.values()) {
+		for (const [id, cell] of Object.entries(list[0]!.cells)) {
+			if (!rowMeta.has(id)) {
 				rowMeta.set(id, { id, group: groupOf(id), edition: cell.edition ?? "" });
+			}
+		}
+	}
 
 	const variance: Variance[] = [];
 	const rows: Row[] = [];
@@ -618,10 +639,11 @@ export function renderMarkdown(table: FeatureTable, runCount: number): string {
 	lines.push("# Feature table", "");
 	lines.push(`Generated ${table.generated} by make-table.ts from ${runCount} run(s).`, "");
 	lines.push("Columns:", "");
-	for (const column of columns)
+	for (const column of columns) {
 		lines.push(
 			`- \`${column.id}\`: ${column.thread === "mt" ? "main thread" : "background"}, runtimeType ${column.runtimeType}, osVersion ${column.osVersion}; runs ${column.runs.join(", ")}`,
 		);
+	}
 	lines.push(
 		"",
 		`Statuses: ${Object.entries(table.statuses)
@@ -634,7 +656,7 @@ export function renderMarkdown(table: FeatureTable, runCount: number): string {
 		lines.push(`## ${group}`, "");
 		lines.push(`| Row | Edition | ${columns.map((column) => `\`${column.id}\``).join(" | ")} |`);
 		lines.push(`| --- | --- | ${columns.map(() => "---").join(" | ")} |`);
-		for (const row of table.rows.filter((entry) => entry.group === group))
+		for (const row of table.rows.filter((entry) => entry.group === group)) {
 			lines.push(
 				`| \`${row.id}\` | ${escapeCell(row.edition)} | ${columns
 					.map((column) => {
@@ -643,6 +665,7 @@ export function renderMarkdown(table: FeatureTable, runCount: number): string {
 					})
 					.join(" | ")} |`,
 			);
+		}
 		lines.push("");
 	}
 	return lines.join("\n");
@@ -686,4 +709,6 @@ function main(args: string[]): void {
 	);
 }
 
-if (import.meta.main) main(process.argv.slice(2));
+if (import.meta.main) {
+	main(process.argv.slice(2));
+}

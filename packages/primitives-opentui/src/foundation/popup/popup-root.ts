@@ -20,7 +20,9 @@ export function usePopupRootDeps(
 ): PopupRootDeps {
 	const joins = fixed.tree !== "none";
 	const tree = joins ? (PopupTreeContext.getOr(null) ?? new PopupTree<OpenTUITypes>()) : null;
-	if (tree) PopupTreeContext.set(tree);
+	if (tree) {
+		PopupTreeContext.set(tree);
+	}
 	return {
 		defaultPopupId,
 		tree,

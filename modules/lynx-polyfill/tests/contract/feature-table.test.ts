@@ -40,9 +40,11 @@ describe("the committed table", () => {
 	it("has columns, rows and a cell of a known status for each column", () => {
 		expect(table.columns.length).toBeGreaterThan(0);
 		expect(table.rows.length).toBeGreaterThan(400);
-		for (const row of table.rows)
-			for (const cell of Object.values(row.cells))
+		for (const row of table.rows) {
+			for (const cell of Object.values(row.cells)) {
 				expect(Object.keys(table.statuses), row.id).toContain(cell.status);
+			}
+		}
 		expect(table.variance).toEqual([]);
 	});
 });

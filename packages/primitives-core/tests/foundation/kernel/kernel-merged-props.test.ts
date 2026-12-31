@@ -58,7 +58,9 @@ describe("createPropsMerge", () => {
 			{ onKeyDown: () => calls.push("ours") },
 			{
 				onKeyDown: (event: SohedraEvent<object>) => {
-					if (skip) event.preventSohedraHandler();
+					if (skip) {
+						event.preventSohedraHandler();
+					}
 				},
 			},
 		]);

@@ -71,7 +71,9 @@ export function useCursorTracking(popup: TrackedPopupView, cursor: CursorView): 
 	});
 	// One that Tab opened lies at its trigger, not where the mouse was last.
 	$effect(() => {
-		if (cursor.enabled && popup.open && openedWithoutMouse(popup)) untrack(cursor.release);
+		if (cursor.enabled && popup.open && openedWithoutMouse(popup)) {
+			untrack(cursor.release);
+		}
 	});
 }
 

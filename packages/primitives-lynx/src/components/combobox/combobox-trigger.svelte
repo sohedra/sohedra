@@ -96,7 +96,9 @@
 		// An input that the app took away names nothing any more.
 		const reference = elements.reference ?? elements.trigger;
 		if (!reference) return;
-		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : isPhone() ? "touch" : "mouse");
+		if (!popup.open) {
+			popup.setOpenMethod(isKey ? "keyboard" : isPhone() ? "touch" : "mouse");
+		}
 		popup.setOpen(
 			combobox.pressOpen(),
 			createChangeEventDetails(REASONS.triggerPress, event, reference),
@@ -108,7 +110,9 @@
 		combobox.elements.setTrigger(element);
 		attachOpener(element, (event) => {
 			// A press on an open combobox's label is one outside its popup.
-			if (!trigger.disabled && !combobox.popup.open) ontap(event);
+			if (!trigger.disabled && !combobox.popup.open) {
+				ontap(event);
+			}
 		});
 		return () => combobox.elements.setTrigger(null);
 	});

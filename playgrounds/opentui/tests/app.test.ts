@@ -45,7 +45,9 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	expect(await frame()).toContain("Svelte in the terminal, on OpenTUI.");
 
 	// Up to Button, and press its button.
-	while (setup.renderer.currentFocusedRenderable !== button) setup.mockInput.pressArrow("up");
+	while (setup.renderer.currentFocusedRenderable !== button) {
+		setup.mockInput.pressArrow("up");
+	}
 	await frame();
 	setup.mockInput.pressTab();
 	setup.mockInput.pressEnter();

@@ -78,8 +78,9 @@ describe("the normalize it gives", () => {
 		await fc.assert(
 			fc.property(fc.array(fc.constantFrom(...UNITS), { maxLength: 8 }), (units) => {
 				const text = units.join("");
-				for (const form of FORMS)
+				for (const form of FORMS) {
 					expect(normalize.call(text, form), form).toBe(own.call(text, form));
+				}
 				expect(normalize.call(text)).toBe(own.call(text));
 			}),
 			{ numRuns: 2000 },
@@ -87,18 +88,22 @@ describe("the normalize it gives", () => {
 	});
 
 	it("leaves U+D7A4, one past the last Hangul syllable, as it is", () => {
-		for (const text of ["힣", "힤", "힤ᆨ"])
-			for (const form of FORMS)
+		for (const text of ["힣", "힤", "힤ᆨ"]) {
+			for (const form of FORMS) {
 				expect(normalize.call(text, form), `${codeUnits(text)} ${form}`).toBe(own.call(text, form));
+			}
+		}
 	});
 
 	it("gives each form as V8's does for every Hangul syllable and the code points around them", () => {
 		const wrong: string[] = [];
 		for (let code = 0xabff; code <= 0xd7a4; code++) {
 			const text = String.fromCharCode(code);
-			for (const form of FORMS)
-				if (normalize.call(text, form) !== own.call(text, form))
+			for (const form of FORMS) {
+				if (normalize.call(text, form) !== own.call(text, form)) {
 					wrong.push(`${codeUnits(text)} ${form}`);
+				}
+			}
 		}
 		expect(wrong).toEqual([]);
 	});
@@ -126,10 +131,11 @@ describe("the normalize it gives", () => {
 			[42, ["NFKD"]],
 			[{ toString: () => "Å" }, ["NFC"]],
 		];
-		for (const [receiver, args] of cases)
+		for (const [receiver, args] of cases) {
 			expect(outcome(() => normalize.apply(receiver, args))).toEqual(
 				outcome(() => own.apply(receiver, args)),
 			);
+		}
 	});
 
 	it("reads its receiver before its form", () => {

@@ -53,7 +53,9 @@
 		const stopRevealing = list.roving.events.on("reveal", (index) =>
 			scheduler.frame(() => {
 				const tab = list.roving.collection.elementAt(index);
-				if (tab) scrollIntoView(tab, node);
+				if (tab) {
+					scrollIntoView(tab, node);
+				}
 			}),
 		);
 		return () => {

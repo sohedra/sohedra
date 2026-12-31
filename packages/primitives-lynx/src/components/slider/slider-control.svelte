@@ -81,7 +81,9 @@
 			Math.abs(place - lastThumb.midpoint) <= lastThumb.size / 2;
 		const grabbed = touched >= 0 && isOnLast ? last : touched;
 		const thumb = thumbs[grabbed];
-		if (thumb) drag.pressThumb(grabbed, place - thumb.midpoint);
+		if (thumb) {
+			drag.pressThumb(grabbed, place - thumb.midpoint);
+		}
 		const pressed = drag.press({ point, kind: "pointer", track, thumbs });
 		if (!pressed) {
 			press = null;
@@ -90,7 +92,9 @@
 		current.track = track;
 		const { proposal } = pressed;
 		focusThumb(proposal.thumbIndex);
-		if (pressed.jump) drag.apply(proposal, REASONS.trackPress, event);
+		if (pressed.jump) {
+			drag.apply(proposal, REASONS.trackPress, event);
+		}
 		for (const report of current.waiting) {
 			// A finger that went up already ended the press: what came after it is another's.
 			if (press !== current) return;
@@ -107,16 +111,23 @@
 		const point = pointOf(event);
 		if (!current || !point) return;
 		const run = () => {
-			if (current.track) report(current.track, point);
+			if (current.track) {
+				report(current.track, point);
+			}
 		};
-		if (current.track) run();
-		else current.waiting.push(run);
+		if (current.track) {
+			run();
+		} else {
+			current.waiting.push(run);
+		}
 	}
 
 	function move(event: LynxTouchEvent | LynxMouseEvent) {
 		onFinger(event, (track, point) => {
 			const proposal = drag.move({ point, track }, event);
-			if (proposal?.didSwap) focusThumb(proposal.thumbIndex);
+			if (proposal?.didSwap) {
+				focusThumb(proposal.thumbIndex);
+			}
 		});
 	}
 
@@ -148,7 +159,9 @@
 		watch(
 			() => slider.disabled,
 			(disabled) => {
-				if (disabled) stop();
+				if (disabled) {
+					stop();
+				}
 			},
 		);
 		return () => {

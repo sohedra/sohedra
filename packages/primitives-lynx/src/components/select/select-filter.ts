@@ -37,7 +37,9 @@ export function selectFilterAction(
 	if (action === "activate") {
 		const item = select.collection.elementAt(select.activeIndex);
 		// Boundary: the keyboard's confirm key presses as Enter does, with an event of its own.
-		if (item) pressItem(item, event as PressEvent);
+		if (item) {
+			pressItem(item, event as PressEvent);
+		}
 	} else if (action === "close") {
 		// Shift+Tab closes the popup and returns focus to the trigger, as in a plain select.
 		const { popup, triggerElement } = select;
@@ -46,7 +48,9 @@ export function selectFilterAction(
 			undefined,
 		);
 		popup.setOpen(false, details);
-		if (triggerElement && !details.isCanceled) lynxPlatform.focus.focus(triggerElement);
+		if (triggerElement && !details.isCanceled) {
+			lynxPlatform.focus.focus(triggerElement);
+		}
 	} else if (action === "edit" || action === "navigate") {
 		// Boundary: these come of a key. One that types only tells the list that the keys lead.
 		listTriggerKeyDown(select, input, event as LynxKeyEvent);

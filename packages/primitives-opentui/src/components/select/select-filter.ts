@@ -40,7 +40,9 @@ export function selectFilterAction(
 	if (!input) return;
 	if (action === "activate") {
 		const item = select.collection.elementAt(select.activeIndex);
-		if (item) pressItem(item, event);
+		if (item) {
+			pressItem(item, event);
+		}
 	} else if (action === "close") {
 		// Shift+Tab closes the popup and returns focus to the trigger, as in a plain select.
 		const { popup, triggerElement } = select;
@@ -49,7 +51,9 @@ export function selectFilterAction(
 			undefined,
 		);
 		popup.setOpen(false, details);
-		if (triggerElement && !details.isCanceled) triggerElement.focus();
+		if (triggerElement && !details.isCanceled) {
+			triggerElement.focus();
+		}
 	} else if (action === "edit" || action === "navigate") {
 		// Boundary: these come of a key. One that types only tells the list that the keys lead.
 		listTriggerKeyDown(select, input, event as KeyEvent);
@@ -90,5 +94,7 @@ export function filterPopupMouseMove(
 	const { popup } = select;
 	const isInside = tree.contains(popup.popupElement, focus.record.element);
 	const isInNested = (popup.tree?.children(popup.nodeId).length ?? 0) > 0;
-	if (popup.open && !isInside && !isInNested) select.filter?.inputElement?.focus();
+	if (popup.open && !isInside && !isInNested) {
+		select.filter?.inputElement?.focus();
+	}
 }

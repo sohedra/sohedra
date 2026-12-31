@@ -396,8 +396,9 @@ describe("Response", () => {
 		expect(response.bodyUsed).toBe(false);
 		const reader = body.getReader();
 		const parts: number[] = [];
-		for (let read = await reader.read(); !read.done; read = await reader.read())
+		for (let read = await reader.read(); !read.done; read = await reader.read()) {
 			parts.push(...read.value);
+		}
 		expect(text(new Uint8Array(parts).buffer)).toBe("streamed");
 		expect(response.bodyUsed).toBe(true);
 		expect(await settled(response.text())).toMatchObject({ error: "TypeError" });
@@ -452,11 +453,12 @@ describe("Response's body, as Fetch reads and tees it", () => {
 			expect(original).toBe(chunk);
 			expect(copied).not.toBe(chunk);
 			expect(Object.getPrototypeOf(copied)).toBe(Object.getPrototypeOf(chunk));
-			if (ArrayBuffer.isView(chunk))
+			if (ArrayBuffer.isView(chunk)) {
 				expect([copied.byteOffset, copied.byteLength]).toEqual([
 					chunk.byteOffset,
 					chunk.byteLength,
 				]);
+			}
 		}
 	});
 

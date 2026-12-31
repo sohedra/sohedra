@@ -113,7 +113,9 @@ export function useFilterInput(
 		isSpaceUsed = event.key === " " && action !== "edit";
 		// A held key presses an item once, and none if it opened the popup.
 		if (event.repeat && action === "activate") return;
-		if (action !== "edit" || isTypingKey(facts)) options().onAction(action, event);
+		if (action !== "edit" || isTypingKey(facts)) {
+			options().onAction(action, event);
+		}
 	}
 	const record = useFocusRecord();
 	const attachments = attachmentProps((element: LynxElement) => {

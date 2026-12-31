@@ -43,7 +43,9 @@ function setup(keepMounted?: boolean) {
 		flushSync();
 		platform.scheduler.runFrames();
 		flushSync();
-		if (panel.presence.transitionStatus === "ending") panel.presence.complete();
+		if (panel.presence.transitionStatus === "ending") {
+			panel.presence.complete();
+		}
 		flushSync();
 	};
 	return { root, panel, select };

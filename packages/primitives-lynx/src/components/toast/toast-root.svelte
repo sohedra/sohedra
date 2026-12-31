@@ -73,8 +73,12 @@
 		void [root.toast.id, root.toast.transitionStatus];
 		untrack(() => {
 			const { measure, reset } = root.lifecycle();
-			if (reset) swipe.reset();
-			if (measure && height !== null) measured(height);
+			if (reset) {
+				swipe.reset();
+			}
+			if (measure && height !== null) {
+				measured(height);
+			}
 		});
 	});
 

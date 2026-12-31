@@ -29,8 +29,12 @@ export function scrollWithEvent(
 	element: HTMLElement,
 	offsets: { top?: number; left?: number },
 ): void {
-	if (offsets.top !== undefined) element.scrollTop = offsets.top;
-	if (offsets.left !== undefined) element.scrollLeft = offsets.left;
+	if (offsets.top !== undefined) {
+		element.scrollTop = offsets.top;
+	}
+	if (offsets.left !== undefined) {
+		element.scrollLeft = offsets.left;
+	}
 	dispatch(element, "scroll");
 }
 

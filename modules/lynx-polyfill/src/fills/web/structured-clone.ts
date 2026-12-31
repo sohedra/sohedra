@@ -45,27 +45,30 @@ export function createStructuredClone(
 			// Boundary: HTML's `transfer` option, which @ungap's types leave out.
 			(options as { transfer?: unknown[] } | undefined)?.transfer ?? [],
 		);
-		if (refused !== undefined)
+		if (refused !== undefined) {
 			throw domException(
 				scope,
 				`structuredClone can't copy a ${refused}: it isn't serializable.`,
 				"DataCloneError",
 			);
+		}
 		try {
 			return cloneStructured(value, options);
 		} catch (error) {
-			if (error instanceof TypeError)
+			if (error instanceof TypeError) {
 				throw domException(
 					scope,
 					`structuredClone can't copy it: ${error.message}.`,
 					"DataCloneError",
 				);
-			if (error instanceof Error && /stack|recursion/i.test(`${error.name} ${error.message}`))
+			}
+			if (error instanceof Error && /stack|recursion/i.test(`${error.name} ${error.message}`)) {
 				throw domException(
 					scope,
 					"structuredClone was given a value nested too deeply to copy.",
 					"DataCloneError",
 				);
+			}
 			throw error;
 		}
 	};
@@ -118,21 +121,35 @@ function platformObjectIn(
 	for (const name of NOT_SERIALIZABLE) {
 		// Boundary: a standard global, which a thread may lack.
 		const found = scope[name];
-		if (typeof found === "function") classes.push([name, found as Function]);
+		if (typeof found === "function") {
+			classes.push([name, found as Function]);
+		}
 	}
 	const seen = new Set<object>();
 	const pending: unknown[] = [value];
 	while (pending.length > 0) {
 		const next = pending.pop();
 		// A transferred object (a `MessagePort`) moves, and is not serialized.
-		if (typeof next !== "object" || next === null || seen.has(next) || transfer.includes(next))
+		if (typeof next !== "object" || next === null || seen.has(next) || transfer.includes(next)) {
 			continue;
+		}
 		seen.add(next);
-		for (const [name, Class] of classes) if (holdsInstance(next, Class)) return name;
-		if (next instanceof Map) for (const [key, item] of next) pending.push(key, item);
-		else if (next instanceof Set) for (const item of next) pending.push(item);
-		else if (Array.isArray(next) || Object.getPrototypeOf(next) === Object.prototype)
-			for (const key of Object.keys(next)) pending.push((next as Record<string, unknown>)[key]);
+		for (const [name, Class] of classes) {
+			if (holdsInstance(next, Class)) return name;
+		}
+		if (next instanceof Map) {
+			for (const [key, item] of next) {
+				pending.push(key, item);
+			}
+		} else if (next instanceof Set) {
+			for (const item of next) {
+				pending.push(item);
+			}
+		} else if (Array.isArray(next) || Object.getPrototypeOf(next) === Object.prototype) {
+			for (const key of Object.keys(next)) {
+				pending.push((next as Record<string, unknown>)[key]);
+			}
+		}
 	}
 	return undefined;
 }

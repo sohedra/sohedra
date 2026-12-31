@@ -28,8 +28,9 @@ function assignAsPrimJs(target: object, ...sources: object[]): object {
 				Object.prototype.propertyIsEnumerable.call(source, key),
 			),
 		];
-		for (const key of keys)
+		for (const key of keys) {
 			(target as Record<PropertyKey, unknown>)[key] = (source as Record<PropertyKey, unknown>)[key];
+		}
 	}
 	return target;
 }

@@ -36,7 +36,9 @@
 
 	function focusThumb(index: number) {
 		const thumb = slider.thumbs.elementAt(index);
-		if (thumb) platform.focus.focus(thumb);
+		if (thumb) {
+			platform.focus.focus(thumb);
+		}
 	}
 
 	function onMouseDown(event: MouseEvent) {
@@ -50,7 +52,9 @@
 		const point = pointOf(event);
 		const thumbs = measureThumbs(elements, slider.vertical, isDisabled);
 		const thumb = thumbs[grabbed];
-		if (thumb) drag.pressThumb(grabbed, (slider.vertical ? point.y : point.x) - thumb.midpoint);
+		if (thumb) {
+			drag.pressThumb(grabbed, (slider.vertical ? point.y : point.x) - thumb.midpoint);
+		}
 		const pressed = drag.press({ point, kind: "pointer", track: measureTrack(control), thumbs });
 		if (!pressed) return;
 		// Else OpenTUI puts focus on what is around the slider, a scrollbox say.
@@ -59,14 +63,18 @@
 		pressing = true;
 		const { proposal } = pressed;
 		focusThumb(proposal.thumbIndex);
-		if (pressed.jump) drag.apply(proposal, REASONS.trackPress, event);
+		if (pressed.jump) {
+			drag.apply(proposal, REASONS.trackPress, event);
+		}
 	}
 
 	function onMouseDrag(event: MouseEvent) {
 		const control = slider.controlElement;
 		if (!pressing || !control) return;
 		const proposal = drag.move({ point: pointOf(event), track: measureTrack(control) }, event);
-		if (proposal?.didSwap) focusThumb(proposal.thumbIndex);
+		if (proposal?.didSwap) {
+			focusThumb(proposal.thumbIndex);
+		}
 	}
 
 	function onMouseUp(event: MouseEvent) {
@@ -86,7 +94,9 @@
 		watch(
 			() => slider.disabled,
 			(disabled) => {
-				if (disabled) stop();
+				if (disabled) {
+					stop();
+				}
 			},
 		);
 		return () => {

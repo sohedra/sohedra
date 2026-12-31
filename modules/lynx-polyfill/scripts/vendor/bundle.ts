@@ -57,11 +57,13 @@ export function vendorNames(): string[] {
 		.filter((file) => file.endsWith(".js"))
 		.map((file) => file.slice(0, -".js".length))
 		.sort();
-	for (const name of Object.keys(PATCHES))
-		if (!names.includes(name))
+	for (const name of Object.keys(PATCHES)) {
+		if (!names.includes(name)) {
 			throw new Error(
 				`PATCHES in scripts/vendor/bundle.ts has fixes for "${name}", which has no entry in scripts/vendor/entries/. Move them to the entry's new name, or delete them.`,
 			);
+		}
+	}
 	return names;
 }
 
@@ -129,14 +131,19 @@ export async function bundleVendor(name: string): Promise<Vendored> {
 		const stats = await new Promise<Rspack.Stats>((resolve, reject) => {
 			compiler.run((error, result) => {
 				compiler.close(() => {});
-				if (error) reject(error);
-				else if (!result) reject(new Error(`Bundling ${name} gave no result.`));
-				else resolve(result);
+				if (error) {
+					reject(error);
+				} else if (!result) {
+					reject(new Error(`Bundling ${name} gave no result.`));
+				} else {
+					resolve(result);
+				}
 			});
 		});
 		const info = stats.toJson({ all: false, errors: true, modules: true, nestedModules: true });
-		if (stats.hasErrors())
+		if (stats.hasErrors()) {
 			throw new Error(`Bundling ${name} failed:\n${info.errors?.map((e) => e.message).join("\n")}`);
+		}
 		const folders = packageFolders(
 			(info.modules ?? []).flatMap((module) => [
 				module.nameForCondition ?? "",
@@ -162,7 +169,9 @@ function packageFolders(files: string[]): Map<string, string> {
 		const at = file.lastIndexOf("node_modules");
 		if (at === -1) continue;
 		const match = /^node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)[\\/]/.exec(file.slice(at));
-		if (match) folders.set(match[1]!.replace(/\\/g, "/"), file.slice(0, at + match[0].length - 1));
+		if (match) {
+			folders.set(match[1]!.replace(/\\/g, "/"), file.slice(0, at + match[0].length - 1));
+		}
 	}
 	return new Map([...folders].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -184,8 +193,9 @@ export function lowerPropertyEscapes(code: string): string {
 		edits.push({ start: token.start, end: token.end, text: `/${lowered}/${flags}` });
 	}
 	let result = code;
-	for (const { start, end, text } of edits.reverse())
+	for (const { start, end, text } of edits.reverse()) {
 		result = result.slice(0, start) + text + result.slice(end);
+	}
 	return result;
 }
 
@@ -194,10 +204,11 @@ function applyPatches(name: string, code: string): string {
 	let result = code;
 	for (const { find, replace } of PATCHES[name] ?? []) {
 		const parts = result.split(find);
-		if (parts.length !== 2)
+		if (parts.length !== 2) {
 			throw new Error(
 				`Bundling ${name} has "${find}" ${parts.length - 1} times, not once, so its fix in PATCHES no longer applies. Check whether the package still needs the fix, then update or delete it in scripts/vendor/bundle.ts.`,
 			);
+		}
 		result = parts.join(replace);
 	}
 	return result;
@@ -225,4 +236,6 @@ async function writeAll(): Promise<void> {
 	}
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await writeAll();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+	await writeAll();
+}

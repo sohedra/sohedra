@@ -32,10 +32,14 @@
 	const attachment = attachmentProps((element) => {
 		const { elements, popup } = combobox;
 		elements.setList(element);
-		if (!positioner) popup.setPositionerElement(element);
+		if (!positioner) {
+			popup.setPositionerElement(element);
+		}
 		return () => {
 			elements.setList(null);
-			if (!positioner) popup.setPositionerElement(null);
+			if (!positioner) {
+				popup.setPositionerElement(null);
+			}
 		};
 	});
 </script>

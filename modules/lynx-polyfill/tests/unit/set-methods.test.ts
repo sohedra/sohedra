@@ -55,12 +55,13 @@ describe("the methods it gives", () => {
 	it("combine and compare sets as V8's do, in V8's order", async () => {
 		await fc.assert(
 			fc.property(values, values, (left, right) => {
-				for (const name of NAMES)
+				for (const name of NAMES) {
 					same(
 						name,
 						() => new Set(left),
 						() => new Set(right),
 					);
+				}
 			}),
 		);
 	});

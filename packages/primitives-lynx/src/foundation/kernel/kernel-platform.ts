@@ -30,7 +30,9 @@ const lynxScheduler: Scheduler = {
 	microtask(callback) {
 		let live = true;
 		queueMicrotask(() => {
-			if (live) callback();
+			if (live) {
+				callback();
+			}
 		});
 		return () => {
 			live = false;
@@ -99,7 +101,9 @@ export const lynxPlatform: Platform<LynxTypes> = {
 				const isMoved = elements.some(
 					(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
 				);
-				if (isMoved) moved();
+				if (isMoved) {
+					moved();
+				}
 			}),
 	},
 	tree,

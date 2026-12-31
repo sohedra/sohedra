@@ -59,7 +59,9 @@ export function useHoverPopup(
 			let opensPopup = false;
 			for (let at = event.target; at && at !== box; at = at.parent) {
 				const element = elementOf(at);
-				if (element && isPopupTrigger(element)) opensPopup = true;
+				if (element && isPopupTrigger(element)) {
+					opensPopup = true;
+				}
 			}
 			hover.pressInside(opensPopup, opensPopup);
 		}
@@ -70,7 +72,9 @@ export function useHoverPopup(
 			listen(positioner, "MouseDown", onMouseDown),
 		];
 		return () => {
-			for (const off of offs) off();
+			for (const off of offs) {
+				off();
+			}
 			hover.stop();
 		};
 	});

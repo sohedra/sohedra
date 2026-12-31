@@ -21,12 +21,13 @@ afterEach(() => {
 /** lynx-core's `Promise`: the engine's, without ES2021's to ES2025's statics. */
 function lynxCorePromise(): PromiseConstructor {
 	class LynxPromise<T> extends Promise<T> {}
-	for (const name of ["any", "allSettled", "withResolvers", "try"])
+	for (const name of ["any", "allSettled", "withResolvers", "try"]) {
 		void Object.defineProperty(LynxPromise, name, {
 			value: undefined,
 			configurable: true,
 			writable: true,
 		});
+	}
 	return LynxPromise;
 }
 
@@ -125,7 +126,9 @@ describe("on a background that lacks them", () => {
 			throw failure;
 		});
 		queue(() => ran++);
-		for (const [, callback] of calls) expect(() => (callback as () => void)()).not.toThrow();
+		for (const [, callback] of calls) {
+			expect(() => (callback as () => void)()).not.toThrow();
+		}
 		expect(caught).toEqual([failure]);
 		expect(ran).toBe(1);
 	});
@@ -167,8 +170,9 @@ describe("on a background that lacks them", () => {
 		const { lynx } = device();
 		// Boundary: ES2024's and ES2025's statics, which this package's types leave out.
 		const statics = lynx.Promise as unknown as Record<string, unknown>;
-		for (const name of ["any", "allSettled", "withResolvers", "try"])
+		for (const name of ["any", "allSettled", "withResolvers", "try"]) {
 			expect(statics[name], name).toBeTypeOf("function");
+		}
 	});
 });
 
@@ -181,8 +185,9 @@ describe("the structuredClone it gives", () => {
 			expect(Object.is(clone(value), value)).toBe(true);
 		}
 		expect(serialize).not.toHaveBeenCalled();
-		for (const value of primitives)
+		for (const value of primitives) {
 			expect(Object.is(deserialize(serialize(value)), value)).toBe(true);
+		}
 	});
 
 	it("hands a symbol, a function and every object to @ungap/structured-clone, with the options", () => {
@@ -221,6 +226,8 @@ describe("on a background that has them", () => {
 		expect(scope).toEqual(before);
 		// Boundary: the statics, read by name.
 		const read = PromiseClass as unknown as Record<string, unknown>;
-		for (const name of Object.keys(statics)) expect(read[name], name).toBe(kept);
+		for (const name of Object.keys(statics)) {
+			expect(read[name], name).toBe(kept);
+		}
 	});
 });

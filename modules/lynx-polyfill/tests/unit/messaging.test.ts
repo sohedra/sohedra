@@ -41,7 +41,9 @@ const turn = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0
  */
 async function arrived(log: unknown[], count: number): Promise<void> {
 	const deadline = Date.now() + 10_000;
-	while (log.length < count && Date.now() < deadline) await turn();
+	while (log.length < count && Date.now() < deadline) {
+		await turn();
+	}
 }
 
 /**
@@ -49,7 +51,9 @@ async function arrived(log: unknown[], count: number): Promise<void> {
  * task of its own, and Node's drops a message to a closed port as it closes.
  */
 async function drained(): Promise<void> {
-	for (let round = 0; round < 10; round++) await turn();
+	for (let round = 0; round < 10; round++) {
+		await turn();
+	}
 }
 
 /** What `run` throws, by name, or `"none"`. */
@@ -256,8 +260,9 @@ describe("the fill", () => {
 	it("puts the three on a thread that lacks them, made on first read", () => {
 		const scope: Record<string, unknown> = { Event, EventTarget, structuredClone };
 		fillMessaging(scope);
-		for (const name of ["MessageChannel", "MessagePort", "MessageEvent"])
+		for (const name of ["MessageChannel", "MessagePort", "MessageEvent"]) {
 			expect(Object.getOwnPropertyDescriptor(scope, name)?.get, name).toBeTypeOf("function");
+		}
 		const Channel = scope["MessageChannel"] as typeof MessageChannel;
 		const { port1, port2 } = new Channel();
 		expect(port1).toBeInstanceOf(scope["MessagePort"] as typeof MessagePort);

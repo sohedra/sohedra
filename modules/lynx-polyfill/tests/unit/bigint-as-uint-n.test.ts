@@ -76,9 +76,10 @@ describe("the asUintN it gives", () => {
 			[8, true],
 			[8, "x"],
 			[8, { valueOf: () => 257n }],
-		] as const)
+		] as const) {
 			expect(outcome(() => asUintN(bits as number, value as bigint))).toEqual(
 				outcome(() => own(bits as number, value as bigint)),
 			);
+		}
 	});
 });

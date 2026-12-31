@@ -31,7 +31,9 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 		const next = view.pressOpen({ press, isAnchor: popup.anchorElement === triggerElement });
 		if (next === null || !triggerElement) return;
 		const isKey = "name" in event;
-		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : "mouse");
+		if (!popup.open) {
+			popup.setOpenMethod(isKey ? "keyboard" : "mouse");
+		}
 		const trigger = view.changeTrigger?.() ?? triggerElement;
 		popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, trigger), {
 			eventType: press,

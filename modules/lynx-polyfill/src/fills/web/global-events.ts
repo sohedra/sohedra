@@ -54,11 +54,12 @@ export function fillGlobalEvents(scope: Scope): void {
 	});
 	// Boundary: the global object's target, which has what an attribute listens with.
 	const listening = { targetOf: () => targetOf() as unknown as Listening };
-	if (!("onerror" in scope))
+	if (!("onerror" in scope)) {
 		Object.defineProperty(scope, "onerror", {
 			...eventHandlerProperty("error", { ...listening, kind: "error" }),
 			enumerable: false,
 		});
+	}
 	setErrorDispatch((error) => {
 		// Boundary: the thread's `ErrorEvent`, this fill's or an engine's.
 		const ErrorEventClass = scope["ErrorEvent"] as ErrorEventClass;
@@ -155,8 +156,9 @@ function createPromiseRejectionEvent(scope: Scope): PromiseRejectionEventClass {
 	const fields = new WeakMap<object, { promise: Promise<unknown>; reason: unknown }>();
 	class PromiseRejectionEventFill extends Base {
 		constructor(type: string, init: PromiseRejectionEventInit) {
-			if (typeof init !== "object" || init === null || typeof init.promise !== "object")
+			if (typeof init !== "object" || init === null || typeof init.promise !== "object") {
 				throw new TypeError("PromiseRejectionEvent takes a promise in its second argument.");
+			}
 			super(type, init);
 			fields.set(this, { promise: init.promise, reason: init.reason });
 		}

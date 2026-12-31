@@ -61,40 +61,46 @@ function scopeProblems(where: string, scope: Record<string, unknown>): string[] 
 		(!Array.isArray(threads) ||
 			threads.length === 0 ||
 			!threads.every((thread) => THREADS.includes(thread as Thread)))
-	)
+	) {
 		problems.push(`${where}: threads must list some of ${THREADS.join(", ")}.`);
+	}
 	if (
 		engines !== undefined &&
 		(!Array.isArray(engines) ||
 			engines.length === 0 ||
 			!engines.every((engine) => names.includes(engine as string)))
-	)
+	) {
 		problems.push(`${where}: engines must list some of ${names.join(", ")}.`);
+	}
 	return problems;
 }
 
 /** What is wrong with a fail group, named `where`. */
 function groupProblems(where: string, group: unknown): string[] {
-	if (typeof group !== "object" || group === null || Array.isArray(group))
+	if (typeof group !== "object" || group === null || Array.isArray(group)) {
 		return [`${where}: a fail group is an object with a note and the expected subtests.`];
+	}
 	// Boundary: a parsed group, checked field by field.
 	const { note, expected, threads, engines, ...rest } = group as Record<string, unknown>;
 	const problems = Object.keys(rest).map((name) => `${where} has an unknown field "${name}".`);
-	if (typeof note !== "string" || note.trim() === "")
+	if (typeof note !== "string" || note.trim() === "") {
 		problems.push(`${where}: fail needs a note with the reason.`);
+	}
 	if (
 		!Array.isArray(expected) ||
 		expected.length === 0 ||
 		!expected.every((name) => typeof name === "string")
-	)
+	) {
 		problems.push(`${where}: fail.expected must list the failing subtests' names.`);
+	}
 	return [...problems, ...scopeProblems(where, { threads, engines })];
 }
 
 /** What is wrong with the rows of a status file, which reads as `value`. */
 export function statusProblems(value: unknown): string[] {
-	if (typeof value !== "object" || value === null || Array.isArray(value))
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
 		return ["The status file is not a JSON object of rows by file name."];
+	}
 	const problems: string[] = [];
 	for (const [key, row] of Object.entries(value)) {
 		const where = `"${key}"`;
@@ -104,17 +110,28 @@ export function statusProblems(value: unknown): string[] {
 		}
 		// Boundary: a parsed row, checked field by field below.
 		const { skip, fail, threads, engines, ...rest } = row as Record<string, unknown>;
-		for (const name of Object.keys(rest)) problems.push(`${where} has an unknown field "${name}".`);
-		if (skip === undefined && fail === undefined)
+		for (const name of Object.keys(rest)) {
+			problems.push(`${where} has an unknown field "${name}".`);
+		}
+		if (skip === undefined && fail === undefined) {
 			problems.push(`${where} has neither skip nor fail.`);
-		if (skip !== undefined && fail !== undefined) problems.push(`${where} has both skip and fail.`);
-		if (skip !== undefined && (typeof skip !== "string" || skip.trim() === ""))
+		}
+		if (skip !== undefined && fail !== undefined) {
+			problems.push(`${where} has both skip and fail.`);
+		}
+		if (skip !== undefined && (typeof skip !== "string" || skip.trim() === "")) {
 			problems.push(`${where}: skip must be its reason.`);
+		}
 		if (Array.isArray(fail)) {
-			if (fail.length === 0) problems.push(`${where}: fail lists no group.`);
-			for (const [index, group] of fail.entries())
+			if (fail.length === 0) {
+				problems.push(`${where}: fail lists no group.`);
+			}
+			for (const [index, group] of fail.entries()) {
 				problems.push(...groupProblems(`${where} fail[${index}]`, group));
-		} else if (fail !== undefined) problems.push(...groupProblems(where, fail));
+			}
+		} else if (fail !== undefined) {
+			problems.push(...groupProblems(where, fail));
+		}
 		problems.push(...scopeProblems(where, { threads, engines }));
 	}
 	return problems;
@@ -161,8 +178,13 @@ export function expectationOf(
 	for (const [key, row] of Object.entries(status)) {
 		if (!keyMatches(key, name) || !appliesIn(row, realm)) continue;
 		skip ??= row.skip;
-		for (const group of groupsOf(row))
-			if (appliesIn(group, realm)) for (const subtest of group.expected) expected.add(subtest);
+		for (const group of groupsOf(row)) {
+			if (appliesIn(group, realm)) {
+				for (const subtest of group.expected) {
+					expected.add(subtest);
+				}
+			}
+		}
 	}
 	return { ...(skip !== undefined && { skip }), expected };
 }
@@ -201,9 +223,11 @@ export function judge(options: {
 }): Verdict {
 	const { status, realm, files, results } = options;
 	const verdict: Verdict = { passed: 0, expectedFailures: 0, skippedFiles: 0, problems: [] };
-	for (const key of Object.keys(status))
-		if (!files.some((file) => keyMatches(key, file)))
+	for (const key of Object.keys(status)) {
+		if (!files.some((file) => keyMatches(key, file))) {
 			verdict.problems.push(`The row "${key}" matches no test file: remove it.`);
+		}
+	}
 	verdict.skippedFiles = files.filter((file) => expectationOf(status, file, realm).skip).length;
 	for (const { file, outcomes } of results) {
 		const { expected } = expectationOf(status, file, realm);
@@ -211,18 +235,23 @@ export function judge(options: {
 		for (const outcome of outcomes) {
 			seen.add(outcome.name);
 			const failureExpected = expected.has(outcome.name);
-			if (outcome.passed && failureExpected)
+			if (outcome.passed && failureExpected) {
 				verdict.problems.push(`${file}: "${outcome.name}" passes: remove it from fail.expected.`);
-			else if (outcome.passed) verdict.passed++;
-			else if (failureExpected) verdict.expectedFailures++;
-			else
+			} else if (outcome.passed) {
+				verdict.passed++;
+			} else if (failureExpected) {
+				verdict.expectedFailures++;
+			} else {
 				verdict.problems.push(
 					`${file}: "${outcome.name}" fails: ${outcome.message ?? "(no message)"}`,
 				);
+			}
 		}
-		for (const name of expected)
-			if (!seen.has(name))
+		for (const name of expected) {
+			if (!seen.has(name)) {
 				verdict.problems.push(`${file}: "${name}" is in fail.expected but did not run: remove it.`);
+			}
+		}
 	}
 	return verdict;
 }

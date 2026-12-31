@@ -73,7 +73,9 @@
 		const input = readMove(event);
 		if (event.defaultPrevented || input === null) return;
 		// A toolbar or tabs around the slider would take the arrow too.
-		if (isRovingMove(input.move)) event.stopPropagation();
+		if (isRovingMove(input.move)) {
+			event.stopPropagation();
+		}
 		slider.inputChange(slider.moveValue(index, input), index, REASONS.keyboard, event);
 		event.preventDefault();
 	}
@@ -83,7 +85,9 @@
 	let box: Renderable | null = null;
 
 	function onSizeChange() {
-		if (box) length = (slider.vertical ? box.height : box.width) || 1;
+		if (box) {
+			length = (slider.vertical ? box.height : box.width) || 1;
+		}
 	}
 
 	function onBlur() {
@@ -106,7 +110,9 @@
 		watch(
 			() => thumb.disabled,
 			(disabled) => {
-				if (disabled) renderable.blur();
+				if (disabled) {
+					renderable.blur();
+				}
 			},
 		);
 		return () => (box = null);

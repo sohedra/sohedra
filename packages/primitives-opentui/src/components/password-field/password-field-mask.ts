@@ -47,14 +47,19 @@ export function maskText(
 			drawing.renderSelf = hidden
 				? function (this: InputRenderable, buffer) {
 						// Without a text there is only the placeholder.
-						if (input.value === "") drawText.call(this, buffer);
-						else drawBullets(input, buffer);
+						if (input.value === "") {
+							drawText.call(this, buffer);
+						} else {
+							drawBullets(input, buffer);
+						}
 					}
 				: drawText;
 			input.refreshHooks();
 			input.selectable = !hidden;
 			// What is selected already could still be copied.
-			if (hidden && input.hasSelection()) renderer.clearSelection();
+			if (hidden && input.hasSelection()) {
+				renderer.clearSelection();
+			}
 		});
 		return () => {
 			drawing.renderSelf = drawText;

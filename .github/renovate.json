@@ -51,6 +51,16 @@
 			"automerge": false
 		},
 		{
+			"description": "A new version of these can change the layout or report new errors, so they get their own pull request.",
+			"matchPackageNames": ["oxfmt", "oxlint", "oxlint-plugin-eslint"],
+			"groupName": "oxc"
+		},
+		{
+			"description": "7.1 rejects a tsconfig with `contentMappers`. Remove this rule once oxlint can run content mappers.",
+			"matchPackageNames": ["oxlint-tsgolint"],
+			"allowedVersions": "<7.1"
+		},
+		{
 			"description": "The supported Node.js versions change by hand.",
 			"matchDepTypes": ["engines"],
 			"enabled": false

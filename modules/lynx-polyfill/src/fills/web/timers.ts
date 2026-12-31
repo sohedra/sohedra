@@ -7,6 +7,9 @@ import { installEager } from "../install.ts";
 
 /** @workaround web-global-timers kind=lynx-gap delete-when="Lynx's background thread has its timers on the global object" */
 export function fillTimers(scope: Scope, timers: ThreadTimers): void {
-	for (const [name, timer] of Object.entries(timers))
-		if (typeof timer === "function") installEager(scope, name, timer);
+	for (const [name, timer] of Object.entries(timers)) {
+		if (typeof timer === "function") {
+			installEager(scope, name, timer);
+		}
+	}
 }

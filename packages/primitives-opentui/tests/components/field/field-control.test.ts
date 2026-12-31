@@ -204,7 +204,9 @@ describe("Field.Control", () => {
 				inForm: true,
 				control: {
 					onKeyDown: (key) => {
-						if (key.name === "return" || key.name === "x") key.preventDefault();
+						if (key.name === "return" || key.name === "x") {
+							key.preventDefault();
+						}
 					},
 				},
 			});

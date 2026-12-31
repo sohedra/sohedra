@@ -56,17 +56,23 @@
 		return scheduler.frame(() => {
 			const { activeIndex, collection } = combobox;
 			const item = activeIndex === null ? null : collection.elementAt(activeIndex);
-			if (item) terminalListFocus.scrollItem(item);
+			if (item) {
+				terminalListFocus.scrollItem(item);
+			}
 		});
 	});
 	// The list, and without a Positioner (inline) the positioned element itself.
 	const attachment = attachmentProps((element) => {
 		const { elements, popup } = combobox;
 		elements.setList(element);
-		if (!positioner) popup.setPositionerElement(element);
+		if (!positioner) {
+			popup.setPositionerElement(element);
+		}
 		return () => {
 			elements.setList(null);
-			if (!positioner) popup.setPositionerElement(null);
+			if (!positioner) {
+				popup.setPositionerElement(null);
+			}
 		};
 	});
 </script>

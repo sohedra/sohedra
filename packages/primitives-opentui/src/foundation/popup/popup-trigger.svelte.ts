@@ -81,13 +81,17 @@ export function usePopupTrigger<
 		? useFocusOpen(() => ({ popup, triggerElement: element, enabled: !options().disabled }))
 		: undefined;
 	const pressed = (event: PressEvent) => {
-		if (options().dismissEnabled !== false) popup.dismiss.triggerPress(event);
+		if (options().dismissEnabled !== false) {
+			popup.dismiss.triggerPress(event);
+		}
 	};
 	// Enter and Space press a trigger too, whatever it is drawn as.
 	const closing = {
 		onMouseDown: pressed,
 		onKeyDown(event: KeyEvent) {
-			if (readPressKey(event)) pressed(event);
+			if (readPressKey(event)) {
+				pressed(event);
+			}
 		},
 	};
 
@@ -114,7 +118,9 @@ export function usePopupTrigger<
 		},
 		press(event, open) {
 			// Recorded before the open change: the popup's initial focus reads it.
-			if (!popup.open) popup.setOpenMethod("name" in event ? "keyboard" : "mouse");
+			if (!popup.open) {
+				popup.setOpenMethod("name" in event ? "keyboard" : "mouse");
+			}
 			// Boundary: a handler runs on the attached box.
 			open(element!);
 		},

@@ -33,9 +33,15 @@ export class CoreHeaders {
 	readonly map: Map<string, string> = new Map();
 
 	constructor(init?: Record<string, string> | CoreHeaders) {
-		if (init instanceof CoreHeaders) for (const [key, value] of init.map) this.map.set(key, value);
-		else if (init)
-			for (const name of Object.getOwnPropertyNames(init)) this.map.set(name, init[name]!);
+		if (init instanceof CoreHeaders) {
+			for (const [key, value] of init.map) {
+				this.map.set(key, value);
+			}
+		} else if (init) {
+			for (const name of Object.getOwnPropertyNames(init)) {
+				this.map.set(name, init[name]!);
+			}
+		}
 	}
 
 	get(name: string): string | null {
@@ -84,15 +90,17 @@ export class CoreRequest {
 		this.url = String(input);
 		this.headers = new CoreHeaders(options.headers);
 		this.method = (options.method || "GET").toUpperCase();
-		if ((this.method === "GET" || this.method === "HEAD") && options.body)
+		if ((this.method === "GET" || this.method === "HEAD") && options.body) {
 			throw new TypeError("Body not allowed for GET or HEAD requests");
+		}
 		this.signal = options.signal ?? quietSignal;
 		this.lynxExtension = options.lynxExtension ?? {};
 		if (!this.headers.get("Content-Type")) {
-			if (typeof options.body === "string")
+			if (typeof options.body === "string") {
 				this.headers.set("Content-Type", "text/plain;charset=UTF-8");
-			else if (!isArrayBuffer(options.body))
+			} else if (!isArrayBuffer(options.body)) {
 				this.headers.set("Content-Type", "text/plain;charset=UTF-8");
+			}
 		}
 		this._arrayBuffer = isArrayBuffer(options.body)
 			? options.body.slice(0)
@@ -131,8 +139,9 @@ export class CoreReceiver {
 			const process = (): void => {
 				this.wake = undefined;
 				if (this.error) return reject(this.error);
-				if (this.cancelled || (this.done && this.chunks.length === 0))
+				if (this.cancelled || (this.done && this.chunks.length === 0)) {
 					return resolve({ done: true, value: undefined });
+				}
 				if (this.chunks.length > 0) return resolve({ done: false, value: this.chunks.shift() });
 				this.wake = process;
 			};
@@ -169,16 +178,19 @@ export class CoreResponse {
 
 	constructor(body: unknown, options: NativeResponse, streaming?: boolean) {
 		this.status = options.status === undefined ? 200 : options.status;
-		if (this.status < 200 || this.status > 599)
+		if (this.status < 200 || this.status > 599) {
 			throw new RangeError(
 				"Failed to construct 'Response': The status provided (0) is outside the range [200, 599].",
 			);
+		}
 		this.statusText = options.statusText ?? "";
 		this.headers = new CoreHeaders(options.headers);
 		this.url = options.url ?? "";
 		this.lynxExtension = options.lynxExtension ?? {};
 		this.bytes = isArrayBuffer(body) ? body.slice(0) : new ArrayBuffer(0);
-		if (body instanceof CoreReceiver && streaming) this.stream = body;
+		if (body instanceof CoreReceiver && streaming) {
+			this.stream = body;
+		}
 	}
 
 	async arrayBuffer(): Promise<ArrayBuffer> {

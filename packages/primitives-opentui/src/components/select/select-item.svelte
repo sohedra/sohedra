@@ -64,7 +64,9 @@
 	});
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) event.preventDefault();
+		if (item.keyDown(keyFactsOf(event).key)) {
+			event.preventDefault();
+		}
 	};
 	function onPress(event: PressEvent) {
 		const isKey = "name" in event;

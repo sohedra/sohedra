@@ -187,13 +187,17 @@ ${body}
 				results: new Map(),
 			};
 			methods.set(name, method);
-			if (tag !== undefined) method.tags.add(`\`<${tag}>\``);
+			if (tag !== undefined) {
+				method.tags.add(`\`<${tag}>\``);
+			}
 			const { params, result } = this.methodForm(member("params"), member("success"));
 			for (const [forms, form] of [
 				[method.params, params],
 				[method.results, result],
 			] as const) {
-				if (!forms.has(withoutComments(form))) forms.set(withoutComments(form), form);
+				if (!forms.has(withoutComments(form))) {
+					forms.set(withoutComments(form), form);
+				}
 			}
 		};
 		for (const element of this.propertiesOf("UIMethods")) {
@@ -206,7 +210,9 @@ ${body}
 			const [method] = this.checker
 				.getPropertiesOfType(type)
 				.filter(({ name }) => name === "method");
-			if (!known.has(this.print(this.typeOfMember(method)).slice(1, -1))) add(type);
+			if (!known.has(this.print(this.typeOfMember(method)).slice(1, -1))) {
+				add(type);
+			}
 		}
 		return [
 			"/**",
@@ -387,7 +393,9 @@ ${body}
 		const lines = (own === "" ? instead.trim() : own).split("\n").map((line) => line.trim());
 		const versions = new Map<string, string>();
 		for (const { name, text = "" } of symbol.getJsDocTags(this.checker)) {
-			if (PLATFORMS.includes(name)) versions.set(name, text.trim());
+			if (PLATFORMS.includes(name)) {
+				versions.set(name, text.trim());
+			}
 			if (["defaultValue", "deprecated", "experimental"].includes(name)) {
 				lines.push(`@${name} ${text.trim()}`.trim());
 			}
@@ -398,7 +406,9 @@ ${body}
 		const since = PLATFORMS.filter((name) => (versions.get(name) ?? "false") !== "false").map(
 			(name) => `${name} ${versions.get(name)}`.trim(),
 		);
-		if (since.length > 0) lines.push(`@since ${since.join(", ")}`);
+		if (since.length > 0) {
+			lines.push(`@since ${since.join(", ")}`);
+		}
 		const kept = lines.filter(
 			(line, index) => line !== "" || (index > 0 && lines[index - 1] !== ""),
 		);
@@ -444,7 +454,9 @@ function namedTypes(program: Program): ReadonlyMap<string, NamedType> {
 			// Boundary: each of these kinds has a name.
 			const named = node as unknown as NamedType;
 			const name = named.name.getText();
-			if (!found.has(name) || file.includes("/common/")) found.set(name, named);
+			if (!found.has(name) || file.includes("/common/")) {
+				found.set(name, named);
+			}
 		}
 	}
 	return found;

@@ -35,10 +35,11 @@ describe("the vendored modules", () => {
 	it("start with the license of each package in them", () => {
 		for (const [name, { code, packages }] of bundles) {
 			expect(packages.length, name).toBeGreaterThan(0);
-			for (const pkg of packages)
+			for (const pkg of packages) {
 				expect(code, `${name}: ${pkg}`).toContain(
 					`/*!\n * ${pkg} ${manifest.devDependencies[pkg]} (`,
 				);
+			}
 		}
 	});
 
@@ -53,8 +54,9 @@ describe("the vendored modules", () => {
 
 	it("are credited in NOTICE, each package with its version", () => {
 		for (const { packages } of bundles.values()) {
-			for (const pkg of packages)
+			for (const pkg of packages) {
 				expect(notice, pkg).toContain(`- ${pkg} ${manifest.devDependencies[pkg]}`);
+			}
 		}
 	});
 

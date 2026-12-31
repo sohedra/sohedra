@@ -34,7 +34,9 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 /** Each character code's value in the alphabet, or -1. */
 const VALUES: Int16Array = (() => {
 	const values = new Int16Array(128).fill(-1);
-	for (let index = 0; index < ALPHABET.length; index++) values[ALPHABET.charCodeAt(index)] = index;
+	for (let index = 0; index < ALPHABET.length; index++) {
+		values[ALPHABET.charCodeAt(index)] = index;
+	}
 	return values;
 })();
 
@@ -58,7 +60,9 @@ function domString(name: string, args: unknown[]): string {
 export function createAtob(scope: Scope): (data: string) => string {
 	return function atob(...args: unknown[]): string {
 		let data = domString("atob", args).replace(WHITESPACE, "");
-		if (data.length % 4 === 0) data = data.replace(/==?$/, "");
+		if (data.length % 4 === 0) {
+			data = data.replace(/==?$/, "");
+		}
 		const fail = (): Error =>
 			invalidCharacter(scope, "atob was given a string that is not correctly encoded base64.");
 		if (data.length % 4 === 1) throw fail();
@@ -89,8 +93,9 @@ export function createBtoa(scope: Scope): (data: string) => string {
 			const first = data.charCodeAt(index);
 			const second = index + 1 < data.length ? data.charCodeAt(index + 1) : 0;
 			const third = index + 2 < data.length ? data.charCodeAt(index + 2) : 0;
-			if (first > 0xff || second > 0xff || third > 0xff)
+			if (first > 0xff || second > 0xff || third > 0xff) {
 				throw invalidCharacter(scope, "btoa was given a character outside Latin-1.");
+			}
 			const group = (first << 16) | (second << 8) | third;
 			output +=
 				ALPHABET[(group >> 18) & 63]! +

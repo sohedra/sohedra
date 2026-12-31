@@ -19,8 +19,9 @@ function source(): ReadableStream<Uint8Array> {
 	const chunk = new Uint8Array(CHUNK).map((_, index) => index % 251);
 	return new streams.ReadableStream<Uint8Array>({
 		pull(controller) {
-			if (sent >= TOTAL) controller.close();
-			else {
+			if (sent >= TOTAL) {
+				controller.close();
+			} else {
 				controller.enqueue(chunk.slice());
 				sent += CHUNK;
 			}
@@ -32,8 +33,9 @@ function source(): ReadableStream<Uint8Array> {
 async function drain(stream: ReadableStream<Uint8Array>): Promise<number> {
 	const reader = stream.getReader();
 	let bytes = 0;
-	for (let read = await reader.read(); !read.done; read = await reader.read())
+	for (let read = await reader.read(); !read.done; read = await reader.read()) {
 		bytes += read.value.byteLength;
+	}
 	return bytes;
 }
 
@@ -76,8 +78,11 @@ describe.skipIf(onSharedRunner)("the heavy fills' speed", () => {
 		const pattern = new URLPattern({ pathname: "/users/:id/posts/:post(\\d+)" });
 		const took = await timed(async () => {
 			let matched = 0;
-			for (let index = 0; index < 20_000; index++)
-				if (pattern.test(`https://example.com/users/u${index}/posts/${index}`)) matched++;
+			for (let index = 0; index < 20_000; index++) {
+				if (pattern.test(`https://example.com/users/u${index}/posts/${index}`)) {
+					matched++;
+				}
+			}
 			expect(matched).toBe(20_000);
 		});
 		expect(took).toBeLessThan(1500);

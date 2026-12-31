@@ -46,8 +46,6 @@ import type { MenuFilterMode } from "./menu-filter-mode.svelte.js";
 import type { MenuHandle } from "./menu-handle.js";
 import type { MenuPressGesture } from "./menu-press-gesture.svelte.js";
 
-/* oxlint-disable max-lines -- One idea: Menu's types, public and internal, in the one file its folder keeps them. */
-
 /** The state of Menu.Root, which its `children` receive. */
 export interface MenuRootState {}
 

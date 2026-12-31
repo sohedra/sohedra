@@ -147,7 +147,9 @@ describe("Avatar.Image", () => {
 			const seen = new Set<string>();
 			const record = () => {
 				for (const state of ["data-loading", "data-ending-style"]) {
-					if (image.hasAttribute(state)) seen.add(state);
+					if (image.hasAttribute(state)) {
+						seen.add(state);
+					}
 				}
 			};
 			const observer = new MutationObserver(record);

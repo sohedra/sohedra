@@ -65,11 +65,15 @@
 	// 4. Own wiring
 	// OpenTUI has no disabled field: a focusable disabled one keeps focus and takes no text.
 	const keepText = (event: KeyEvent | PasteEvent) => {
-		if (item.disabled && !("name" in event && event.name === "tab")) event.preventDefault();
+		if (item.disabled && !("name" in event && event.name === "tab")) {
+			event.preventDefault();
+		}
 	};
 	// Nor does a click give it focus.
 	const keepFocus = (event: MouseEvent) => {
-		if (item.disabled) event.preventDefault();
+		if (item.disabled) {
+			event.preventDefault();
+		}
 	};
 	const own = mergePropsN([
 		{

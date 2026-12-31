@@ -55,7 +55,9 @@ export function positionMeasure(arrow: LynxElement | null, rtl = false): Positio
 			const whole = area ?? clipping;
 			// The keyboard covers the end of the page.
 			clipping = { ...whole, height: whole.height - keyboard.current.height };
-			if (isElementAnchor(target)) measured.set(target, anchor);
+			if (isElementAnchor(target)) {
+				measured.set(target, anchor);
+			}
 			measured.set(floating, popup);
 			return { reference: anchor, floating: { ...popup, x: 0, y: 0 } };
 		},

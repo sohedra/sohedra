@@ -77,7 +77,9 @@
 	function ontap(event: PressEvent) {
 		const isKey = event.type === "keydown";
 		// The whole press was on the item.
-		if (!isKey) item.pressStarted(isPhone() ? "touch" : "mouse");
+		if (!isKey) {
+			item.pressStarted(isPhone() ? "touch" : "mouse");
+		}
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);
 	}
 	/** Where the mouse was last, down the page. */

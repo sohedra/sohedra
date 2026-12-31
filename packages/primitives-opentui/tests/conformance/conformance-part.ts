@@ -134,7 +134,9 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 				const heard: string[] = [];
 				const onPress = (event: SohedraEvent<object>) => {
 					heard.push("user");
-					if (prevent) event.preventSohedraHandler();
+					if (prevent) {
+						event.preventSohedraHandler();
+					}
 				};
 				const { app, box } = await renderPart({ partProps: { onPress } });
 				box()!.focus();

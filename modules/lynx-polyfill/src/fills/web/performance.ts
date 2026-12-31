@@ -26,8 +26,9 @@ export function fillPerformance(scope: Scope): void {
 		"PerformanceEntry",
 		"PerformanceMark",
 		"PerformanceMeasure",
-	] as const)
+	] as const) {
 		installLazy(scope, name, () => make()[name], isFunction);
+	}
 }
 
 const isFunction = (existing: unknown): boolean => typeof existing === "function";
@@ -122,12 +123,14 @@ export function createPerformance(
 			} finally {
 				constructing = false;
 			}
-			if (args.length === 0)
+			if (args.length === 0) {
 				throw new TypeError("PerformanceMark takes a name, and none was given.");
+			}
 			const [name, options] = args;
 			// Web IDL: a dictionary is an object, `undefined` or `null`, and nothing else.
-			if (options !== undefined && options !== null && typeof options !== "object")
+			if (options !== undefined && options !== null && typeof options !== "object") {
 				throw new TypeError("PerformanceMark takes an object of options as its second argument.");
+			}
 			const startTime = options?.startTime ?? now();
 			if (startTime < 0) throw new TypeError("A PerformanceMark's startTime can't be negative.");
 			fields.set(this, {
@@ -185,8 +188,9 @@ export function createPerformance(
 	const clear = (entryType: string, name?: string): void => {
 		for (let index = entries.length - 1; index >= 0; index--) {
 			const found = read(entries[index]!);
-			if (found.entryType === entryType && (name === undefined || found.name === name))
+			if (found.entryType === entryType && (name === undefined || found.name === name)) {
 				entries.splice(index, 1);
+			}
 		}
 	};
 
@@ -236,25 +240,36 @@ export function createPerformance(
 					duration !== undefined ||
 					options.detail !== undefined
 				) {
-					if (end !== undefined)
+					if (end !== undefined) {
 						throw new TypeError("performance.measure takes options or an end mark, not both.");
-					if (from === undefined && to === undefined)
+					}
+					if (from === undefined && to === undefined) {
 						throw new TypeError("performance.measure takes a start or an end in its options.");
-					if (from !== undefined && to !== undefined && duration !== undefined)
+					}
+					if (from !== undefined && to !== undefined && duration !== undefined) {
 						throw new TypeError(
 							"performance.measure takes two of start, end and duration, not three.",
 						);
+					}
 				}
-				if (to !== undefined) endTime = timeOf(to, "measure");
-				else if (from !== undefined && duration !== undefined)
+				if (to !== undefined) {
+					endTime = timeOf(to, "measure");
+				} else if (from !== undefined && duration !== undefined) {
 					endTime = timeOf(from, "measure") + duration;
-				if (from !== undefined) startTime = timeOf(from, "measure");
-				else if (duration !== undefined && to !== undefined) startTime = endTime - duration;
+				}
+				if (from !== undefined) {
+					startTime = timeOf(from, "measure");
+				} else if (duration !== undefined && to !== undefined) {
+					startTime = endTime - duration;
+				}
 				detail = cloneDetail(scope, options.detail);
-			} else if (start !== undefined && typeof start !== "object")
+			} else if (start !== undefined && typeof start !== "object") {
 				startTime = timeOf(`${start}`, "measure");
+			}
 			// The positional marks are names (User Timing's `DOMString`), never times.
-			if (end !== undefined) endTime = timeOf(`${end}`, "measure");
+			if (end !== undefined) {
+				endTime = timeOf(`${end}`, "measure");
+			}
 			const measure = entry(PerformanceMeasureFill, {
 				name: `${name}`,
 				entryType: "measure",

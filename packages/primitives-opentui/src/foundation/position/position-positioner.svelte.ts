@@ -56,7 +56,9 @@ export function usePositioner(
 	$effect(() => {
 		const target = options().anchor ?? popup.anchorElement;
 		const arrow = positioner.arrowElement;
-		if (!popup.mounted) kept = null;
+		if (!popup.mounted) {
+			kept = null;
+		}
 		if (!popup.mounted || !element || !target) return;
 		const request = {
 			...options().placement,
@@ -76,10 +78,14 @@ export function usePositioner(
 				if (!live) return;
 				// An anchor that is gone has no place: the popup stays where it was, if it was placed.
 				if (anchorBox?.isDestroyed && positioner.position.isPositioned) return;
-				if (keepsPlacement(request.lazyFlip ?? false, requested, rendered)) kept = rendered;
+				if (keepsPlacement(request.lazyFlip ?? false, requested, rendered)) {
+					kept = rendered;
+				}
 				const around = box.parent as Renderable | null;
 				origin = { x: around?.screenX ?? 0, y: around?.screenY ?? 0 };
-				if (!samePosition(positioner.position, position)) positioner.setPosition(position);
+				if (!samePosition(positioner.position, position)) {
+					positioner.setPosition(position);
+				}
 			});
 		};
 		placeNow = update;

@@ -98,7 +98,9 @@ export function useMenuFilterSubmenu(
 	watch(
 		() => popup.open && tree.contains(popup.positionerElement, focus.record.element),
 		(isInside) => {
-			if (isInside) parent.highlight(null);
+			if (isInside) {
+				parent.highlight(null);
+			}
 		},
 		{ lazy: true },
 	);

@@ -54,7 +54,9 @@ export function useFieldValueControl(
 		watch(
 			() => store.disabled,
 			(disabled) => {
-				if (disabled) renderable.blur();
+				if (disabled) {
+					renderable.blur();
+				}
 			},
 		);
 		return () => {

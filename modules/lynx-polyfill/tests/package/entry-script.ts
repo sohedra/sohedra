@@ -96,9 +96,13 @@ export async function bundleEntry(options: {
 		const stats = await new Promise<Rspack.Stats>((resolve, reject) => {
 			compiler.run((error, result) => {
 				compiler.close(() => {});
-				if (error) reject(error);
-				else if (!result) reject(new Error(`Bundling ${PACKAGE_NAME}${subpath} gave no result.`));
-				else resolve(result);
+				if (error) {
+					reject(error);
+				} else if (!result) {
+					reject(new Error(`Bundling ${PACKAGE_NAME}${subpath} gave no result.`));
+				} else {
+					resolve(result);
+				}
 			});
 		});
 		if (stats.hasErrors()) {
@@ -132,9 +136,12 @@ export function threadRealm(thread: Thread): { context: vm.Context; reports: unk
 	if (thread === "background") {
 		lynx["queueMicrotask"] = queueMicrotask;
 		own["SystemInfo"] = systemInfo;
-	} else lynx["SystemInfo"] = systemInfo;
+	} else {
+		lynx["SystemInfo"] = systemInfo;
+	}
 	// The realm's own `process` is absent, as on a device: the package reads it as a production build.
-	for (const [name, value] of Object.entries(own))
+	for (const [name, value] of Object.entries(own)) {
 		Object.defineProperty(context, name, { value, writable: true, configurable: true });
+	}
 	return { context, reports };
 }

@@ -181,8 +181,9 @@ describe("Performance as WPT checks it", () => {
 
 	it("refuses mark options that are not an object", () => {
 		const { performance } = timed();
-		for (const options of [123, Number.NaN, "x"])
+		for (const options of [123, Number.NaN, "x"]) {
 			expect(() => performance.mark("m", options as never)).toThrow(TypeError);
+		}
 		expect(() => performance.mark("m", null as never)).not.toThrow();
 	});
 });

@@ -31,8 +31,9 @@ interface Capability {
 export function fillLynxPromise(readLynx: () => ThreadLynx): void {
 	const lynxPromise = readLynx().Promise;
 	if (typeof lynxPromise !== "function") return;
-	for (const name of ["any", "allSettled", "withResolvers", "try"] as const)
+	for (const name of ["any", "allSettled", "withResolvers", "try"] as const) {
 		installEager(lynxPromise, name, STATICS[name], isFunction);
+	}
 	installEager(lynxPromise.prototype, "finally", createFinally(lynxPromise), passesOnFinally);
 }
 
@@ -53,10 +54,11 @@ function passesOnFinally(existing: unknown): boolean {
 function createFinally(fallback: PromiseClass): (onFinally?: unknown) => Promise<unknown> {
 	return {
 		finally(this: unknown, onFinally?: unknown): Promise<unknown> {
-			if ((typeof this !== "object" && typeof this !== "function") || this === null)
+			if ((typeof this !== "object" && typeof this !== "function") || this === null) {
 				throw new TypeError(
 					"Promise.prototype.finally was called on a value that is not an object.",
 				);
+			}
 			// Boundary: a thenable's own `then` and `constructor`, read by name.
 			const promise = this as {
 				then: (...args: unknown[]) => Promise<unknown>;
@@ -82,18 +84,21 @@ const isFunction = (existing: unknown): boolean => typeof existing === "function
 
 /** `NewPromiseCapability(C)`. */
 function capability(C: PromiseClass): Capability {
-	if (typeof C !== "function")
+	if (typeof C !== "function") {
 		throw new TypeError("A Promise static was called on a non-constructor.");
+	}
 	let resolve: Capability["resolve"] | undefined;
 	let reject: Capability["reject"] | undefined;
 	const promise = new C((resolveWith, rejectWith) => {
-		if (resolve !== undefined || reject !== undefined)
+		if (resolve !== undefined || reject !== undefined) {
 			throw new TypeError("A promise's executor was called twice.");
+		}
 		resolve = resolveWith;
 		reject = rejectWith;
 	});
-	if (typeof resolve !== "function" || typeof reject !== "function")
+	if (typeof resolve !== "function" || typeof reject !== "function") {
 		throw new TypeError("A promise's executor was not given its resolve and reject functions.");
+	}
 	return { promise, resolve, reject };
 }
 
@@ -117,7 +122,9 @@ const STATICS = {
 			const errors: unknown[] = [];
 			let remaining = 1;
 			const settle = () => {
-				if (--remaining === 0) reject(new AggregateError(errors, "All promises were rejected"));
+				if (--remaining === 0) {
+					reject(new AggregateError(errors, "All promises were rejected"));
+				}
 			};
 			for (const value of iterable) {
 				const index = errors.length;
@@ -146,7 +153,9 @@ const STATICS = {
 			const results: PromiseSettledResult<unknown>[] = [];
 			let remaining = 1;
 			const settle = () => {
-				if (--remaining === 0) resolve(results);
+				if (--remaining === 0) {
+					resolve(results);
+				}
 			};
 			for (const value of iterable) {
 				const index = results.length;

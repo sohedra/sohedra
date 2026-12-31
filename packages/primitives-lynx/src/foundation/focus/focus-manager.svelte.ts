@@ -45,7 +45,9 @@ export function useFocusManager(
 	/** The focus to return once the popup is gone: until then a modal one keeps it. */
 	let pending: (() => void) | null = null;
 	function returnSoon() {
-		if (pending) scheduler.timeout(pending, SETTLES_AFTER);
+		if (pending) {
+			scheduler.timeout(pending, SETTLES_AFTER);
+		}
 		pending = null;
 	}
 
@@ -132,8 +134,11 @@ export function useFocusManager(
 			focus: {
 				record: focus.record,
 				focus(target) {
-					if (!isPhone() || target !== popup.popupElement) askFocus(target);
-					else void firstText(target).then((text) => askFocus(text ?? target));
+					if (!isPhone() || target !== popup.popupElement) {
+						askFocus(target);
+					} else {
+						void firstText(target).then((text) => askFocus(text ?? target));
+					}
 				},
 			},
 		},

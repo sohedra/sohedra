@@ -14,7 +14,9 @@ export function useEscapeClaim(isNeeded: () => boolean): void {
 		if (!needed) return;
 		const layer = nextLayer();
 		const claim = (key: KeyEvent) => {
-			if (key.name === "escape") claimLayer(key, layer);
+			if (key.name === "escape") {
+				claimLayer(key, layer);
+			}
 		};
 		renderer.keyInput.prependListener("keypress", claim);
 		return () => void renderer.keyInput.off("keypress", claim);

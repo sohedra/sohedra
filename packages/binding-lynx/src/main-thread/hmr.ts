@@ -43,7 +43,7 @@ function read(url: string, text: string): unknown {
 	if (url.endsWith(".json")) return JSON.parse(text);
 	const exports = {};
 	// Lynx runs a script it loads as text the same way (`QuickContext::EvalBuf`).
-	// oxlint-disable-next-line no-new-func, typescript/no-implied-eval
+	// oxlint-disable-next-line typescript/no-implied-eval
 	new Function("exports", text)(exports);
 	return exports;
 }

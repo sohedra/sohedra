@@ -45,12 +45,17 @@ export function comboboxInputKeyDown(
 		const action = editing.move(move, text);
 		if (action === "ignore") return;
 		stop(event);
-		if (action === "caret") moveCaret(facts.input, move.move === "last");
-		else chips?.elementAt(chips.size - 1)?.focus();
+		if (action === "caret") {
+			moveCaret(facts.input, move.move === "last");
+		} else {
+			chips?.elementAt(chips.size - 1)?.focus();
+		}
 		return;
 	}
 	if (key.key === "Escape") {
-		if (editing.escape(key, text, event)) event.stopPropagation();
+		if (editing.escape(key, text, event)) {
+			event.stopPropagation();
+		}
 		return;
 	}
 	if (key.key === "Backspace") {
@@ -72,6 +77,8 @@ export function comboboxInputKeyDown(
 		combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
 	} else if (press !== "ignore") {
 		stop(event);
-		if (press === "select") pressHighlighted(combobox, event);
+		if (press === "select") {
+			pressHighlighted(combobox, event);
+		}
 	}
 }

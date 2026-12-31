@@ -55,7 +55,9 @@ export function fillMainThread(targets: MainThreadTargets = { scope: globalScope
 	fillReflectToStringTag();
 	fillBigIntAsUintN();
 	const console = targets.console ?? readConsole();
-	if (console) fillConsole(console);
+	if (console) {
+		fillConsole(console);
+	}
 	fillDOMException(scope);
 	fillEvents(scope);
 	fillGlobalEvents(scope);

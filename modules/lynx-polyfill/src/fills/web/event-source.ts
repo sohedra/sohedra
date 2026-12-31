@@ -106,8 +106,9 @@ export function createEventSource(
 		const Message = scope["MessageEvent"] as MessageEventClass | undefined;
 		if (typeof Message === "function") return new Message(type, fields);
 		const event = new (scope["Event"] as EventClass)(type);
-		for (const [key, value] of Object.entries({ ...fields, source: null, ports: [] }))
+		for (const [key, value] of Object.entries({ ...fields, source: null, ports: [] })) {
 			Object.defineProperty(event, key, { value, enumerable: true });
+		}
 		return event;
 	};
 
@@ -132,7 +133,9 @@ export function createEventSource(
 		if (state.readyState !== CONNECTING) return;
 		state.timer = readTimers().setTimeout(() => {
 			state.timer = undefined;
-			if (state.readyState === CONNECTING) connect(source, state);
+			if (state.readyState === CONNECTING) {
+				connect(source, state);
+			}
 		}, state.reconnectionTime);
 	};
 
@@ -146,7 +149,9 @@ export function createEventSource(
 			Accept: "text/event-stream",
 			"Cache-Control": "no-store",
 		};
-		if (state.lastEventId !== "") headers["Last-Event-ID"] = headerValueOf(state.lastEventId);
+		if (state.lastEventId !== "") {
+			headers["Last-Event-ID"] = headerValueOf(state.lastEventId);
+		}
 		const parser = createParser({
 			maxBufferSize: maxEventSize,
 			onId: (id) => {
@@ -156,10 +161,14 @@ export function createEventSource(
 				state.reconnectionTime = milliseconds;
 			},
 			onEvent: ({ event, data }) => {
-				if (current()) source.dispatchEvent(messageEvent(event ?? "message", data, state));
+				if (current()) {
+					source.dispatchEvent(messageEvent(event ?? "message", data, state));
+				}
 			},
 			onError: (error) => {
-				if (error.type === "max-buffer-size-exceeded" && current()) failConnection(source, state);
+				if (error.type === "max-buffer-size-exceeded" && current()) {
+					failConnection(source, state);
+				}
 			},
 		});
 		void Promise.resolve()
@@ -187,10 +196,14 @@ export function createEventSource(
 					} catch {
 						// A network error midway: the connection is tried again, as at its end.
 					}
-					if (current()) reestablish(source, state);
+					if (current()) {
+						reestablish(source, state);
+					}
 				},
 				() => {
-					if (current()) reestablish(source, state);
+					if (current()) {
+						reestablish(source, state);
+					}
 				},
 			);
 	};
@@ -205,7 +218,9 @@ export function createEventSource(
 		const decoder = new (scope["TextDecoder"] as TextDecoderClass)("utf-8");
 		if (!response.body) {
 			const text = await response.text();
-			if (current()) parser.feed(text);
+			if (current()) {
+				parser.feed(text);
+			}
 			return;
 		}
 		const reader = response.body.getReader();
@@ -264,7 +279,9 @@ export function createEventSource(
 		close(): void {
 			const state = stateOf(this);
 			state.readyState = CLOSED;
-			if (state.timer !== undefined) readTimers().clearTimeout(state.timer);
+			if (state.timer !== undefined) {
+				readTimers().clearTimeout(state.timer);
+			}
 			state.timer = undefined;
 			const { controller } = state;
 			state.controller = undefined;
@@ -278,8 +295,9 @@ export function createEventSource(
 		Object.defineProperty(EventSourceFill, name, constant);
 		Object.defineProperty(EventSourceFill.prototype, name, constant);
 	}
-	for (const type of ["open", "message", "error"])
+	for (const type of ["open", "message", "error"]) {
 		Object.defineProperty(EventSourceFill.prototype, `on${type}`, eventHandlerProperty(type));
+	}
 	// Boundary: the class above, as TypeScript's DOM library types it.
 	return named(EventSourceFill, "EventSource") as unknown as EventSourceClass;
 }
@@ -292,21 +310,24 @@ function headerValueOf(text: string): string {
 	let value = "";
 	for (const character of text) {
 		const point = character.codePointAt(0)!;
-		if (point < 0x80) value += character;
-		else if (point < 0x800) value += String.fromCharCode(0xc0 | (point >> 6), 0x80 | (point & 63));
-		else if (point < 0x10000)
+		if (point < 0x80) {
+			value += character;
+		} else if (point < 0x800) {
+			value += String.fromCharCode(0xc0 | (point >> 6), 0x80 | (point & 63));
+		} else if (point < 0x10000) {
 			value += String.fromCharCode(
 				0xe0 | (point >> 12),
 				0x80 | ((point >> 6) & 63),
 				0x80 | (point & 63),
 			);
-		else
+		} else {
 			value += String.fromCharCode(
 				0xf0 | (point >> 18),
 				0x80 | ((point >> 12) & 63),
 				0x80 | ((point >> 6) & 63),
 				0x80 | (point & 63),
 			);
+		}
 	}
 	return value;
 }

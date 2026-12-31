@@ -35,10 +35,14 @@ export function eventHandlerProperty(
 		},
 		set(this: object, value: unknown): void {
 			let own = handlers.get(this);
-			if (!own) handlers.set(this, (own = new Map()));
+			if (!own) {
+				handlers.set(this, (own = new Map()));
+			}
 			const current = own.get(type);
 			if (typeof value !== "function" && (typeof value !== "object" || value === null)) {
-				if (current) targetOf(this).removeEventListener(type, current.listener);
+				if (current) {
+					targetOf(this).removeEventListener(type, current.listener);
+				}
 				own.delete(type);
 				return;
 			}
@@ -65,11 +69,14 @@ function call(handler: unknown, owner: object, event: Event, kind: HandlerKind):
 	if (typeof handler !== "function") return;
 	if (kind === "error" && isErrorEvent(event)) {
 		const { message, filename, lineno, colno, error } = event;
-		if (handler.call(owner, message, filename, lineno, colno, error) === true)
+		if (handler.call(owner, message, filename, lineno, colno, error) === true) {
 			event.preventDefault();
+		}
 		return;
 	}
-	if (handler.call(owner, event) === false) event.preventDefault();
+	if (handler.call(owner, event) === false) {
+		event.preventDefault();
+	}
 }
 
 /** Whether `event` is an `ErrorEvent`, read by its fields: the thread's class may be any. */

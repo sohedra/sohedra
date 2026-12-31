@@ -12,6 +12,7 @@ import { fillFromCoreJs } from "./core-js.ts";
 export function fillReflectToStringTag(): void {
 	// Boundary: the standard global, read by name here, as the folder never names it.
 	const reflect = globalScope["Reflect"];
-	if (typeof reflect === "object" && reflect !== null)
+	if (typeof reflect === "object" && reflect !== null) {
 		fillFromCoreJs([["es.reflect.to-string-tag", reflect, Symbol.toStringTag]]);
+	}
 }

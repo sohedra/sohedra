@@ -202,7 +202,9 @@ function lynxCorePair() {
 		dispatch(reason: unknown) {
 			this.aborted = true;
 			this.reason = reason;
-			for (const listener of this.listeners) listener();
+			for (const listener of this.listeners) {
+				listener();
+			}
 		}
 	}
 	class AbortController {
@@ -262,7 +264,9 @@ function lynxCoreFetch(signal: AbortSignal): { response: Promise<string>; respon
 		if (signal.aborted) return reject(signal.reason);
 		signal.addEventListener("abort", () => reject(signal.reason));
 		respond = () => {
-			if (!signal.aborted) resolve("response");
+			if (!signal.aborted) {
+				resolve("response");
+			}
 		};
 	});
 	return { response, respond: () => respond() };

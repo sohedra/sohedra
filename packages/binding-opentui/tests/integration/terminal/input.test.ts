@@ -72,7 +72,9 @@ it("an error between two keys is uncaught, and the next keys arrive", async () =
 	process.on("uncaughtException", uncaught);
 	onTestFinished(() => {
 		process.removeAllListeners("uncaughtException");
-		for (const other of others) process.on("uncaughtException", other);
+		for (const other of others) {
+			process.on("uncaughtException", other);
+		}
 	});
 	const Outside = svelte`
 		<script module>

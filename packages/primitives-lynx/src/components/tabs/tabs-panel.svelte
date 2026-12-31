@@ -29,7 +29,9 @@
 	// A closed panel leaves at once: Lynx says only some frames later whether it animates out, and
 	// both panels would be on the screen till then.
 	$effect(() => {
-		if (!panel.presence.open) panel.presence.complete();
+		if (!panel.presence.open) {
+			panel.presence.complete();
+		}
 	});
 	function attach(node: LynxElement) {
 		// The panel stays registered while attached, so the root orders the panels.

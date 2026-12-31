@@ -103,7 +103,6 @@ describe("MenuRoot", () => {
 
 			if (settleTriggerChange) {
 				await vi.waitFor(() => {
-					// oxlint-disable-next-line vitest/no-conditional-expect -- the helper waits for the handover only when asked
 					expect(page.getByTestId("popup").element()).toHaveAttribute(
 						"data-instant",
 						"trigger-change",

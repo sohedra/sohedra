@@ -29,8 +29,9 @@ describe("the fill", () => {
 		expect(Object.getOwnPropertyNames(scope).sort()).toEqual(FAMILY);
 		expect(FAMILY).toContain("ReadableStreamBYOBReader");
 		expect(FAMILY).toContain("CountQueuingStrategy");
-		for (const name of FAMILY)
+		for (const name of FAMILY) {
 			expect(Object.getOwnPropertyDescriptor(scope, name)?.get, name).toBeTypeOf("function");
+		}
 		expect(scope["ReadableStream"]).toBe(vendored.ReadableStream);
 	});
 
@@ -70,7 +71,9 @@ describe("the streams it puts", () => {
 		);
 		const [left, right] = source.tee();
 		const read: number[] = [];
-		for await (const chunk of left as unknown as AsyncIterable<number>) read.push(chunk);
+		for await (const chunk of left as unknown as AsyncIterable<number>) {
+			read.push(chunk);
+		}
 		const reader = right.getReader();
 		expect(read).toEqual([10, 20]);
 		expect(await reader.read()).toEqual({ done: false, value: 10 });
@@ -81,7 +84,9 @@ describe("the streams it puts", () => {
 		fillStreams(scope);
 		const ReadableStream = scope["ReadableStream"] as typeof NodeReadableStream;
 		const read: string[] = [];
-		for await (const chunk of ReadableStream.from(["a", "b"])) read.push(chunk);
+		for await (const chunk of ReadableStream.from(["a", "b"])) {
+			read.push(chunk);
+		}
 		expect(read).toEqual(["a", "b"]);
 	});
 });

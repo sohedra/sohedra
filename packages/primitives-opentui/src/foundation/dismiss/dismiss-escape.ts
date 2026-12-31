@@ -13,13 +13,19 @@ function isEscape(key: KeyEvent): boolean {
 }
 
 function applyOutcome(key: KeyEvent, outcome: EscapeOutcome | null): void {
-	if (outcome?.preventDefault) key.preventDefault();
-	if (outcome?.stopPropagation) key.stopPropagation();
+	if (outcome?.preventDefault) {
+		key.preventDefault();
+	}
+	if (outcome?.stopPropagation) {
+		key.stopPropagation();
+	}
 }
 
 /** An Escape on its way: the popup claims it for its layer, so only the one opened last answers. */
 export function claimPageEscape(popup: DismissPopupView<OpenTUITypes>, key: KeyEvent): void {
-	if (isEscape(key)) popup.dismiss.claimEscape(key);
+	if (isEscape(key)) {
+		popup.dismiss.claimEscape(key);
+	}
 }
 
 /**

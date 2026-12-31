@@ -7,7 +7,9 @@
 	let presses = $state(0);
 
 	onKey((key) => {
-		if (key.name === "space") presses++;
+		if (key.name === "space") {
+			presses++;
+		}
 	});
 
 	$effect(() => {

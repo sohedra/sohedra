@@ -45,7 +45,9 @@
 	$effect(() => {
 		if (provider.isEmpty) return;
 		return on(page, "touchstart", ({ target }: LynxTouchEvent) => {
-			if (!provider.viewport?.contains(target)) provider.touchedOutside();
+			if (!provider.viewport?.contains(target)) {
+				provider.touchedOutside();
+			}
 		});
 	});
 

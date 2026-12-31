@@ -132,7 +132,9 @@
 				});
 			}
 			// Into the field of one that hover opened; one that opens now takes focus itself.
-			if (next) filter?.inputElement?.focus();
+			if (next) {
+				filter?.inputElement?.focus();
+			}
 		});
 	}
 	/** A key that opens the submenu, or types in it; any other is the parent menu's. */
@@ -171,7 +173,9 @@
 			},
 			// Focus that goes into the submenu leaves no highlight here.
 			onBlur() {
-				if (!isGone) store.blurred();
+				if (!isGone) {
+					store.blurred();
+				}
 			},
 		},
 	]);

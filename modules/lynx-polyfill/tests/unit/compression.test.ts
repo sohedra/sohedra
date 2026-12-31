@@ -35,7 +35,9 @@ async function run(
 ): Promise<Uint8Array> {
 	const writer = stream.writable.getWriter();
 	const written = (async () => {
-		for (const chunk of chunks) await writer.write(chunk);
+		for (const chunk of chunks) {
+			await writer.write(chunk);
+		}
 		await writer.close();
 	})();
 	// The readable's error is the one to report; the writable's is the same error again.
@@ -276,7 +278,9 @@ describe("the untrusted-input limit", () => {
 	/** A gzip header whose file name never ends: its fixed part, then `size` bytes of name. */
 	const endlessHeader = function* (size: number, chunk: number): Generator<Uint8Array> {
 		yield new Uint8Array([0x1f, 0x8b, 8, 8, 0, 0, 0, 0, 0, 3]);
-		for (let sent = 0; sent < size; sent += chunk) yield new Uint8Array(chunk).fill(0x61);
+		for (let sent = 0; sent < size; sent += chunk) {
+			yield new Uint8Array(chunk).fill(0x61);
+		}
 	};
 
 	/** What a stream given `chunks` fails with, and how many bytes it took before it did. */
@@ -327,8 +331,9 @@ describe("the classes", () => {
 	it.each([[Compression], [Decompression]])(
 		"%o refuses a format the standard lacks with a TypeError",
 		(Class) => {
-			for (const format of ["br", "brotli", "GZIP", undefined, ""])
+			for (const format of ["br", "brotli", "GZIP", undefined, ""]) {
 				expect(() => new Class(format as Format)).toThrow(TypeError);
+			}
 		},
 	);
 

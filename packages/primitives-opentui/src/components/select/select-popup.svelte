@@ -41,7 +41,9 @@
 	}
 	function onMouseMove() {
 		select.listNavigation.popupPointerMove();
-		if (filter) filterPopupMouseMove(select, platform);
+		if (filter) {
+			filterPopupMouseMove(select, platform);
+		}
 	}
 	// Warns of an open filterable select without its input, which has the keyboard.
 	$effect(() => {

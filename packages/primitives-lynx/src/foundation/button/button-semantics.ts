@@ -75,7 +75,9 @@ export function useButton(options: () => ButtonOptions): Button {
 			};
 			if (disabled) {
 				for (const name of Object.keys(pressed)) {
-					if (PRESS_EVENT.test(name)) pressed[name] = undefined;
+					if (PRESS_EVENT.test(name)) {
+						pressed[name] = undefined;
+					}
 				}
 			}
 			// A phone sends the page no key and focuses no view.

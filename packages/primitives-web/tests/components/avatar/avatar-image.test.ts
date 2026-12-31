@@ -505,7 +505,9 @@ describe("Avatar.Image", () => {
 			const states: string[] = [];
 			const record = () => {
 				for (const state of ["data-loading", "data-error"]) {
-					if (image.hasAttribute(state) && states.at(-1) !== state) states.push(state);
+					if (image.hasAttribute(state) && states.at(-1) !== state) {
+						states.push(state);
+					}
 				}
 			};
 			const observer = new MutationObserver(record);

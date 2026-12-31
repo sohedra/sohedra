@@ -39,7 +39,9 @@ export function useNumberFieldStepper(
 			const press = { pointerType: "mouse", x: event.x, y: event.y } as const;
 			// Focus goes to the input, whose keys go on stepping, and not to the button.
 			stepper.pointerDown(inputOf(event), press, () => {
-				if (root.input) platform.focus.focus(root.input);
+				if (root.input) {
+					platform.focus.focus(root.input);
+				}
 			});
 		},
 		release: (event) => listeners.released(inputOf(event)),

@@ -155,6 +155,8 @@ export function useCollapsiblePanelMotion<State>(
 							override("animation-name", "none")();
 						}
 						return;
+					case "none":
+						return;
 				}
 			});
 		});

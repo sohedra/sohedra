@@ -102,12 +102,16 @@ export function useButton(options: () => ButtonOptions): Button {
 						box !== null &&
 						isMouseOver(event, box);
 					endPress();
-					if (isPress && !disabled && !event.sohedraHandlerPrevented) onPress?.(event);
+					if (isPress && !disabled && !event.sohedraHandlerPrevented) {
+						onPress?.(event);
+					}
 				},
 				onMouseOut(event: MouseEvent) {
 					onMouseOut?.(event);
 					// OpenTUI also says so when the mouse goes from a text in the box to its padding.
-					if (box === null || !isMouseOver(event, box)) endPress();
+					if (box === null || !isMouseOver(event, box)) {
+						endPress();
+					}
 				},
 			};
 		},

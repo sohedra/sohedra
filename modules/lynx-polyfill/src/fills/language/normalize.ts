@@ -31,15 +31,17 @@ let forms: Record<string, NormalizationForm> | undefined;
  */
 const { normalize } = {
 	normalize(this: unknown, ...args: unknown[]): string {
-		if (this === null || this === undefined)
+		if (this === null || this === undefined) {
 			throw new TypeError("String.prototype.normalize was called on null or undefined.");
+		}
 		// A template, as `ToString`: it throws for a Symbol.
 		const text = `${this as string}`;
 		const name = args[0] === undefined ? "NFC" : `${args[0] as string}`;
-		if (!FORMS.includes(name))
+		if (!FORMS.includes(name)) {
 			throw new RangeError(
 				`String.prototype.normalize takes "NFC", "NFD", "NFKC" or "NFKD", and was given "${name}".`,
 			);
+		}
 		forms ??= loadForms();
 		return forms[name]!(text);
 	},

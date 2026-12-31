@@ -87,6 +87,7 @@ export function readConsole(): ThreadConsole | undefined {
 
 // Boundary: the fills put globals on it by name.
 /** The thread's global object, where the fills go. */
+// oxlint-disable-next-line no-restricted-globals -- the one place that reads it, for all the others
 export const globalScope: Scope = globalThis as unknown as Scope;
 
 /** One of Lynx's two threads. */

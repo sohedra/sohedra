@@ -17,7 +17,9 @@ class Formatted extends TextRenderable {
 		{ onFormat, value, ...options }: TextOptions & { onFormat?: Format; value: number },
 	) {
 		super(context, options);
-		if (onFormat) this.onFormat = onFormat;
+		if (onFormat) {
+			this.onFormat = onFormat;
+		}
 		this.value = value;
 	}
 	set value(value: number) {

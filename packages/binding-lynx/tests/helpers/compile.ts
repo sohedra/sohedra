@@ -78,7 +78,7 @@ function run(name: string, code: string, modules: ReadonlyMap<string, unknown>):
 		.replace(`export default function ${declared}(`, `function ${declared}(`);
 	if (/^(?:import|export) /m.test(body)) throw new Error(`${name}: an import or export is left.`);
 	// Boundary: the module's body takes the imports and returns its component function.
-	// oxlint-disable-next-line no-new-func, typescript/no-implied-eval -- runs what Svelte compiled from generated pages
+	// oxlint-disable-next-line typescript/no-implied-eval -- runs what Svelte compiled from generated pages
 	const module = new Function("modules", `${body}\nreturn ${declared};`) as (
 		imports: typeof modules,
 	) => Component;

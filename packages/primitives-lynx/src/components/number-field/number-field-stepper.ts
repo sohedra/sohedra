@@ -35,7 +35,9 @@ export function useNumberFieldStepper(
 		press: (event, press) => {
 			// The mouse's: a finger on a stepper opens no keyboard.
 			const focusInput = () => {
-				if (root.input) lynxPlatform.focus.focus(root.input);
+				if (root.input) {
+					lynxPlatform.focus.focus(root.input);
+				}
 			};
 			stepper.pointerDown(inputOf(event), press, focusInput);
 		},

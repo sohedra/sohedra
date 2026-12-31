@@ -125,10 +125,11 @@ describe("the helpers it gives", () => {
 	it("make iterators with Iterator.from, as V8's does", () => {
 		const iterable = { [Symbol.iterator]: () => [1, 2][Symbol.iterator]() };
 		const plainNext = { next: () => ({ done: true, value: undefined }) };
-		for (const value of [iterable, plainNext, "ab", [3]])
+		for (const value of [iterable, plainNext, "ab", [3]]) {
 			expect(outcome(() => plain(FilledIterator.from(value)))).toEqual(
 				outcome(() => plain(OwnIterator.from(value))),
 			);
+		}
 		expect(outcome(() => FilledIterator.from(1))).toEqual(outcome(() => OwnIterator.from(1)));
 	});
 });

@@ -59,7 +59,9 @@ export function useAnimations(): ElementAnimations {
 			}
 
 			settled = () => {
-				if (isTold && running.size === 0) finish();
+				if (isTold && running.size === 0) {
+					finish();
+				}
 			};
 			const told = () => {
 				if (isOver) return;
