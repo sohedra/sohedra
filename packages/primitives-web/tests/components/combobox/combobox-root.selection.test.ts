@@ -43,13 +43,13 @@ describe("Combobox.Root", () => {
 				await userEvent.click(optionA);
 
 				expect(handleValueChange.mock.calls.length).toBe(1);
-				expect(handleValueChange.mock.calls[0][0]).toEqual(["a"]);
+				expect(handleValueChange.mock.calls[0]![0]).toEqual(["a"]);
 
 				const optionB = page.getByRole("option", { name: "b" }).element();
 				await userEvent.click(optionB);
 
 				expect(handleValueChange.mock.calls.length).toBe(2);
-				expect(handleValueChange.mock.calls[1][0]).toEqual(["a", "b"]);
+				expect(handleValueChange.mock.calls[1]![0]).toEqual(["a", "b"]);
 			});
 
 			it("resets selectedIndex when clearing all selections while open", async () => {
@@ -77,8 +77,8 @@ describe("Combobox.Root", () => {
 			it("re-syncs selectedIndex after an external controlled update when closing", async () => {
 				await render(ComboboxOwnedMultiple, {
 					items: fruits,
-					initial: [fruits[0]],
-					nextValue: [fruits[2]],
+					initial: [fruits[0]!],
+					nextValue: [fruits[2]!],
 					buttonTestId: "set-external",
 				});
 

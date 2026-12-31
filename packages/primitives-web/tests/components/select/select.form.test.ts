@@ -127,7 +127,7 @@ describe("Select.Root", () => {
 		it("passes the focus a form gives it to the trigger", async () => {
 			const screen = await render(SelectDemo, {
 				rootProps: { name: "select" },
-				items: [AB[0]],
+				items: [AB[0]!],
 			});
 
 			// A browser focuses the hidden input to report its validity; no user input reaches it.

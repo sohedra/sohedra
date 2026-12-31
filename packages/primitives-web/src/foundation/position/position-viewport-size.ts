@@ -54,7 +54,7 @@ export function measurePopupSize(
 			.split("; ")
 			.filter(Boolean)
 			.map((declaration) => {
-				const [property, value] = declaration.split(": ");
+				const [property = "", value = ""] = declaration.split(": ");
 				return override(popup, property, value);
 			}),
 		override(popup, PopupSizeCssVariables.popupWidth, "auto"),

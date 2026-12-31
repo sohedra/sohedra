@@ -93,7 +93,7 @@ describe("webPlatform", () => {
 	}
 
 	it("orders elements by document position, detached ones last", () => {
-		const [a, b] = elements("<div data-x><span data-x></span></div>");
+		const [a, b] = elements("<div data-x><span data-x></span></div>") as [HTMLElement, HTMLElement];
 		const detached = document.createElement("div");
 		const { compare } = webPlatform.order;
 		expect(compare(a, b)).toBeLessThan(0);
@@ -105,7 +105,7 @@ describe("webPlatform", () => {
 	});
 
 	it("leaves elements in separate shadow trees unordered", () => {
-		const [host] = elements("<div data-x></div>");
+		const [host] = elements("<div data-x></div>") as [HTMLElement];
 		const shadow = host.attachShadow({ mode: "open" });
 		const inner = shadow.appendChild(document.createElement("button"));
 		const outer = document.body.appendChild(document.createElement("button"));
@@ -113,7 +113,10 @@ describe("webPlatform", () => {
 	});
 
 	it("focuses, and selects a text field's text when asked", () => {
-		const [input, button] = elements('<input data-x value="hello"><button data-x></button>');
+		const [input, button] = elements('<input data-x value="hello"><button data-x></button>') as [
+			HTMLElement,
+			HTMLElement,
+		];
 		webPlatform.focus.focus(button);
 		expect(document.activeElement).toBe(button);
 		webPlatform.focus.focus(input, { select: true });
@@ -125,7 +128,7 @@ describe("webPlatform", () => {
 	});
 
 	it("submits a control's form", () => {
-		const [input] = elements('<form><input data-x name="a"></form>');
+		const [input] = elements('<form><input data-x name="a"></form>') as [HTMLElement];
 		const form = input.closest("form")!;
 		const onSubmit = vi.fn((event: Event) => event.preventDefault());
 		form.addEventListener("submit", onSubmit);
@@ -136,8 +139,8 @@ describe("webPlatform", () => {
 	it("submits a form-associated control's own form, never the enclosing one it isn't in", () => {
 		const [external, input, orphan, div] = elements(
 			'<form data-x id="external"></form><form><input data-x form="external"><input data-x form="not-a-form"><div data-x></div></form><div id="not-a-form"></div>',
-		);
-		const [, enclosing] = Array.from(document.querySelectorAll("form"));
+		) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+		const enclosing = Array.from(document.querySelectorAll("form"))[1]!;
 		const onExternal = vi.fn((event: Event) => event.preventDefault());
 		const onEnclosing = vi.fn((event: Event) => event.preventDefault());
 		external.addEventListener("submit", onExternal);
@@ -154,7 +157,7 @@ describe("webPlatform", () => {
 	});
 
 	it("doesn't submit a form without requestSubmit", () => {
-		const [input] = elements('<form><input data-x name="a"></form>');
+		const [input] = elements('<form><input data-x name="a"></form>') as [HTMLElement];
 		const form = input.closest("form")!;
 		Object.defineProperty(form, "requestSubmit", { configurable: true, value: undefined });
 		expect(() => webPlatform.form.requestSubmit(input)).not.toThrow();

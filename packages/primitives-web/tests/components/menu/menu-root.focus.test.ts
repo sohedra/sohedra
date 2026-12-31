@@ -96,7 +96,7 @@ describe("Menu.Root", () => {
 
 				const [firstItem, ...otherItems] = page.getByRole("menuitem").elements();
 				await vi.waitFor(() => {
-					expect(firstItem.tabIndex).toBe(0);
+					expect(firstItem?.tabIndex).toBe(0);
 				});
 				otherItems.forEach((item) => {
 					expect(item.tabIndex).toBe(-1);
@@ -114,7 +114,7 @@ describe("Menu.Root", () => {
 
 				const [firstItem, ...otherItems] = page.getByRole("menuitem").elements();
 				await vi.waitFor(() => expect(firstItem).toHaveFocus());
-				expect(firstItem.tabIndex).toBe(0);
+				expect(firstItem?.tabIndex).toBe(0);
 				otherItems.forEach((item) => {
 					expect(item.tabIndex).toBe(-1);
 				});
@@ -135,8 +135,8 @@ describe("Menu.Root", () => {
 					expect(items[4]).toHaveFocus();
 				});
 
-				expect(items[4].tabIndex).toBe(0);
-				[items[0], items[1], items[2], items[3]].forEach((item) => {
+				expect(items[4]!.tabIndex).toBe(0);
+				items.slice(0, 4).forEach((item) => {
 					expect(item.tabIndex).toBe(-1);
 				});
 			});
@@ -157,7 +157,7 @@ describe("Menu.Root", () => {
 					expect(found.length).toBeGreaterThan(0);
 					return found;
 				});
-				await userEvent.click(menuItem[0]);
+				await userEvent.click(menuItem[0]!);
 
 				expect(button).toHaveFocus();
 			});
@@ -230,7 +230,7 @@ describe("Menu.Root", () => {
 					expect(found.length).toBeGreaterThan(0);
 					return found;
 				});
-				await userEvent.click(menuItem[0]);
+				await userEvent.click(menuItem[0]!);
 
 				await vi.waitFor(() => {
 					expect(button).toHaveFocus();

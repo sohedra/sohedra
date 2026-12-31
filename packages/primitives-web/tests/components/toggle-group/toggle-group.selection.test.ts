@@ -20,7 +20,7 @@ describe("ToggleGroup", () => {
 		it("pressed state", async () => {
 			await render(ToggleGroupFixture);
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-pressed", "false");
 			expect(button2).toHaveAttribute("aria-pressed", "false");
@@ -41,7 +41,7 @@ describe("ToggleGroup", () => {
 		it("prop: defaultValue", async () => {
 			await render(ToggleGroupFixture, { group: { defaultValue: ["two"] } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button2).toHaveAttribute("aria-pressed", "true");
 			expect(button2).toHaveAttribute("data-pressed");
@@ -57,7 +57,7 @@ describe("ToggleGroup", () => {
 		it("when Toggles omit value", async () => {
 			await render(ToggleGroupFixture, { toggles: [{}, { value: "" }] });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button2).toHaveAttribute("aria-pressed", "false");
 			expect(button1).toHaveAttribute("aria-pressed", "false");
@@ -99,7 +99,7 @@ describe("ToggleGroup", () => {
 		it("pressed state", async () => {
 			const screen = await render(ToggleGroupFixture, { group: { value: ["two"] } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-pressed", "false");
 			expect(button2).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +121,7 @@ describe("ToggleGroup", () => {
 		it("prop: value", async () => {
 			const screen = await render(ToggleGroupFixture, { group: { value: ["two"] } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button2).toHaveAttribute("aria-pressed", "true");
 			expect(button2).toHaveAttribute("data-pressed");
@@ -139,7 +139,7 @@ describe("ToggleGroup", () => {
 		it("can disable the whole group", async () => {
 			await render(ToggleGroupFixture, { group: { disabled: true } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-disabled", "true");
 			expect(button1).toHaveAttribute("data-disabled");
@@ -152,7 +152,7 @@ describe("ToggleGroup", () => {
 				toggles: [{ value: "one" }, { value: "two", disabled: true }],
 			});
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-disabled", "false");
 			expect(button1).not.toHaveAttribute("data-disabled");
@@ -180,7 +180,7 @@ describe("ToggleGroup", () => {
 				group: { multiple: true, defaultValue: ["one"] },
 			});
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-pressed", "true");
 			expect(button2).toHaveAttribute("aria-pressed", "false");
@@ -194,7 +194,7 @@ describe("ToggleGroup", () => {
 		it("only one item can be pressed when false", async () => {
 			await render(ToggleGroupFixture, { group: { defaultValue: ["one"] } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button1).toHaveAttribute("aria-pressed", "true");
 			expect(button2).toHaveAttribute("aria-pressed", "false");
@@ -211,7 +211,7 @@ describe("ToggleGroup", () => {
 				toggles: [{ value: "" }, {}],
 			});
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(button2).toHaveAttribute("aria-pressed", "false");
 			expect(button1).toHaveAttribute("aria-pressed", "false");
@@ -244,7 +244,7 @@ describe("ToggleGroup", () => {
 				],
 			});
 			const group = page.getByTestId("toggle-group").element();
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 			const groupProps = { "data-testid": "toggle-group", defaultValue: ["one"] };
 
 			expect(group).not.toHaveAttribute("data-multiple");
@@ -287,19 +287,19 @@ describe("ToggleGroup", () => {
 
 			await render(ToggleGroupFixture, { group: { onValueChange } });
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			expect(onValueChange.mock.calls.length).toBe(0);
 
 			await userEvent.click(button1);
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toEqual(["one"]);
+			expect(onValueChange.mock.calls[0]![0]).toEqual(["one"]);
 
 			await userEvent.click(button2);
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[1][0]).toEqual(["two"]);
+			expect(onValueChange.mock.calls[1]![0]).toEqual(["two"]);
 		});
 
 		it("does not change the value when the event is canceled", async () => {
@@ -309,7 +309,7 @@ describe("ToggleGroup", () => {
 
 			await render(ToggleGroupFixture, { group: { onValueChange } });
 
-			const [button1] = page.getByRole("button").elements();
+			const [button1] = page.getByRole("button").elements() as [HTMLElement];
 
 			await userEvent.click(button1);
 
@@ -324,7 +324,10 @@ describe("ToggleGroup", () => {
 
 				await render(ToggleGroupFixture, { group: { onValueChange } });
 
-				const [button1, button2] = page.getByRole("button").elements();
+				const [button1, button2] = page.getByRole("button").elements() as [
+					HTMLElement,
+					HTMLElement,
+				];
 
 				expect(onValueChange.mock.calls.length).toBe(0);
 
@@ -334,7 +337,7 @@ describe("ToggleGroup", () => {
 				await userEvent.keyboard(`[${key}]`);
 
 				expect(onValueChange.mock.calls.length).toBe(1);
-				expect(onValueChange.mock.calls[0][0]).toEqual(["one"]);
+				expect(onValueChange.mock.calls[0]![0]).toEqual(["one"]);
 
 				button2.focus();
 				await expect.element(button2).toHaveFocus();
@@ -342,7 +345,7 @@ describe("ToggleGroup", () => {
 				await userEvent.keyboard(`[${key}]`);
 
 				expect(onValueChange.mock.calls.length).toBe(2);
-				expect(onValueChange.mock.calls[1][0]).toEqual(["two"]);
+				expect(onValueChange.mock.calls[1]![0]).toEqual(["two"]);
 			},
 		);
 	});

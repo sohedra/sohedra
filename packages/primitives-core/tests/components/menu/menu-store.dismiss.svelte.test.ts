@@ -109,8 +109,10 @@ describe("Escape with a submenu open", () => {
 			submenu.store.popup.dismiss.pageEscape(key);
 
 			expect(onOpenChange).toHaveBeenCalledTimes(2);
-			expect(onOpenChange.mock.calls[1][0]).toBe(false);
-			expect(onOpenChange.mock.calls[1][1].reason).toBe(REASONS.escapeKey);
+			expect(onOpenChange).toHaveBeenLastCalledWith(
+				false,
+				expect.objectContaining({ reason: REASONS.escapeKey }),
+			);
 		});
 
 		it("closes the submenu on Escape from the body when the root cancels its dismissal", () => {

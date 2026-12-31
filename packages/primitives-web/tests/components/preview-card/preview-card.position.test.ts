@@ -79,10 +79,10 @@ describe("PreviewCard's inline rect middleware", () => {
 			reset: {
 				rects: {
 					reference: {
-						x: rects[0].left,
-						y: rects[1].top,
-						width: rects[1].right - rects[0].left,
-						height: rects[2].bottom - rects[1].top,
+						x: rects[0]!.left,
+						y: rects[1]!.top,
+						width: rects[1]!.right - rects[0]!.left,
+						height: rects[2]!.bottom - rects[1]!.top,
 					},
 					floating: { x: 0, y: 0, width: 20, height: 10 },
 				},
@@ -107,10 +107,10 @@ describe("PreviewCard's inline rect middleware", () => {
 			reset: {
 				rects: {
 					reference: {
-						x: rects[1].left,
-						y: rects[1].top,
-						width: rects[1].right - rects[1].left,
-						height: rects[2].bottom - rects[1].top,
+						x: rects[1]!.left,
+						y: rects[1]!.top,
+						width: rects[1]!.right - rects[1]!.left,
+						height: rects[2]!.bottom - rects[1]!.top,
 					},
 					floating: { x: 0, y: 0, width: 20, height: 10 },
 				},
@@ -149,10 +149,10 @@ describe("PreviewCard's inline rect middleware", () => {
 				inlineStore({ x: 2, y: 23, lineIndex: 1, element: trigger }),
 			).fn?.(
 				createMiddlewareState(trigger, "bottom", {
-					x: rects[1].left,
-					y: rects[1].top,
-					width: rects[1].width,
-					height: rects[1].height,
+					x: rects[1]!.left,
+					y: rects[1]!.top,
+					width: rects[1]!.width,
+					height: rects[1]!.height,
 				}) as never,
 			),
 		).toEqual({});

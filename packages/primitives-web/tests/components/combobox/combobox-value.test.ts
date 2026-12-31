@@ -202,8 +202,8 @@ describe("Combobox.Value", () => {
 			await render(ComboboxValueTree, {
 				rootProps: owner,
 				buttons: [
-					{ label: "serif", onclick: () => (owner.value = items[1]) },
-					{ label: "mono", onclick: () => (owner.value = items[2]) },
+					{ label: "serif", onclick: () => (owner.value = items[1]!) },
+					{ label: "mono", onclick: () => (owner.value = items[2]!) },
 					{ label: "clear", onclick: () => (owner.value = null) },
 				],
 			});
@@ -307,7 +307,7 @@ describe("Combobox.Value", () => {
 			];
 
 			await render(ComboboxValueTree, {
-				rootProps: { defaultValue: items[0].items[1], items },
+				rootProps: { defaultValue: items[0]!.items[1], items },
 				grouped: true,
 			});
 

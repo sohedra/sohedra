@@ -431,7 +431,7 @@ describe("Combobox.Chip", () => {
 			await userEvent.keyboard("{Backspace}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["banana"]);
 		});
 
 		it("should focus input on mouse down when enabled", async () => {

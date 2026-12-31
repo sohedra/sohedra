@@ -72,7 +72,7 @@ describe.each([
 			await vi.waitFor(() => {
 				expect(onOpenChangeComplete.mock.calls.length).toBe(1);
 			});
-			expect(onOpenChangeComplete.mock.calls[0][0]).toBe(true);
+			expect(onOpenChangeComplete.mock.calls[0]![0]).toBe(true);
 		});
 
 		it("does not get called on open when dismissed during the enter animation", async () => {
@@ -126,7 +126,7 @@ describe.each([
 			});
 
 			expect(onOpenChangeComplete.mock.calls.length).toBe(1);
-			expect(onOpenChangeComplete.mock.calls[0][0]).toBe(false);
+			expect(onOpenChangeComplete.mock.calls[0]![0]).toBe(false);
 		});
 	});
 });

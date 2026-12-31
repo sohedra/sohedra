@@ -260,7 +260,7 @@ describe("Select.Input", () => {
 
 			await expectHighlight("France");
 			expect(values(onItemHighlighted)).toEqual(["au", "fr"]);
-			expect(onItemHighlighted.mock.calls[1][1].index).toBe(0);
+			expect(onItemHighlighted.mock.calls[1]![1].index).toBe(0);
 		});
 	});
 

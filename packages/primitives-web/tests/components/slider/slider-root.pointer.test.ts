@@ -323,7 +323,7 @@ describe("Slider.Root", () => {
 				});
 				dispatch(document.body, "pointermove", { pointerId: 1, buttons: 1, clientX: 70 });
 
-				await expect.element(inputs[1]).toHaveFocus();
+				await expect.element(inputs[1]!).toHaveFocus();
 				expect(handleValueChange.mock.lastCall?.[0]).toEqual([40, 70]);
 				expect(handleValueChange.mock.lastCall?.[1].activeThumbIndex).toBe(1);
 

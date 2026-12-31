@@ -82,7 +82,7 @@ describe("Slider.Root", () => {
 			});
 
 			const root = screen.getByTestId("root").element();
-			const [, input2] = screen.getByRole("slider").elements();
+			const [, input2] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 
 			await expect.element(root).not.toHaveAttribute("data-dirty");
 
@@ -163,7 +163,7 @@ describe("Slider.Root", () => {
 			it("is kept when focus moved to a sibling before the first thumb is disabled", async () => {
 				const screen = await render(SliderInField, thumbs({ rangeValue: true }));
 
-				const [first, second] = screen.getByRole("slider").elements();
+				const [first, second] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 
 				first!.focus();
 
@@ -338,7 +338,7 @@ describe("Slider.Root", () => {
 				});
 
 				tabTo(screen.getByRole("slider").elements()[0]!);
-				await expect.element(screen.getByRole("slider").elements()[0]).toHaveFocus();
+				await expect.element(screen.getByRole("slider").elements()[0]!).toHaveFocus();
 
 				await userEvent.keyboard(`[${ARROW_RIGHT}]`);
 				await settle();
@@ -445,7 +445,10 @@ describe("Slider.Root", () => {
 
 			await userEvent.click(screen.getByTestId("label").element());
 
-			const [minimumSlider, maximumSlider] = screen.getByRole("slider").elements();
+			const [minimumSlider, maximumSlider] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			await expect.element(minimumSlider).not.toHaveFocus();
 			await expect.element(maximumSlider).not.toHaveFocus();
 		});
@@ -461,7 +464,10 @@ describe("Slider.Root", () => {
 				],
 			});
 
-			const [minimumSlider, maximumSlider] = screen.getByRole("slider").elements();
+			const [minimumSlider, maximumSlider] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			await expect.element(minimumSlider).toHaveAttribute("aria-label", "Minimum price");
 			await expect.element(maximumSlider).toHaveAttribute("aria-label", "Maximum price");
 			await expect.element(minimumSlider).not.toHaveAttribute("aria-labelledby");

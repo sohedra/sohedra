@@ -323,7 +323,7 @@ describe("Menu smoke", () => {
 		await userEvent.click(checkbox);
 		expect(checkbox).toHaveAttribute("aria-checked", "true");
 		expect(page.getByTestId("checkbox-indicator").element()).toHaveAttribute("data-checked");
-		const [alpha, beta] = page.getByRole("menuitemradio").elements();
+		const [alpha, beta] = page.getByRole("menuitemradio").elements() as [HTMLElement, HTMLElement];
 		expect(alpha).toHaveAttribute("aria-checked", "true");
 		await userEvent.click(beta);
 		expect(beta).toHaveAttribute("aria-checked", "true");

@@ -296,7 +296,7 @@ describe("Combobox.Trigger", () => {
 			await vi.waitFor(() => {
 				expect(handleOpenChange.mock.calls.length).toBe(1);
 			});
-			expect(handleOpenChange.mock.calls[0][0]).toBe(true);
+			expect(handleOpenChange.mock.calls[0]![0]).toBe(true);
 		});
 
 		// The original renders the Trigger before the Input; combobox-tree.svelte renders it after.
@@ -490,7 +490,7 @@ describe("<Combobox.Trigger /> with the input outside the popup", () => {
 		await userEvent.keyboard("{ArrowDown}");
 		await vi.waitFor(() => page.getByRole("listbox").element());
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
-		expect(onOpenChange.mock.calls[0][1].reason).toBe("list-navigation");
-		expect(onOpenChange.mock.calls[0][1].trigger).toBe(input);
+		expect(onOpenChange.mock.calls[0]![1].reason).toBe("list-navigation");
+		expect(onOpenChange.mock.calls[0]![1].trigger).toBe(input);
 	});
 });

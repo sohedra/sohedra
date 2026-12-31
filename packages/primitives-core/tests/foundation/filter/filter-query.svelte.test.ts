@@ -162,7 +162,7 @@ describe("FilterQuery", () => {
 			close(state);
 			unmount(state);
 
-			expect(onValueChange.mock.calls[0][1]).toMatchObject({ event: CLOSE_EVENT });
+			expect(onValueChange.mock.calls[0]![1]).toMatchObject({ event: CLOSE_EVENT });
 		});
 	});
 });

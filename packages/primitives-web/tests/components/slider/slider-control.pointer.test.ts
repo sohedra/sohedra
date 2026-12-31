@@ -573,7 +573,10 @@ describe("Slider.Control", () => {
 			dispatch(document.body, "pointermove", { buttons: 1, clientX: 60 });
 			dispatch(document.body, "pointerup", { buttons: 1, clientX: 60 });
 
-			const [slider1, slider2] = screen.getByRole("slider").elements();
+			const [slider1, slider2] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(handleValueChange).toHaveBeenCalledTimes(2);
 			expect(handleValueCommitted).toHaveBeenCalledTimes(1);

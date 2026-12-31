@@ -62,7 +62,11 @@ describe("Toolbar.Root", () => {
 						{ kind: "input", props: { defaultValue: "" } },
 					],
 				});
-				const [button1, groupedButton1, groupedButton2] = page.getByRole("button").elements();
+				const [button1, groupedButton1, groupedButton2] = page.getByRole("button").elements() as [
+					HTMLElement,
+					HTMLElement,
+					HTMLElement,
+				];
 				const linkElement = page.getByText("Link", { exact: true }).element();
 				const input = page.getByRole("textbox").element();
 
@@ -215,7 +219,11 @@ describe("Toolbar.Root", () => {
 				expect(item).not.toHaveAttribute("disabled");
 			});
 
-			const [button1, groupedButton1, groupedButton2] = buttons;
+			const [button1, groupedButton1, groupedButton2] = buttons as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 
 			await userEvent.keyboard("[Tab]");
 			await expect.element(button1).toHaveFocus();
@@ -264,7 +272,11 @@ describe("Toolbar.Root", () => {
 				expect(item).not.toHaveAttribute("disabled");
 			});
 
-			const [button1, groupedButton1, groupedButton2] = buttons;
+			const [button1, groupedButton1, groupedButton2] = buttons as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 			expect(groupedButton2).toHaveAttribute("disabled");
 
 			await userEvent.keyboard("[Tab]");
@@ -296,7 +308,11 @@ describe("Toolbar.Root", () => {
 				],
 			});
 
-			const [button1, button2, button3] = page.getByRole("button").elements();
+			const [button1, button2, button3] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 			// a natively disabled first item cannot hold the single roving tab stop
 			expect(button1).toHaveAttribute("disabled");
 			expect(button1).not.toHaveAttribute("tabindex", "0");
@@ -322,7 +338,11 @@ describe("Toolbar.Root", () => {
 				],
 			});
 
-			const [button1, button2, button3] = page.getByRole("button").elements();
+			const [button1, button2, button3] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 			expect(button2).not.toHaveAttribute("disabled");
 
 			await userEvent.keyboard("[Tab]");
@@ -347,7 +367,7 @@ describe("Toolbar.Root", () => {
 				],
 			});
 
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 			const input = page.getByRole("textbox").element();
 
 			await userEvent.keyboard("[Tab]");

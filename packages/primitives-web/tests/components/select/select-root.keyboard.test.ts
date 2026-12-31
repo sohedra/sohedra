@@ -187,8 +187,8 @@ describe("Select.Root", () => {
 			await userEvent.keyboard("b");
 
 			await expect.poll(() => onItemHighlighted.mock.calls.length).toBe(1);
-			expect(onItemHighlighted.mock.calls[0][0]).toBe("banana");
-			expect(onItemHighlighted.mock.calls[0][1].reason).toBe(REASONS.keyboard);
+			expect(onItemHighlighted.mock.calls[0]![0]).toBe("banana");
+			expect(onItemHighlighted.mock.calls[0]![1].reason).toBe(REASONS.keyboard);
 		});
 	});
 });

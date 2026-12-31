@@ -60,7 +60,7 @@ describe("ListHighlightReport", () => {
 			["b", REASONS.keyboard, 1],
 			[undefined, REASONS.pointer, -1],
 		]);
-		expect(onHighlight.mock.calls[0][1].event).toBe(key);
+		expect(onHighlight.mock.calls[0]![1].event).toBe(key);
 	});
 
 	it("reports a move without an input as `none`, with the platform's event when it has none", () => {
@@ -76,8 +76,8 @@ describe("ListHighlightReport", () => {
 			["a", REASONS.none, 0],
 			["c", REASONS.none, 2],
 		]);
-		expect(onHighlight.mock.calls[0][1].event).toBe(NONE_EVENT);
-		expect(onHighlight.mock.calls[1][1].event).toBe(focus);
+		expect(onHighlight.mock.calls[0]![1].event).toBe(NONE_EVENT);
+		expect(onHighlight.mock.calls[1]![1].event).toBe(focus);
 	});
 
 	it("uses a move's input once: the change after it is `none` again", () => {

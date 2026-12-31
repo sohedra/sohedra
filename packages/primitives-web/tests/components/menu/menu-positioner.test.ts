@@ -128,8 +128,8 @@ describe("Menu.Positioner", () => {
 
 		await expect.element(page.getByTestId("submenu-popup")).not.toBeInTheDocument();
 		expect(onSubmenuOpenChange).toHaveBeenCalledTimes(1);
-		expect(onSubmenuOpenChange.mock.calls[0][0]).toBe(false);
-		expect(onSubmenuOpenChange.mock.calls[0][1].reason).toBe("imperative-action");
+		expect(onSubmenuOpenChange.mock.calls[0]![0]).toBe(false);
+		expect(onSubmenuOpenChange.mock.calls[0]![1].reason).toBe("imperative-action");
 	});
 
 	describe("prop: anchor", () => {

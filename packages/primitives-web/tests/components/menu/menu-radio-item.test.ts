@@ -81,7 +81,10 @@ describe("Menu.RadioItem", () => {
 				],
 			});
 
-			const [itemOne, itemTwo] = page.getByRole("menuitemradio").elements();
+			const [itemOne, itemTwo] = page.getByRole("menuitemradio").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			itemOne!.focus();
 			await settle();

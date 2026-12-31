@@ -328,7 +328,7 @@ describe("Combobox.Root", () => {
 		});
 
 		it("uses itemToStringValue for multiple selection form submission", async () => {
-			const values = [countries[0], countries[1]];
+			const values = countries.slice(0, 2);
 			await render(ComboboxTree, {
 				items: countries,
 				label: countryLabel,

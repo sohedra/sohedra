@@ -78,7 +78,7 @@ describe("Combobox.createItems", () => {
 
 			expect(page.getByTestId("input").element()).toHaveValue("Carol");
 
-			await view.rerender({ rootProps: appProps([users[0]]) });
+			await view.rerender({ rootProps: appProps([users[0]!]) });
 
 			expect(page.getByTestId("input").element()).toHaveValue("3");
 		});

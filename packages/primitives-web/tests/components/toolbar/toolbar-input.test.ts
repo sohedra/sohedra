@@ -113,7 +113,7 @@ describe("Toolbar.Input", () => {
 				],
 			});
 			const input = page.getByRole("textbox").element() as HTMLInputElement;
-			const [button1, button2] = page.getByRole("button").elements();
+			const [button1, button2] = page.getByRole("button").elements() as [HTMLElement, HTMLElement];
 
 			await userEvent.keyboard("[Tab]");
 			await expect.element(button1).toHaveFocus();

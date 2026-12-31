@@ -42,11 +42,11 @@ describe("Select.Root", () => {
 			await userEvent.click(trigger());
 			await userEvent.click(option("a"));
 			await expect.element(option("a")).toHaveAttribute("data-selected", "");
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["a"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["a"]);
 
 			await userEvent.click(option("b"));
 			await expect.element(option("b")).toHaveAttribute("data-selected", "");
-			expect(handleValueChange.mock.calls[1][0]).toEqual(["a", "b"]);
+			expect(handleValueChange.mock.calls[1]![0]).toEqual(["a", "b"]);
 			await expect.element(option("a")).toHaveAttribute("data-selected", "");
 			expect(listbox().query()).not.toBe(null);
 		});
@@ -65,7 +65,7 @@ describe("Select.Root", () => {
 			await userEvent.click(option("a"));
 
 			await expect.element(option("a")).not.toHaveAttribute("data-selected");
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["b"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["b"]);
 			await expect.element(option("b")).toHaveAttribute("data-selected", "");
 		});
 

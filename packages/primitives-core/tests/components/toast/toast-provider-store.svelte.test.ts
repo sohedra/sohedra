@@ -333,10 +333,10 @@ describe("ToastProviderStore", () => {
 
 			// Closing the last toast must clear the internal "paused" flag, otherwise
 			// the next toast's timer can never be paused again.
-			store.closeToast(store.toasts[0].id);
+			store.closeToast(store.toasts[0]!.id);
 
 			store.addToast({ title: "b", timeout: 100 });
-			const newToastId = store.toasts[0].id;
+			const newToastId = store.toasts[0]!.id;
 
 			// Hovering again should pause the new toast's timer.
 			store.pauseTimers();

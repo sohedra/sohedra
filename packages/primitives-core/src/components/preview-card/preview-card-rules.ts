@@ -49,7 +49,8 @@ function height(box: LineBox) {
 
 /** Merges a trigger's client rects into its line boxes, top to bottom. */
 export function getLineBoxes(rects: readonly LineBox[]): { lines: LineBox[]; fallback: LineBox } {
-	const lines: { left: number; top: number; right: number; bottom: number }[] = [];
+	const lines: LineBox[] = [];
+	let line: { left: number; top: number; right: number; bottom: number } | undefined;
 	let previous: LineBox | undefined;
 	let left = Number.POSITIVE_INFINITY;
 	let top = Number.POSITIVE_INFINITY;
@@ -61,10 +62,10 @@ export function getLineBoxes(rects: readonly LineBox[]): { lines: LineBox[]; fal
 		top = Math.min(top, rect.top);
 		right = Math.max(right, rect.right);
 		bottom = Math.max(bottom, rect.bottom);
-		if (!previous || rect.top - previous.top > height(previous) / 2) {
-			lines.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
+		if (!line || !previous || rect.top - previous.top > height(previous) / 2) {
+			line = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+			lines.push(line);
 		} else {
-			const line = lines[lines.length - 1];
 			line.left = Math.min(line.left, rect.left);
 			line.right = Math.max(line.right, rect.right);
 			line.bottom = Math.max(line.bottom, rect.bottom);
@@ -76,13 +77,9 @@ export function getLineBoxes(rects: readonly LineBox[]): { lines: LineBox[]; fal
 
 /** The line under the point, with a 2px tolerance, or -1. */
 export function findLineIndex(lines: readonly LineBox[], x: number, y: number): number {
-	for (let i = 0; i < lines.length; i += 1) {
-		const line = lines[i];
-		if (x > line.left - 2 && x < line.right + 2 && y > line.top - 2 && y < line.bottom + 2) {
-			return i;
-		}
-	}
-	return -1;
+	return lines.findIndex(
+		(line) => x > line.left - 2 && x < line.right + 2 && y > line.top - 2 && y < line.bottom + 2,
+	);
 }
 
 /**
@@ -118,35 +115,36 @@ export function getInlineReferenceRect(
 	coords: Pick<InlineRectCoords, "x" | "y" | "lineIndex"> | undefined,
 ): Rect | null {
 	const { lines, fallback } = getLineBoxes(rects);
-	if (lines.length < 2) {
+	const [first, second] = lines;
+	const last = lines[lines.length - 1];
+	if (!first || !second || !last) {
 		return null;
 	}
 	const x = coords?.x;
 	const y = coords?.y;
-	if (coords?.lineIndex != null && lines[coords.lineIndex]) {
-		return toRect(lines[coords.lineIndex]);
+	const captured = coords?.lineIndex == null ? undefined : lines[coords.lineIndex];
+	if (captured) {
+		return toRect(captured);
 	}
 	if (x != null && y != null) {
-		const lineIndex = findLineIndex(lines, x, y);
-		if (lineIndex !== -1) {
-			return toRect(lines[lineIndex]);
+		const underPoint = lines[findLineIndex(lines, x, y)];
+		if (underPoint) {
+			return toRect(underPoint);
 		}
 	}
-	if (lines.length === 2 && lines[0].left > lines[1].right && x != null && y != null) {
+	if (lines.length === 2 && first.left > second.right && x != null && y != null) {
 		return toRect(fallback);
 	}
 	if (side === "top" || side === "bottom") {
-		const first = lines[0];
-		const last = lines[lines.length - 1];
 		const target = side === "top" ? first : last;
 		return toRect({ left: target.left, top: first.top, right: target.right, bottom: last.bottom });
 	}
 	const isLeft = side === "left";
-	let left = lines[0].left;
-	let right = lines[0].right;
+	let left = first.left;
+	let right = first.right;
 	let edge = isLeft ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
-	let targetFirst = lines[0];
-	let targetLast = lines[0];
+	let targetFirst = first;
+	let targetLast = first;
 	for (const rect of lines) {
 		left = Math.min(left, rect.left);
 		right = Math.max(right, rect.right);

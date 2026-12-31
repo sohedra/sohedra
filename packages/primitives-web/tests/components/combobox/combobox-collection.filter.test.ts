@@ -224,7 +224,7 @@ describe("Combobox.createItems", () => {
 		});
 
 		it("uses the custom comparer to label a value from the externally filtered window", async () => {
-			const items = Combobox.createItems([users[0]], {
+			const items = Combobox.createItems([users[0]!], {
 				getValue: (user) => user.name.toLowerCase(),
 				getLabel: getUserName,
 			});
@@ -251,7 +251,7 @@ describe("Combobox.createItems", () => {
 		it("keeps an external result visible when the selected item is absent from known data", async () => {
 			await render(ComboboxCreatedItems, {
 				rootProps: {
-					items: apiUserItems([apiUsers[1]]),
+					items: apiUserItems([apiUsers[1]!]),
 					filteredItems: [apiUsers[0]],
 					defaultValue: "user-1",
 					defaultOpen: true,

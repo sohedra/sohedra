@@ -211,7 +211,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue((1.23).toLocaleString());
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1.23);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1.23);
 		});
 
 		it.each([
@@ -517,7 +517,7 @@ describe("NumberField.Input", () => {
 			await tabAway();
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1234.5);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1234.5);
 
 			expect(element.value).toBe((1234.5).toLocaleString("fr-FR"));
 		});

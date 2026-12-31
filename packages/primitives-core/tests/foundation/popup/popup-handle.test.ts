@@ -109,7 +109,7 @@ describe("PopupHandle", () => {
 			handle.open("trigger");
 
 			expect(activeStore.openImperatively).toHaveBeenCalledTimes(1);
-			const [, , trigger] = activeStore.openImperatively.mock.calls[0];
+			const [, , trigger] = activeStore.openImperatively.mock.calls[0]!;
 			expect(trigger).toBe(activeTrigger);
 		});
 	});

@@ -60,7 +60,7 @@ describe("Drawer.Root CloseWatcher", () => {
 		win.CloseWatcher = original;
 	});
 
-	const currentWatcher = () => CloseWatcherStub.instances[CloseWatcherStub.instances.length - 1];
+	const currentWatcher = () => CloseWatcherStub.instances.at(-1)!;
 	const requestClose = async (cancelable = true) => {
 		currentWatcher().requestClose(cancelable);
 		await settle();
@@ -109,7 +109,7 @@ describe("Drawer.Root CloseWatcher", () => {
 		await render(DrawerCloseWatcherDrawer, { onOpenChange });
 		await requestClose(false);
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
-		const details = onOpenChange.mock.calls[0][1];
+		const details = onOpenChange.mock.calls[0]![1];
 		expect((details.event as Event).cancelable).toBe(false);
 		expect(details.isCanceled).toBe(false);
 		await vi.waitFor(() => expect(page.getByRole("dialog").query()).toBe(null));

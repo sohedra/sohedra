@@ -51,7 +51,7 @@ function canTakeFocus(element: Element): boolean {
 export function getFocusablePreviouslyFocusedElement(): Element | undefined {
 	clearDisconnectedPreviouslyFocusedElements();
 	for (let index = previouslyFocusedElements.length - 1; index >= 0; index -= 1) {
-		const element = previouslyFocusedElements[index].deref();
+		const element = previouslyFocusedElements[index]?.deref();
 		if (element && canTakeFocus(element)) {
 			return element;
 		}

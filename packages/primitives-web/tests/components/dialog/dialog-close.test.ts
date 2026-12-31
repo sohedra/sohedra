@@ -69,7 +69,7 @@ describe("Dialog.Close", () => {
 			await userEvent.click(openButton);
 
 			expect(handleOpenChange.mock.calls.length).toBe(1);
-			expect(handleOpenChange.mock.calls[0][0]).toBe(true);
+			expect(handleOpenChange.mock.calls[0]![0]).toBe(true);
 
 			const closeButton = page.getByText("Close", { exact: true }).element();
 			expect(closeButton).toHaveAttribute("disabled");
@@ -95,7 +95,7 @@ describe("Dialog.Close", () => {
 			await userEvent.click(openButton);
 
 			expect(handleOpenChange.mock.calls.length).toBe(1);
-			expect(handleOpenChange.mock.calls[0][0]).toBe(true);
+			expect(handleOpenChange.mock.calls[0]![0]).toBe(true);
 
 			const closeButton = page.getByText("Close", { exact: true }).element();
 			expect(closeButton).not.toHaveAttribute("disabled");
@@ -122,13 +122,13 @@ describe("Dialog.Close", () => {
 		await userEvent.click(openButton);
 
 		expect(handleOpenChange.mock.calls.length).toBe(1);
-		expect(handleOpenChange.mock.calls[0][0]).toBe(true);
+		expect(handleOpenChange.mock.calls[0]![0]).toBe(true);
 
 		const closeButton = page.getByText("Close", { exact: true }).element();
 		await userEvent.click(closeButton);
 
 		expect(handleOpenChange.mock.calls.length).toBe(2);
-		expect(handleOpenChange.mock.calls[1][0]).toBe(false);
+		expect(handleOpenChange.mock.calls[1]![0]).toBe(false);
 	});
 
 	it("does not close the dialog when the Sohedra click handler is prevented", async () => {

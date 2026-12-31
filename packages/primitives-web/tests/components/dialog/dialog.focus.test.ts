@@ -225,9 +225,9 @@ describe("Dialog.Root with an unrelated popover", () => {
 					await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
 					// An outside press, or a focus out first when the dialog held focus.
 					expect(onDialogOpenChange).toHaveBeenCalledTimes(1);
-					expect(onDialogOpenChange.mock.calls[0][0]).toBe(false);
+					expect(onDialogOpenChange.mock.calls[0]![0]).toBe(false);
 					expect([REASONS.outsidePress, REASONS.focusOut]).toContain(
-						onDialogOpenChange.mock.calls[0][1].reason,
+						onDialogOpenChange.mock.calls[0]![1].reason,
 					);
 				});
 			}
@@ -259,7 +259,7 @@ describe("Dialog.Root with an unrelated popover", () => {
 
 		await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
 		await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).toBe(null));
-		expect(onPopoverOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+		expect(onPopoverOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 		// Each popup returns focus to its trigger once it unmounts, the later one in the markup last.
 		await vi.waitFor(() => {
 			expect(document.activeElement).toBe(

@@ -8,7 +8,7 @@
 
 	const items = ["apple", "banana"];
 	const labels: Record<string, string> = { apple: "Apple", banana: "Banana" };
-	const itemToStringLabel = (item: string) => labels[item];
+	const itemToStringLabel = (item: string) => labels[item] ?? item;
 
 	let withItems: string | null = $state(null);
 	let withoutItems: string | null = $state(null);

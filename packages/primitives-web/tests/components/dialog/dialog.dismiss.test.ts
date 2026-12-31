@@ -189,7 +189,7 @@ describe.each([
 				});
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 			} finally {
 				cleanup();
 				host.remove();
@@ -218,7 +218,7 @@ describe.each([
 				});
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 			} finally {
 				cleanup();
 				host.remove();
@@ -247,7 +247,7 @@ describe.each([
 				});
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 			} finally {
 				cleanup();
 				host.remove();
@@ -374,7 +374,7 @@ describe("Dialog.Root", () => {
 			await vi.waitFor(() => {
 				expect(page.getByRole("dialog").query()).toBe(null);
 			});
-			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 		}
 
 		it("closes a non-modal dialog without a backdrop", async () => {
@@ -500,7 +500,7 @@ describe("Dialog.Root", () => {
 				expect(page.getByRole("dialog").query()).toBe(null);
 			});
 			expect(handleOpenChange.mock.calls.length).toBe(1);
-			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 		});
 	});
 });

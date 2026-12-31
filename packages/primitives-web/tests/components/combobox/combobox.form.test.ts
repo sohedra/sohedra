@@ -107,7 +107,7 @@ describe("Combobox.Root", () => {
 			await userEvent.click(page.getByText("Submit", { exact: true }).element());
 
 			expect(handleFormSubmit.mock.calls.length).toBe(1);
-			expect(handleFormSubmit.mock.calls[0][0]).toEqual({ country: "US" });
+			expect(handleFormSubmit.mock.calls[0]![0]).toEqual({ country: "US" });
 		});
 
 		it("submits to an external form when `form` is provided", async () => {
@@ -197,7 +197,7 @@ describe("Combobox.Root", () => {
 			});
 
 			it("serializes multiple {value,label} objects into multiple hidden inputs", async () => {
-				const values = [items[0], items[2]];
+				const values = [items[0]!, items[2]!];
 				const view = await render(ComboboxFrame, {
 					tree: {
 						items,
@@ -323,7 +323,7 @@ describe("Combobox.Root", () => {
 			await userEvent.click(page.getByText("Submit", { exact: true }).element());
 
 			expect(handleFormSubmit.mock.calls.length).toBe(1);
-			expect(handleFormSubmit.mock.calls[0][0]).toEqual({ country: "France" });
+			expect(handleFormSubmit.mock.calls[0]![0]).toEqual({ country: "France" });
 		});
 
 		it("submits when input inside popup renders a field-aware input", async () => {
@@ -356,7 +356,7 @@ describe("Combobox.Root", () => {
 			await userEvent.click(page.getByText("Submit", { exact: true }).element());
 
 			expect(handleFormSubmit.mock.calls.length).toBe(1);
-			expect(handleFormSubmit.mock.calls[0][0]).toEqual({ country: "France" });
+			expect(handleFormSubmit.mock.calls[0]![0]).toEqual({ country: "France" });
 		});
 
 		it("clears external errors on change", async () => {

@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";
 
-	const testDialog = Dialog.createHandle<() => number>();
+	const testDialog = Dialog.createHandle<() => number | undefined>();
 	let payloads = $state([1, 2]);
 </script>
 

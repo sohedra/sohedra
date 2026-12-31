@@ -340,7 +340,7 @@ describe.each(cases)(
 				dispatch(button, "click", { detail: 1 });
 
 				expect(onValueCommitted.mock.calls.length).toBe(1);
-				expect(onValueCommitted.mock.calls[0][0]).toBe(Number(steps[1]));
+				expect(onValueCommitted.mock.calls[0]![0]).toBe(Number(steps[1]));
 			});
 		});
 

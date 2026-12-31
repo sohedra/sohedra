@@ -13,17 +13,14 @@ export function getElementTransform(element: HTMLElement): SwipeTransform {
 	let scale = 1;
 	if (transform && transform !== "none") {
 		const matrix = transform.match(/matrix(?:3d)?\(([^)]+)\)/);
-		if (matrix) {
-			const values = matrix[1].split(", ").map(Number.parseFloat);
-			if (values.length === 6) {
-				x = values[4];
-				y = values[5];
-				scale = Math.sqrt(values[0] * values[0] + values[1] * values[1]);
-			} else if (values.length === 16) {
-				x = values[12];
-				y = values[13];
-				scale = values[0];
-			}
+		const values = matrix?.[1]?.split(", ").map(Number.parseFloat) ?? [];
+		const [scaleX = 1, skewY = 0] = values;
+		if (values.length === 6) {
+			[x = 0, y = 0] = values.slice(4);
+			scale = Math.sqrt(scaleX * scaleX + skewY * skewY);
+		} else if (values.length === 16) {
+			[x = 0, y = 0] = values.slice(12);
+			scale = scaleX;
 		}
 	}
 	return { x, y, scale };

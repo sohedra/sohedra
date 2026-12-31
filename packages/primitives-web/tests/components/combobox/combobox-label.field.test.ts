@@ -150,7 +150,7 @@ describe("Combobox.Root", () => {
 				expect(errorSpy.mock.calls.length).toBe(1);
 			});
 
-			expect(errorSpy.mock.calls[0][0]).toContain(
+			expect(errorSpy.mock.calls[0]![0]).toContain(
 				"Sohedra: <Combobox.Label> labels <Combobox.Trigger> only.",
 			);
 			expect(page.getByTestId("input").element()).not.toHaveAttribute("aria-labelledby");

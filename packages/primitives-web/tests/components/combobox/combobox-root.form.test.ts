@@ -317,7 +317,7 @@ describe("Combobox.Root", () => {
 		await render(ComboboxTree, {
 			items: ["US", "CA"],
 			keyed: true,
-			label: (code: unknown) => countryNames[code as string],
+			label: (code: unknown) => countryNames[code as string]!,
 			rootProps: { name: "country" },
 		});
 
@@ -385,7 +385,7 @@ describe("Combobox.Root", () => {
 			expect(validateSpy).toHaveBeenCalled();
 		});
 
-		expect(validateSpy.mock.calls[validateSpy.mock.calls.length - 1][0]).toBe("CA");
+		expect(validateSpy.mock.calls[validateSpy.mock.calls.length - 1]![0]).toBe("CA");
 		expect(input).toHaveAttribute("data-dirty", "");
 	});
 

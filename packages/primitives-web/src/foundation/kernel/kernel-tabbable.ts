@@ -285,6 +285,7 @@ export function getTabbableNearElement(
 	for (let offset = 1; offset < list.length; offset += 1) {
 		const element = list[(index + direction * offset + list.length) % list.length];
 		if (
+			element &&
 			!contains(exclude, element) &&
 			isTabbable(element) &&
 			isTabbableRadio(element, candidates)
@@ -292,7 +293,7 @@ export function getTabbableNearElement(
 			return element;
 		}
 	}
-	return list[index];
+	return list[index] ?? null;
 }
 
 /** Whether focus moved from outside `container` (or the event's current target). */

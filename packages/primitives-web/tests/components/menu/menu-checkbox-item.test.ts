@@ -118,7 +118,10 @@ describe("Menu.CheckboxItem", () => {
 				],
 			});
 
-			const [itemOne, itemTwo] = page.getByRole("menuitemcheckbox").elements();
+			const [itemOne, itemTwo] = page.getByRole("menuitemcheckbox").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			itemOne!.focus();
 			await settle();

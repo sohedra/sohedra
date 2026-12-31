@@ -68,8 +68,8 @@ describe("Toggle", () => {
 			await userEvent.click(button);
 
 			expect(handlePressed.mock.calls.length).toBe(1);
-			expect(handlePressed.mock.calls[0][0]).toBe(true);
-			expect((handlePressed.mock.calls[0][1] as ToggleChangeEventDetails).reason).toBe("none");
+			expect(handlePressed.mock.calls[0]![0]).toBe(true);
+			expect((handlePressed.mock.calls[0]![1] as ToggleChangeEventDetails).reason).toBe("none");
 		});
 
 		it("does not change the pressed state when the event is canceled", async () => {
@@ -103,7 +103,7 @@ describe("Toggle", () => {
 				],
 			});
 
-			const [button1] = page.getByRole("button").elements();
+			const [button1] = page.getByRole("button").elements() as [HTMLElement];
 
 			await userEvent.click(button1);
 

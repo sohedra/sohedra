@@ -340,7 +340,7 @@ describe("Menu.Root", () => {
 
 					const items = page.getByRole("menuitem").elements();
 
-					items[0].focus();
+					items[0]!.focus();
 					await settle();
 
 					await userEvent.keyboard("c");
@@ -459,7 +459,7 @@ describe("Menu.Root", () => {
 
 					const items = page.getByRole("menuitem").elements();
 
-					items[0].focus();
+					items[0]!.focus();
 					await settle();
 
 					await userEvent.keyboard("b");
@@ -484,7 +484,7 @@ describe("Menu.Root", () => {
 
 					const items = page.getByRole("menuitem").elements();
 
-					items[0].focus();
+					items[0]!.focus();
 					await settle();
 
 					await userEvent.keyboard("b");
@@ -511,7 +511,7 @@ describe("Menu.Root", () => {
 
 					const items = page.getByRole("menuitem").elements();
 
-					items[0].focus();
+					items[0]!.focus();
 					await settle();
 
 					// Playwright types a character off the US layout as text, with no keydown: the key is
@@ -535,7 +535,7 @@ describe("Menu.Root", () => {
 
 					const items = page.getByRole("menuitem").elements();
 
-					items[0].focus();
+					items[0]!.focus();
 					await settle();
 
 					await userEvent.keyboard("Item T");

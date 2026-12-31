@@ -240,7 +240,7 @@ describe("NumberField.ScrubArea", () => {
 		expect(onValueCommitted.mock.calls.length).toBe(1);
 
 		const lastChange = onValueChange.mock.lastCall?.[0];
-		const committed = onValueCommitted.mock.calls[0][0];
+		const committed = onValueCommitted.mock.calls[0]![0];
 		expect(committed).toBe(lastChange);
 	});
 

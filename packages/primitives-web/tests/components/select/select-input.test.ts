@@ -201,7 +201,7 @@ describe("Select.Input", () => {
 			await userEvent.keyboard("{ArrowDown}{Enter}");
 
 			expect(onValueChange).toHaveBeenCalledTimes(1);
-			expect(onValueChange.mock.calls[0][0]).toBe("de");
+			expect(onValueChange.mock.calls[0]![0]).toBe("de");
 			await expect.element(dialog()).not.toBeInTheDocument();
 			await expect.element(trigger()).toHaveFocus();
 			await expect.element(page.getByTestId("value")).toHaveTextContent("Germany");

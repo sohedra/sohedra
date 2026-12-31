@@ -1,6 +1,6 @@
 {
 	"extends": "../../tsconfig.base.json",
 	// The level of Lynx's engine, and no DOM: a newer built-in or a DOM name is a type error.
-	"compilerOptions": { "lib": ["ES2019"], "types": ["svelte"], "noUncheckedIndexedAccess": false },
+	"compilerOptions": { "lib": ["ES2019"], "types": ["svelte"] },
 	"include": ["src", "env.d.ts"]
 }

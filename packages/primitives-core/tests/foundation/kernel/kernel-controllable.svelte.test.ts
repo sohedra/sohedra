@@ -340,7 +340,7 @@ describe("Controllable", () => {
 			fallback = true;
 			flushSync();
 			expect(error).toHaveBeenCalledTimes(1);
-			expect(error.mock.calls[0][0]).toMatch(
+			expect(error.mock.calls[0]![0]).toMatch(
 				/^Sohedra: A component is changing the default checked state of an uncontrolled Switch/,
 			);
 			error.mockRestore();

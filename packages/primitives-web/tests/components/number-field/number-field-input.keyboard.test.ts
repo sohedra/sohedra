@@ -359,7 +359,7 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "۱۲٫۳۴");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12.34);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12.34);
 		});
 
 		it("parses Persian digits with Arabic group and decimal separators", async () => {
@@ -370,7 +370,7 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "۱۲٬۳۴۵٫۶۷");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12345.67);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12345.67);
 		});
 
 		it("parses percent and permille signs of other scripts in a percent format", async () => {
@@ -384,11 +384,11 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "١٢٪");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(0.12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(0.12);
 
 			await userEvent.fill(input, "12؉");
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[1][0]).toBe(0.012);
+			expect(onValueChange.mock.calls[1]![0]).toBe(0.012);
 		});
 
 		it("drops percent and permille signs outside a percent format", async () => {
@@ -397,7 +397,7 @@ describe("NumberField.Input", () => {
 
 			await userEvent.fill(input, "12");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12);
 
 			await userEvent.fill(input, "12%");
 			await userEvent.fill(input, "12‰");
@@ -413,7 +413,7 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "1234−");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(-1234);
+			expect(onValueChange.mock.calls[0]![0]).toBe(-1234);
 		});
 
 		it("refuses negatives in parentheses", async () => {
@@ -433,7 +433,7 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "1.234.567.89");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1234567.89);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1234567.89);
 		});
 
 		it("keeps the default of a composition key (IME)", async () => {

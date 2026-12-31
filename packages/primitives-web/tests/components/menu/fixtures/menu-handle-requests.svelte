@@ -31,7 +31,7 @@
 	<Menu.Trigger {handle} id={trigger.id}>{trigger.text}</Menu.Trigger>
 {/each}
 {#if request === "before-root"}
-	<MenuOpenRequest {handle} triggerId={triggers[0].id} when="render" />
+	<MenuOpenRequest {handle} triggerId={triggers[0]!.id} when="render" />
 {/if}
 {#if showRoot}
 	<Menu.Root {handle} {...rootProps}>
@@ -45,5 +45,5 @@
 	</Menu.Root>
 {/if}
 {#if request === "after-root"}
-	<MenuOpenRequest {handle} triggerId={triggers[0].id} when="effect" />
+	<MenuOpenRequest {handle} triggerId={triggers[0]!.id} when="effect" />
 {/if}

@@ -66,7 +66,7 @@ describe("NumberField.Root", () => {
 			const onValueChange = vi.fn();
 			const { input } = await setup({ value: 1, onValueChange });
 			await userEvent.fill(input, "  ");
-			expect(onValueChange.mock.calls[0][0]).toBe(null);
+			expect(onValueChange.mock.calls[0]![0]).toBe(null);
 		});
 	});
 
@@ -76,7 +76,7 @@ describe("NumberField.Root", () => {
 			const { input } = await setup({ value: 1, onValueChange });
 			await userEvent.fill(input, "2");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(2);
+			expect(onValueChange.mock.calls[0]![0]).toBe(2);
 		});
 
 		it("is called with a number when the value was `null`", async () => {
@@ -84,7 +84,7 @@ describe("NumberField.Root", () => {
 			const { input } = await setup({ value: null, onValueChange });
 			await userEvent.fill(input, "5");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(5);
+			expect(onValueChange.mock.calls[0]![0]).toBe(5);
 		});
 
 		it("is called with `null` when the input is emptied", async () => {
@@ -92,7 +92,7 @@ describe("NumberField.Root", () => {
 			const { input } = await setup({ value: 5, onValueChange });
 			await userEvent.fill(input, "");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(null);
+			expect(onValueChange.mock.calls[0]![0]).toBe(null);
 		});
 
 		it("gives the reason for typing that parses", async () => {
@@ -173,7 +173,7 @@ describe("NumberField.Root", () => {
 			await tabAway();
 
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(123);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(123);
 		});
 
 		it("is called with null on blur once the input is cleared", async () => {
@@ -184,7 +184,7 @@ describe("NumberField.Root", () => {
 			await tabAway();
 
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(null);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(null);
 		});
 
 		it("reports and shows the value clamped to max on blur, not the typed one", async () => {
@@ -195,7 +195,7 @@ describe("NumberField.Root", () => {
 			await tabAway();
 
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(10);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(10);
 			await expect.element(input).toHaveValue("10");
 		});
 
@@ -207,7 +207,7 @@ describe("NumberField.Root", () => {
 			await tabAway();
 
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(0);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(0);
 			await expect.element(input).toHaveValue("0");
 		});
 
@@ -395,7 +395,7 @@ describe("NumberField.Root", () => {
 			await userEvent.fill(input, "4");
 
 			await expect.element(input).toHaveValue("4");
-			expect(fn.mock.calls[0][0]).toBe(5);
+			expect(fn.mock.calls[0]![0]).toBe(5);
 		});
 
 		it("lets the value go above `min`", async () => {
@@ -416,7 +416,7 @@ describe("NumberField.Root", () => {
 			await userEvent.fill(input, "6");
 
 			await expect.element(input).toHaveValue("6");
-			expect(fn.mock.calls[0][0]).toBe(5);
+			expect(fn.mock.calls[0]![0]).toBe(5);
 		});
 
 		it("lets the value go below `max`", async () => {
@@ -426,7 +426,7 @@ describe("NumberField.Root", () => {
 			await userEvent.fill(input, "4");
 
 			await expect.element(input).toHaveValue("4");
-			expect(fn.mock.calls[0][0]).toBe(4);
+			expect(fn.mock.calls[0]![0]).toBe(4);
 		});
 	});
 

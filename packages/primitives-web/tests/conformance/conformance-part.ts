@@ -212,7 +212,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			// Synthetic: every type, also those no input sends to this element (a `focusout` on a
 			// `div`), and from its content too, which a portal may have moved out of the app's root.
 			for (const type of EVENT_TYPES) {
-				const handler = handlers[`on${type}`];
+				const handler = handlers[`on${type}`]!;
 				const input = setup().inputHandlers?.includes(type) ? element.querySelector("input") : null;
 				const targets = input
 					? [input]

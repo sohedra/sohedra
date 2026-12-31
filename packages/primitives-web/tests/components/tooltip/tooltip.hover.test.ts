@@ -235,7 +235,11 @@ describe("Tooltip.Trigger in a delay group", () => {
 	it("keeps the tooltip open when moving across spaced triggers without a closeDelay", async () => {
 		await render(TooltipSpacedTriggers);
 
-		const [trigger1, trigger2, trigger3] = page.getByRole("button").elements();
+		const [trigger1, trigger2, trigger3] = page.getByRole("button").elements() as [
+			HTMLElement,
+			HTMLElement,
+			HTMLElement,
+		];
 
 		await userEvent.hover(trigger1);
 		await expect.element(page.getByTestId("popup")).toBeVisible();

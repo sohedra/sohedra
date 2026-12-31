@@ -110,7 +110,7 @@ describe("Combobox.Trigger", () => {
 			await vi.waitFor(() => {
 				expect(handleValueChange.mock.calls.length).toBe(1);
 			});
-			expect(handleValueChange.mock.calls[0][0]).toBe("beta");
+			expect(handleValueChange.mock.calls[0]![0]).toBe("beta");
 		});
 
 		it("commits selection when the input is inside the popup and the pointer is released over an item", async () => {
@@ -138,7 +138,7 @@ describe("Combobox.Trigger", () => {
 			await vi.waitFor(() => {
 				expect(handleValueChange.mock.calls.length).toBe(1);
 			});
-			expect(handleValueChange.mock.calls[0][0]).toBe("beta");
+			expect(handleValueChange.mock.calls[0]![0]).toBe("beta");
 		});
 
 		it("does not double-commit when a non-primary touch lands on another item", async () => {
@@ -174,7 +174,7 @@ describe("Combobox.Trigger", () => {
 			await vi.waitFor(() => {
 				expect(handleValueChange.mock.calls.length).toBe(1);
 			});
-			expect(handleValueChange.mock.calls[0][0]).toBe("alpha");
+			expect(handleValueChange.mock.calls[0]![0]).toBe("alpha");
 		});
 
 		it("commits a later drag-select onto an item whose earlier pointerdown never released", async () => {
@@ -216,7 +216,7 @@ describe("Combobox.Trigger", () => {
 			await vi.waitFor(() => {
 				expect(handleValueChange.mock.calls.length).toBe(1);
 			});
-			expect(handleValueChange.mock.calls[0][0]).toBe("alpha");
+			expect(handleValueChange.mock.calls[0]![0]).toBe("alpha");
 		});
 
 		it("does not commit selection if the pointer never hovers the item", async () => {

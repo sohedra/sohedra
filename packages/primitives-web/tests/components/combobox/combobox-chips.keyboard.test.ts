@@ -101,7 +101,7 @@ describe("Combobox.Input", () => {
 			await userEvent.keyboard("{Backspace}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["apple", "banana"]);
 		});
 
 		it("removes the last chip after leaving a chip and tabbing back to the input", async () => {
@@ -134,7 +134,7 @@ describe("Combobox.Input", () => {
 			await userEvent.keyboard("{Backspace}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["apple", "banana"]);
 		});
 
 		it("removes the last chip after tabbing from a chip back to the input", async () => {
@@ -159,7 +159,7 @@ describe("Combobox.Input", () => {
 			await userEvent.keyboard("{Backspace}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["apple", "banana"]);
 		});
 
 		it("removes the last selected value when no chips are rendered", async () => {
@@ -175,7 +175,7 @@ describe("Combobox.Input", () => {
 			await userEvent.keyboard("{Backspace}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["apple"]);
 		});
 	});
 });

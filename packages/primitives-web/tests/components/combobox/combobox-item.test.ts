@@ -80,7 +80,7 @@ describe("Combobox.Item", () => {
 		it("does not select the item when onClick prevents upstream handler", async () => {
 			const handleClick = vi.fn((event: SohedraEvent<MouseEvent>) => event.preventSohedraHandler());
 			await render(ComboboxTree, {
-				rendered: [{ value: "one", text: "one", props: { onclick: handleClick } }, ONE_TWO[1]],
+				rendered: [{ value: "one", text: "one", props: { onclick: handleClick } }, ONE_TWO[1]!],
 				rootProps: { defaultOpen: true },
 			});
 
@@ -97,7 +97,7 @@ describe("Combobox.Item", () => {
 
 	it("does not select disabled item", async () => {
 		await render(ComboboxTree, {
-			rendered: [ONE_TWO[0], { value: "two", text: "two", props: { disabled: true } }],
+			rendered: [ONE_TWO[0]!, { value: "two", text: "two", props: { disabled: true } }],
 			rootProps: { defaultOpen: true },
 		});
 

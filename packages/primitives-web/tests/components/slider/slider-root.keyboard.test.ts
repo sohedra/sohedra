@@ -184,7 +184,10 @@ describe("Slider.Root", () => {
 							onValueChange: handleValueChange,
 						});
 
-						const [input1, input2] = screen.getByRole("slider").elements();
+						const [input1, input2] = screen.getByRole("slider").elements() as [
+							HTMLElement,
+							HTMLElement,
+						];
 
 						tabTo(input1!);
 						await expect.element(input1).toHaveFocus();
@@ -227,7 +230,10 @@ describe("Slider.Root", () => {
 							onValueChange: handleValueChange,
 						});
 
-						const [input1, input2] = screen.getByRole("slider").elements();
+						const [input1, input2] = screen.getByRole("slider").elements() as [
+							HTMLElement,
+							HTMLElement,
+						];
 
 						tabTo(input1!);
 						tabTo(input2!);

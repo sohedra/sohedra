@@ -330,7 +330,8 @@ describe("Drawer.Viewport", () => {
 			const restore = pointAt(() => popup);
 			try {
 				const init = { pointerId: 1, pointerType: "mouse", buttons: 1 };
-				const [[x0, y0, t0], ...moves] = points;
+				const [start, ...moves] = points;
+				const [x0, y0, t0] = start!;
 				firePointer(viewport, "pointerdown", {
 					...init,
 					button: 0,
@@ -341,7 +342,7 @@ describe("Drawer.Viewport", () => {
 				for (const [x, y, t] of moves) {
 					firePointer(viewport, "pointermove", { ...init, clientX: x, clientY: y, timeStamp: t });
 				}
-				const [xEnd, yEnd] = moves[moves.length - 1];
+				const [xEnd, yEnd] = moves.at(-1)!;
 				firePointer(viewport, "pointerup", {
 					...init,
 					button: 0,
