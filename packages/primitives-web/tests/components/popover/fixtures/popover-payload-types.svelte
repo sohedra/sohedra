@@ -10,6 +10,10 @@
 	let root: Popover.Root.Actions | undefined = $state();
 	let open = $state(false);
 
+	export function close(): void {
+		root?.close();
+	}
+
 	function expectText(text: string | undefined): string | undefined {
 		return text;
 	}

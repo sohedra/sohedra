@@ -478,7 +478,6 @@
 		"@sveltejs/vite-plugin-svelte": "catalog:svelte",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/user-event": "^14.6.15",
-		"@tsconfig/svelte": "^5.0.9",
 		"@vitest/browser-playwright": "5.1.2",
 		"@vitest/coverage-v8": "catalog:testing",
 		"axe-core": "4.14.1",

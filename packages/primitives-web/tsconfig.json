@@ -1,14 +1,10 @@
 {
-	// How TypeScript reads `.svelte` files.
+	"extends": "../../tsconfig.base.json",
 	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
-	"extends": "@tsconfig/svelte/tsconfig.json",
 	"compilerOptions": {
-		"target": "esnext",
-		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"lib": ["ES2024", "DOM"],
 		"types": ["svelte", "vite/client"],
-		"isolatedModules": true,
-		"moduleDetection": "force",
-		"noEmit": true
+		"noUncheckedIndexedAccess": false
 	},
-	"include": ["src", "vitest.config.ts", "tests"]
+	"include": ["src", "tests", "vitest.config.ts"]
 }

@@ -3,7 +3,7 @@ import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 // inert marker, a manager that turns on while open, keep-mounted sessions and focus removal. The
 // cases with outside presses use `modal="trap-focus"`, which also dismisses on `pointerdown`.
 import type { PopoverStore } from "@sohedra/primitives-core/popover";
-import testingUserEvent from "@testing-library/user-event";
+import { userEvent as testingUserEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

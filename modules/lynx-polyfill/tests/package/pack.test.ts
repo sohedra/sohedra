@@ -33,7 +33,7 @@ let manifest: Manifest;
 
 beforeAll(() => {
 	work = fs.mkdtempSync(path.join(os.tmpdir(), "sohedra-lynx-polyfill-pack-"));
-	const copy = path.join(work, "package");
+	const copy = path.join(work, "repository/modules/lynx-polyfill");
 	fs.cpSync(ROOT, copy, {
 		recursive: true,
 		filter: (from) => !NOT_COPIED.has(path.relative(ROOT, from).split(path.sep)[0]!),
@@ -42,6 +42,9 @@ beforeAll(() => {
 	// It has the versions that `catalog:` names.
 	const workspace = "pnpm-workspace.yaml";
 	fs.copyFileSync(path.join(ROOT, "../..", workspace), path.join(copy, workspace));
+	// The package's tsconfig extends it.
+	const base = "../../tsconfig.base.json";
+	fs.copyFileSync(path.join(ROOT, base), path.join(copy, base));
 	execFileSync("pnpm", ["run", "build"], { cwd: copy, stdio: "pipe" });
 	execFileSync("pnpm", ["pack", "--pack-destination", work], { cwd: copy, stdio: "pipe" });
 	const tarball = fs.readdirSync(work).find((name) => name.endsWith(".tgz"))!;

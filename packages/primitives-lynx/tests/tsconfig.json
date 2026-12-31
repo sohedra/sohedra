@@ -1,0 +1,6 @@
+{
+	"extends": "../tsconfig.json",
+	"svelteOptions": { "namespace": "svelteLynx" },
+	"compilerOptions": { "lib": ["ES2023"], "types": ["node"] },
+	"include": [".", "../*.ts", "../svelte.config.js"]
+}

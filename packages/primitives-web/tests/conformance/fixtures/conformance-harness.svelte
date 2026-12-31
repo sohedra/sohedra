@@ -3,7 +3,7 @@
   attachment a case asks for, inside the setup's wrapper when it has one.
 -->
 <script lang="ts">
-	import type { Component, Snippet } from "svelte";
+	import type { Component } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 
 	import type { RenderSnippetProps } from "#lib/foundation/kernel/index.js";

@@ -3,13 +3,7 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type {
-		InputRenderable,
-		KeyEvent,
-		MouseEvent,
-		PasteEvent,
-		Renderable,
-	} from "@opentui/core";
+	import type { InputRenderable, KeyEvent, MouseEvent, PasteEvent } from "@opentui/core";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { flushSync } from "svelte";
 

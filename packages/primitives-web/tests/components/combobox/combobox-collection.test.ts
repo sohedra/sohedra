@@ -12,10 +12,13 @@ import ComboboxCollectionItems from "./fixtures/combobox-collection-items.svelte
 import ComboboxCreatedItems from "./fixtures/combobox-created-items.svelte";
 
 class User {
-	constructor(
-		readonly id: number,
-		readonly name: string,
-	) {}
+	readonly id: number;
+	readonly name: string;
+
+	constructor(id: number, name: string) {
+		this.id = id;
+		this.name = name;
+	}
 }
 
 const users: User[] = [new User(1, "Alice"), new User(2, "Bob"), new User(3, "Carol")];

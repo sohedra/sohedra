@@ -1,0 +1,20 @@
+{
+	"compilerOptions": {
+		"target": "ES2023",
+		// No DOM: a package that has one adds it.
+		"lib": ["ES2023"],
+		// Imports must work in Node as well as in bundlers.
+		"module": "nodenext",
+		"noEmit": true,
+		"rewriteRelativeImportExtensions": true,
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		"skipLibCheck": true,
+
+		// Checks beyond `strict`, which is on by default.
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUnusedLocals": true
+	}
+}

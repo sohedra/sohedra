@@ -17,7 +17,11 @@ function setup(options: FieldOptions = {}) {
 class FakeElement {}
 
 class Country {
-	constructor(readonly code: string) {}
+	readonly code: string;
+
+	constructor(code: string) {
+		this.code = code;
+	}
 }
 
 describe("FieldStore", () => {

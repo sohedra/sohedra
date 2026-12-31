@@ -593,7 +593,7 @@
 		"dev": "svelte-package -i src --watch",
 		"build": "pnpm run prepack",
 		"prepack": "svelte-package -i src && publint",
-		"check": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+		"check": "tsc && tsc -p tests",
 		"test": "vitest run",
 		"test:async": "vitest run --mode async"
 	},

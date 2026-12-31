@@ -1,7 +1,6 @@
 {
-	// How TypeScript reads `.svelte` files.
-	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"extends": "@sohedra/svelte-lynx/tsconfig",
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"svelteOptions": { "namespace": "svelteLynx" },
 	"include": ["src"]
 }

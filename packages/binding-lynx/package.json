@@ -16,8 +16,8 @@
 		"./tsconfig": "./tsconfig.app.json"
 	},
 	"scripts": {
-		"build": "rm -rf dist && tsc && cp src/testing/TestedPage.svelte dist/testing/",
-		"check": "tsc --noEmit && tsc -p tsconfig.runtime.json && tsc -p tests",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/testing/TestedPage.svelte dist/testing/",
+		"check": "tsc && tsc -p tsconfig.runtime.json",
 		"generate": "node scripts/generate-element-types.ts",
 		"test": "rstest && vitest run"
 	},
